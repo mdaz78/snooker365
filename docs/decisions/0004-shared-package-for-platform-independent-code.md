@@ -12,10 +12,13 @@ reimplement the rules.
 `packages/shared` holds the domain types, input validation schemas (zod), progress rules and the
 API client. It must run anywhere: no DOM, no Node APIs, no React.
 
-The TypeScript compiler enforces this because the package is checked with only the language's own
-library, plus the few web-standard types the API client needs.
+The TypeScript compiler enforces this: the package is checked with only the language's own
+library. Anything platform-specific is passed in. For example, the API client receives `fetch`
+from its caller.
 
 ## Consequences
 
 - A mobile app reuses everything except screens and styling.
 - Request validation is written once and used by the server; the same types reach the client.
+- The client trusts the shape of API responses, because both sides are built from one commit.
+  A mobile app that can lag behind the server would justify validating responses too.

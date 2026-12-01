@@ -1,0 +1,68 @@
+/** The only place that knows the API's URLs. Used by every client. */
+import type { SessionId, Week, WeekSummary } from './programme.ts';
+import type { Progress, SessionLog } from './progress.ts';
+
+export const PLAYER_ID_HEADER = 'x-player-id';
+
+/** The part of the standard `fetch` that is used here. The caller supplies it. */
+export type FetchLike = (
+  url: string,
+  init: { method: string; headers: Record<string, string>; body?: string },
+) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
+
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+export interface ApiClientOptions {
+  /** Empty when the API shares the web app's origin. A mobile app passes a full URL. */
+  baseUrl: string;
+  playerId: string;
+  fetch: FetchLike;
+}
+
+export type ApiClient = ReturnType<typeof createApiClient>;
+
+export function createApiClient({ baseUrl, playerId, fetch }: ApiClientOptions) {
+  async function request(method: string, path: string, body?: unknown) {
+    const headers: Record<string, string> = { [PLAYER_ID_HEADER]: playerId };
+    if (body !== undefined) headers['content-type'] = 'application/json';
+    const response = await fetch(`${baseUrl}/api${path}`, {
+      method,
+      headers,
+      ...(body !== undefined && { body: JSON.stringify(body) }),
+    });
+    if (!response.ok) {
+      throw new ApiError(response.status, `${method} ${path} failed with ${response.status}`);
+    }
+    return response;
+  }
+
+  const get = async <T>(path: string) => (await request('GET', path)).json() as Promise<T>;
+
+  return {
+    listWeeks: () => get<WeekSummary[]>('/weeks'),
+    getWeek: (week: number) => get<Week>(`/weeks/${week}`),
+    getProgress: () => get<Progress>('/progress'),
+
+    async saveScore(week: number, sessionId: SessionId, drillId: string, value: number | null) {
+      await request('PUT', `/progress/weeks/${week}/sessions/${sessionId}/drills/${drillId}`, {
+        value,
+      });
+    },
+
+    async saveSessionLog(week: number, sessionId: SessionId, log: SessionLog) {
+      await request('PUT', `/progress/weeks/${week}/sessions/${sessionId}`, log);
+    },
+
+    async resetWeek(week: number) {
+      await request('DELETE', `/progress/weeks/${week}`);
+    },
+  };
+}

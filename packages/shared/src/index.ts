@@ -1,3 +1,4 @@
+export * from './api-client.ts';
 export * from './programme.ts';
 export * from './progress.ts';
 export * from './report.ts';
