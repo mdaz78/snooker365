@@ -2,8 +2,9 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
 import { programme } from '../src/programme/index.ts';
+import { createSqliteProgressStore } from '../src/progress/sqlite-store.ts';
 
-const app = createApp({ programme });
+const app = createApp({ programme, progressStore: createSqliteProgressStore(':memory:') });
 
 describe('weeks API', () => {
   it('lists every week without its sessions', async () => {

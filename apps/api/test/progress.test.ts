@@ -1,0 +1,118 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { PLAYER_ID_HEADER } from '@snooker365/shared';
+import request from 'supertest';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createApp } from '../src/app.ts';
+import { programme } from '../src/programme/index.ts';
+import { createSqliteProgressStore } from '../src/progress/sqlite-store.ts';
+
+const ALICE = '6f1c1a52-9a4e-4a57-9f0e-2d7a2b8f0c11';
+const BOB = '0b8e8a34-1f55-4f0a-8c0b-91f6f6a1d222';
+const SCORE_URL = '/api/progress/weeks/2/sessions/s2/drills/a';
+const LOG = { completed: true, minutes: 52, difficulty: 'Just right', notes: 'Felt good' };
+
+let app: ReturnType<typeof createApp>;
+
+beforeEach(() => {
+  app = createApp({ programme, progressStore: createSqliteProgressStore(':memory:') });
+});
+
+const as = (player: string) => ({
+  get: () => request(app).get('/api/progress').set(PLAYER_ID_HEADER, player),
+  put: (url: string, body: object) =>
+    request(app).put(url).set(PLAYER_ID_HEADER, player).send(body),
+  delete: (url: string) => request(app).delete(url).set(PLAYER_ID_HEADER, player),
+});
+
+describe('progress API', () => {
+  it('starts empty', async () => {
+    await as(ALICE).get().expect(200, { scores: {}, sessions: {} });
+  });
+
+  it('saves, replaces and clears a score', async () => {
+    await as(ALICE).put(SCORE_URL, { value: 12 }).expect(204);
+    await as(ALICE).put(SCORE_URL, { value: 14 }).expect(204);
+    expect((await as(ALICE).get()).body.scores).toEqual({ 'w2.s2.a': 14 });
+
+    await as(ALICE).put(SCORE_URL, { value: null }).expect(204);
+    expect((await as(ALICE).get()).body.scores).toEqual({});
+  });
+
+  it('saves a session log', async () => {
+    await as(ALICE).put('/api/progress/weeks/2/sessions/s2', LOG).expect(204);
+    expect((await as(ALICE).get()).body.sessions).toEqual({ 'w2.s2': LOG });
+  });
+
+  it('keeps players apart', async () => {
+    await as(ALICE).put(SCORE_URL, { value: 12 }).expect(204);
+    await as(BOB).get().expect(200, { scores: {}, sessions: {} });
+  });
+
+  it('resets one week for one player', async () => {
+    await as(ALICE).put(SCORE_URL, { value: 12 });
+    await as(ALICE).put('/api/progress/weeks/2/sessions/s2', LOG);
+    await as(ALICE).put('/api/progress/weeks/3/sessions/s2/drills/a', { value: 3 });
+    await as(BOB).put(SCORE_URL, { value: 7 });
+
+    await as(ALICE).delete('/api/progress/weeks/2').expect(204);
+
+    expect((await as(ALICE).get()).body).toEqual({ scores: { 'w3.s2.a': 3 }, sessions: {} });
+    expect((await as(BOB).get()).body.scores).toEqual({ 'w2.s2.a': 7 });
+  });
+
+  it('requires a valid player id', async () => {
+    await request(app).get('/api/progress').expect(400);
+    await as('alice').get().expect(400);
+  });
+
+  it.each([
+    ['above the drill maximum', { value: 31 }],
+    ['negative', { value: -1 }],
+    ['fractional', { value: 1.5 }],
+    ['not a number', { value: '3' }],
+    ['missing', {}],
+  ])('rejects a score that is %s', async (_case, body) => {
+    await as(ALICE).put(SCORE_URL, body).expect(400);
+  });
+
+  it('rejects an incomplete session log', async () => {
+    await as(ALICE).put('/api/progress/weeks/2/sessions/s2', { completed: true }).expect(400);
+  });
+
+  it('rejects malformed JSON', async () => {
+    await request(app)
+      .put(SCORE_URL)
+      .set(PLAYER_ID_HEADER, ALICE)
+      .set('content-type', 'application/json')
+      .send('{')
+      .expect(400);
+  });
+
+  it.each([
+    '/api/progress/weeks/99/sessions/s1/drills/a',
+    '/api/progress/weeks/2/sessions/s9/drills/a',
+    '/api/progress/weeks/2/sessions/s1/drills/zz',
+  ])('answers 404 for %s', async (url) => {
+    await as(ALICE).put(url, { value: 1 }).expect(404);
+  });
+});
+
+describe('SQLite store', () => {
+  it('keeps progress after a restart', () => {
+    const directory = mkdtempSync(path.join(tmpdir(), 'snooker365-'));
+    const file = path.join(directory, 'progress.db');
+    try {
+      const first = createSqliteProgressStore(file);
+      first.saveScore(ALICE, { week: 1, sessionId: 's1', drillId: 'break' }, 19);
+      first.close();
+
+      const second = createSqliteProgressStore(file);
+      expect(second.getProgress(ALICE).scores).toEqual({ 'w1.s1.break': 19 });
+      second.close();
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+});

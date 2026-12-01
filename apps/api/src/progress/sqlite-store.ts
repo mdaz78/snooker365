@@ -1,0 +1,108 @@
+import { DatabaseSync } from 'node:sqlite';
+import { emptyProgress, scoreKey, sessionKey, type SessionLog } from '@snooker365/shared';
+import type { ProgressStore, SessionRef } from './store.ts';
+
+// There is one schema version so far. The first change to it needs a migration step.
+const SCHEMA = `
+  CREATE TABLE IF NOT EXISTS scores (
+    player_id  TEXT    NOT NULL,
+    week       INTEGER NOT NULL,
+    session_id TEXT    NOT NULL,
+    drill_id   TEXT    NOT NULL,
+    value      INTEGER NOT NULL,
+    PRIMARY KEY (player_id, week, session_id, drill_id)
+  ) STRICT;
+
+  CREATE TABLE IF NOT EXISTS session_logs (
+    player_id  TEXT    NOT NULL,
+    week       INTEGER NOT NULL,
+    session_id TEXT    NOT NULL,
+    completed  INTEGER NOT NULL,
+    minutes    INTEGER,
+    difficulty TEXT,
+    notes      TEXT    NOT NULL,
+    PRIMARY KEY (player_id, week, session_id)
+  ) STRICT;
+`;
+
+type ScoreRow = SessionRow & { drill_id: string; value: number };
+type SessionRow = { week: number; session_id: SessionRef['sessionId'] };
+type LogRow = SessionRow & Omit<SessionLog, 'completed'> & { completed: number };
+
+/** @param filename a path, or `:memory:` for a database that lasts as long as the store. */
+export function createSqliteProgressStore(filename: string): ProgressStore {
+  const db = new DatabaseSync(filename);
+  db.exec('PRAGMA journal_mode = WAL');
+  db.exec(SCHEMA);
+
+  const selectScores = db.prepare('SELECT * FROM scores WHERE player_id = ?');
+  const selectLogs = db.prepare('SELECT * FROM session_logs WHERE player_id = ?');
+  const upsertScore = db.prepare(`
+    INSERT INTO scores (player_id, week, session_id, drill_id, value) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT DO UPDATE SET value = excluded.value
+  `);
+  const deleteScore = db.prepare(
+    'DELETE FROM scores WHERE player_id = ? AND week = ? AND session_id = ? AND drill_id = ?',
+  );
+  const upsertLog = db.prepare(`
+    INSERT INTO session_logs (player_id, week, session_id, completed, minutes, difficulty, notes)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT DO UPDATE SET
+      completed = excluded.completed,
+      minutes = excluded.minutes,
+      difficulty = excluded.difficulty,
+      notes = excluded.notes
+  `);
+  const deleteWeekScores = db.prepare('DELETE FROM scores WHERE player_id = ? AND week = ?');
+  const deleteWeekLogs = db.prepare('DELETE FROM session_logs WHERE player_id = ? AND week = ?');
+
+  return {
+    getProgress(playerId) {
+      const progress = emptyProgress();
+      for (const row of selectScores.all(playerId) as unknown as ScoreRow[]) {
+        progress.scores[scoreKey(row.week, row.session_id, row.drill_id)] = row.value;
+      }
+      for (const row of selectLogs.all(playerId) as unknown as LogRow[]) {
+        const { completed, minutes, difficulty, notes } = row;
+        progress.sessions[sessionKey(row.week, row.session_id)] = {
+          completed: completed === 1,
+          minutes,
+          difficulty,
+          notes,
+        };
+      }
+      return progress;
+    },
+
+    saveScore(playerId, { week, sessionId, drillId }, value) {
+      if (value === null) deleteScore.run(playerId, week, sessionId, drillId);
+      else upsertScore.run(playerId, week, sessionId, drillId, value);
+    },
+
+    saveSessionLog(playerId, { week, sessionId }, log) {
+      upsertLog.run(
+        playerId,
+        week,
+        sessionId,
+        log.completed ? 1 : 0,
+        log.minutes,
+        log.difficulty,
+        log.notes,
+      );
+    },
+
+    resetWeek(playerId, week) {
+      db.exec('BEGIN');
+      try {
+        deleteWeekScores.run(playerId, week);
+        deleteWeekLogs.run(playerId, week);
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
+
+    close: () => db.close(),
+  };
+}
