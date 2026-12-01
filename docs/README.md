@@ -1,0 +1,29 @@
+# Documentation
+
+- [Architecture](architecture.md): the pieces and how they fit
+- [Development](development.md): set up, commands, changing content, deploying
+- [API](api.md): endpoints
+- [Known limitations](known-limitations.md): read before releasing
+
+## Decision records
+
+Each file states a decision, why it was made and what it costs. To change a decision, add a new
+record and mark the old one as replaced.
+
+| No.                                                                    | Decision                                          |
+| ---------------------------------------------------------------------- | ------------------------------------------------- |
+| [0001](decisions/0001-monorepo-with-npm-workspaces.md)                 | One repository, managed with npm workspaces       |
+| [0002](decisions/0002-typescript-without-a-server-build-step.md)       | TypeScript, with no build step for server code    |
+| [0003](decisions/0003-conventional-commits-and-checks.md)              | Conventional commits and one check command        |
+| [0004](decisions/0004-shared-package-for-platform-independent-code.md) | A shared, platform-independent package            |
+| [0005](decisions/0005-programme-content-as-code.md)                    | The programme is code, served by the API          |
+| [0006](decisions/0006-diagrams-as-data.md)                             | Diagrams are data                                 |
+| [0007](decisions/0007-rest-api-with-express.md)                        | A small REST API in Express                       |
+| [0008](decisions/0008-sqlite-for-progress.md)                          | SQLite for progress                               |
+| [0009](decisions/0009-anonymous-player-id.md)                          | Players are identified, not authenticated         |
+| [0010](decisions/0010-react-web-app.md)                                | React with Vite, and little else                  |
+| [0011](decisions/0011-saving-progress.md)                              | Show changes at once, save them in order          |
+| [0012](decisions/0012-tutorial-videos.md)                              | Embedded YouTube tutorials                        |
+| [0013](decisions/0013-single-process-in-production.md)                 | One process in production                         |
+| [0014](decisions/0014-testing.md)                                      | Test behaviour at the boundaries                  |
+| [0015](decisions/0015-client-judges-progress.md)                       | The server stores results; the client judges them |
