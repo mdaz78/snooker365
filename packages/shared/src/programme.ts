@@ -70,7 +70,8 @@ export interface Video {
 export interface HowTo {
   steps: string[];
   /** Where the tip meets the cue ball, as a fraction of its radius. Positive is up and right. */
-  strike?: { height: number; side: number };
+  /** `eitherSide` marks a general lesson on side, where the tip may go left or right. */
+  strike?: { height: number; side: number; eitherSide?: boolean };
   /** 1 (soft) to 5 (hard). */
   pace?: number;
   /** On a straight shot, where the cue ball finishes. Negative is back towards the player. */

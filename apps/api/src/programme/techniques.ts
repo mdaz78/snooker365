@@ -250,7 +250,7 @@ export const TECHNIQUES = {
     videos: [{ youtubeId: 'gxRrGPO_mUo', title: 'Potting Along The Cushion In Snooker' }],
   },
   side: {
-    strike: { height: 0, side: 0.35 },
+    strike: { height: 0, side: 0.35, eitherSide: true },
     pace: 2,
     effect: 'Changes the angle the cue ball takes off a cushion.',
     steps: [

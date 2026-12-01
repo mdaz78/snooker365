@@ -1,7 +1,11 @@
 import type { HowTo } from '@snooker365/shared';
 
-function describe({ height, side }: NonNullable<HowTo['strike']>): string {
-  if (side !== 0) return 'Left or right of centre';
+function describe({ height, side, eitherSide }: NonNullable<HowTo['strike']>): string {
+  if (eitherSide) return 'Left or right of centre';
+  if (side !== 0) {
+    const across = side > 0 ? 'Right of centre' : 'Left of centre';
+    return height < -0.1 ? `${across}, below` : across;
+  }
   if (height > 0.1) return 'Above centre';
   if (height < -0.38) return 'Low';
   if (height < -0.2) return 'Below centre';
@@ -19,8 +23,8 @@ export function StrikePicture({ strike }: { strike: NonNullable<HowTo['strike']>
       <svg className="strike" viewBox="0 0 200 200" role="img" aria-label={`Strike: ${words}`}>
         <circle cx={100} cy={100} r={80} fill="#fff" />
         <path d="M20 100H180M100 20V180" stroke="#9aa8a2" strokeWidth={2} strokeDasharray="5 5" />
-        {/* Side can be applied either way: outline the mirror position too. */}
-        {strike.side !== 0 && (
+        {/* When either side will do, outline the mirror position too. */}
+        {strike.eitherSide && (
           <circle
             cx={100 - strike.side * 80}
             cy={y}
