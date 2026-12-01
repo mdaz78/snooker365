@@ -7,6 +7,9 @@ export type SessionId = (typeof SESSION_IDS)[number];
 export const PHASES = ['Foundations', 'Cue ball control', 'Break building', 'Century'] as const;
 export const WEEKS_PER_PHASE = TOTAL_WEEKS / PHASES.length;
 
+export const isWeekNumber = (value: number): boolean =>
+  Number.isInteger(value) && value >= 1 && value <= TOTAL_WEEKS;
+
 /** A position on the table in millimetres. Origin: top left corner, black end at the top. */
 export type Point = readonly [x: number, y: number];
 

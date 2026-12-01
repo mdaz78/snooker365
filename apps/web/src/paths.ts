@@ -3,6 +3,8 @@ import type { SessionId } from '@snooker365/shared';
 
 export const weekPath = (week: number) => `/weeks/${week}`;
 
+export const resultsPath = (week: number) => `${weekPath(week)}/results`;
+
 const sessionPath = (week: number, sessionId: SessionId) =>
   `${weekPath(week)}/sessions/${sessionId}`;
 

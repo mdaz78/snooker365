@@ -7,6 +7,7 @@ import {
   completedSessions,
   currentWeek,
   describePassMarks,
+  isWeekNumber,
   isWeekComplete,
   phaseOfWeek,
   scoreKey,
@@ -22,7 +23,7 @@ import { LoadState } from '../components/LoadState.tsx';
 import { useApi } from '../state/api.tsx';
 import { useProgress } from '../state/progress.tsx';
 import { useLoad } from '../state/use-load.ts';
-import { drillPath, weekPath } from '../paths.ts';
+import { drillPath, resultsPath, weekPath } from '../paths.ts';
 
 /** Opens the first unfinished week. */
 export function CurrentWeekRedirect() {
@@ -39,9 +40,7 @@ export function HomeScreen() {
   );
   const { data, failed, retry } = useLoad(load);
 
-  if (!Number.isInteger(number) || number < 1 || number > TOTAL_WEEKS) {
-    return <Navigate to="/" replace />;
-  }
+  if (!isWeekNumber(number)) return <Navigate to="/" replace />;
   if (!data) return <LoadState failed={failed} onRetry={retry} />;
   const [weeks, week] = data;
   return <WeekOverview weeks={weeks} week={week} />;
@@ -64,6 +63,9 @@ function WeekOverview({ weeks, week }: { weeks: WeekSummary[]; week: Week }) {
       <Targets weeks={weeks} week={week.number} />
       <SessionList week={week} />
       <WeeklyTest week={week} />
+      <Link className="button" to={resultsPath(week.number)}>
+        My results and test notes
+      </Link>
     </>
   );
 }
