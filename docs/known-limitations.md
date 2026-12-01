@@ -3,7 +3,14 @@
 ## The coaching content
 
 - Drills and pass marks have not been proven on a real table.
-- Cue ball paths and target zones are geometric estimates.
+- Cue ball paths and target zones are geometric estimates. Safety, snooker and side diagrams are
+  the roughest: each ball's distance is chosen by hand, and cushions, spin and cloth nap are
+  simplified. Use them to set up the balls and understand the idea, then adjust to your table.
+- Escape routes use the mirror method, which assumes the ball leaves a cushion at the angle it
+  arrived. Real tables vary with pace and spin.
+- Free balls, foul-and-a-miss and other rules of snookered positions are not taught.
+- Match skills get 15 minutes in two sessions a week. That introduces them; frame play against
+  opponents is still needed.
 - Tutorial videos were chosen by title and description. A coach should watch each one.
 - A century within 52 weeks at about three hours a week is very unlikely for most beginners. Do not
   promise it.

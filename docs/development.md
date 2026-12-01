@@ -56,12 +56,19 @@ instead of copying it.
 | Week 1                   | `content/week-1.ts`                |
 | A gate test              | `content/test-weeks.ts`            |
 | Warm-ups                 | `content/warm-ups.ts`              |
+| A match-skill lesson     | `content/match-skills/<skill>.ts`  |
+| Which skill a week has   | `content/match-skills/index.ts`    |
 | A how-to guide or video  | `techniques.ts`                    |
 | Session lengths or order | `build-week.ts`                    |
 
 Positions are millimetres from the top left corner, with the black at the top. Run `npm test`
-afterwards; it checks session length, pass marks and ball positions. Look at the diagram in the
-browser too, because tests cannot tell whether a shot makes sense.
+afterwards; it checks session length, pass marks and ball positions, and that escapes are blocked,
+snookers hide their target and no path runs into a pocket. Look at the diagram in the browser too,
+because tests cannot tell whether a shot makes sense.
+
+Each skill's lessons are a ladder, taken in order as the weeks pass. A new lesson needs a matching
+entry in `ROTATION`. Gate weeks pick their match-skill tests from these ladders by position, so
+check `content/test-weeks.ts` after inserting or reordering a lesson.
 
 Score keys contain drill ids, so changing an id loses the scores saved under it.
 

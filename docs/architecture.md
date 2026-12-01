@@ -60,12 +60,13 @@ src/
   routes/            parse input, call the programme or the store
   progress/          storage interface and its SQLite implementation
   programme/
-    content/         the weekly drills, written by the coach
+    content/         weekly drills and match-skill lessons, written by the coach
     drills.ts        short constructors used by the content
     diagrams.ts      content to shapes
+    match-diagrams.ts  shapes for safety, snooker, escape and side shots
     table.ts         table geometry and cue ball paths
     techniques.ts    how-to guides and videos
-    build-week.ts    two drills a week become three sessions
+    build-week.ts    two drills and a match-skill lesson become three sessions
 ```
 
 ## Inside the web app

@@ -1,6 +1,7 @@
 # 0005. The training programme is code, served by the API
 
-**Status:** accepted
+**Status:** accepted; session layout extended by
+[0016](0016-weekly-match-skill-block.md)
 
 ## Context
 
@@ -11,7 +12,8 @@ smaller set of weekly drills by a few rules. Only the author edits them.
 
 - Content lives in `apps/api/src/programme/` as typed TypeScript. There is no content database
   and no admin screen.
-- Authors write two drills per teaching week. `build-week.ts` turns them into three sessions.
+- Authors write two drills per teaching week, plus a ladder of match-skill lessons.
+  `build-week.ts` turns them into three sessions.
 - The API is the only source of content, so a content fix reaches every client without a release
   of the client.
 - Tests hold the rules every week must keep (under an hour, reachable pass marks, balls on the

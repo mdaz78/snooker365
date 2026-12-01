@@ -1,7 +1,8 @@
 # Snooker 365
 
 A 52-week snooker training programme that takes a beginner with a 15 to 20 break towards a
-century: three sessions a week, each under an hour.
+century: three sessions a week, each under an hour. Alongside potting and break building, it teaches
+long potting, side, safety, laying snookers and escaping them.
 
 ## Quick start
 

@@ -27,3 +27,4 @@ record and mark the old one as replaced.
 | [0013](decisions/0013-single-process-in-production.md)                 | One process in production                         |
 | [0014](decisions/0014-testing.md)                                      | Test behaviour at the boundaries                  |
 | [0015](decisions/0015-client-judges-progress.md)                       | The server stores results; the client judges them |
+| [0016](decisions/0016-weekly-match-skill-block.md)                     | A weekly block for the match-winning skills       |
