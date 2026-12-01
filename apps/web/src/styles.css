@@ -264,3 +264,21 @@ progress::-moz-progress-bar {
   background: var(--accent);
   color: var(--on-accent);
 }
+
+/* Drawings */
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.diagram {
+  max-width: 280px;
+}
+
+.diagram.wide {
+  max-width: 340px;
+}
