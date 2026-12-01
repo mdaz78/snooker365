@@ -4,12 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.ts",
+    "start": "node --disable-warning=ExperimentalWarning src/server.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@snooker365/shared": "*"
+    "@snooker365/shared": "*",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.20.7"
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.7",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2"
   }
 }

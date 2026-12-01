@@ -11,6 +11,8 @@
     "apps/*"
   ],
   "scripts": {
+    "dev": "npm run dev -w @snooker365/api",
+    "start": "npm start -w @snooker365/api",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
