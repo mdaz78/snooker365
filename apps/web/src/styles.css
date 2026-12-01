@@ -282,3 +282,95 @@ svg {
 .diagram.wide {
   max-width: 340px;
 }
+
+/* How-to guides and videos */
+
+figure {
+  margin: 0;
+  text-align: center;
+}
+
+summary {
+  min-height: 24px;
+  cursor: pointer;
+}
+
+/* Flex layout is unreliable on <details>, so space its children with margins. */
+details.card {
+  display: block;
+}
+
+details > * + * {
+  margin-top: 10px;
+}
+
+ol,
+ul {
+  padding-left: 20px;
+}
+
+.strike {
+  max-width: 150px;
+}
+
+.roll {
+  max-width: 360px;
+}
+
+.strike-and-pace {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.pace {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.pace i {
+  flex: 1;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--track);
+}
+
+.pace i.on {
+  background: var(--accent);
+}
+
+.video {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.video .play {
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  border-color: var(--info);
+  font-weight: 400;
+  text-align: left;
+}
+
+.video .label {
+  color: var(--info);
+}
+
+.video iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 14px;
+  background: #000;
+}
+
+.video a {
+  align-self: flex-end;
+  padding: 6px 0;
+  color: var(--info);
+  font-size: 13px;
+}
