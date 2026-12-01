@@ -9,6 +9,11 @@ import { requirePlayer } from './player.ts';
 export function progressRouter(programme: Programme, store: ProgressStore) {
   const router = Router();
   router.use(requirePlayer);
+  // The same address answers differently for each player, so nothing may cache it.
+  router.use((_req, res, next) => {
+    res.set('cache-control', 'no-store');
+    next();
+  });
 
   router.get('/', (_req, res) => {
     res.json(store.getProgress(res.locals.playerId));

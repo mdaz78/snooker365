@@ -31,6 +31,10 @@ describe('progress API', () => {
     await as(ALICE).get().expect(200, { scores: {}, sessions: {} });
   });
 
+  it('is never cached', async () => {
+    await as(ALICE).get().expect('cache-control', 'no-store');
+  });
+
   it('saves, replaces and clears a score', async () => {
     await as(ALICE).put(SCORE_URL, { value: 12 }).expect(204);
     await as(ALICE).put(SCORE_URL, { value: 14 }).expect(204);
