@@ -3,6 +3,12 @@ import type { SessionId } from '@snooker365/shared';
 
 export const weekPath = (week: number) => `/weeks/${week}`;
 
+const sessionPath = (week: number, sessionId: SessionId) =>
+  `${weekPath(week)}/sessions/${sessionId}`;
+
 /** `step` counts drills from 1. */
 export const drillPath = (week: number, sessionId: SessionId, step: number) =>
-  `/weeks/${week}/sessions/${sessionId}/drills/${step}`;
+  `${sessionPath(week, sessionId)}/drills/${step}`;
+
+export const finishPath = (week: number, sessionId: SessionId) =>
+  `${sessionPath(week, sessionId)}/finish`;

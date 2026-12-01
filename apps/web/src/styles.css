@@ -374,3 +374,79 @@ ul {
   color: var(--info);
   font-size: 13px;
 }
+
+/* Sessions */
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0 0 10px;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--text);
+  font:
+    16px Inter,
+    system-ui,
+    sans-serif;
+}
+
+.counter {
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  align-items: center;
+  gap: 10px;
+}
+
+.counter button {
+  min-height: 56px;
+  font-size: 24px;
+}
+
+.counter input {
+  font: 700 28px var(--heading-font);
+  text-align: center;
+}
+
+.choices,
+.actions {
+  display: grid;
+  gap: 8px;
+}
+
+.choices.two {
+  grid-template-columns: 1fr 1fr;
+}
+
+.choices.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.actions {
+  grid-template-columns: 1fr 2fr;
+}
+
+.clock {
+  font: 700 34px var(--heading-font);
+  font-variant-numeric: tabular-nums;
+}
