@@ -2,6 +2,7 @@
 import { layoutDiagram, straightPot } from '../diagrams.ts';
 import { BREAK_STEP, breakDrill, breaksOver, countDrill, lineUp, stopShot } from '../drills.ts';
 import type { TestWeek } from '../types.ts';
+import { ESCAPES, LONG_POTTING, SAFETY, SIDE, SNOOKERS } from './match-skills/index.ts';
 
 const straightPotGate = countDrill(
   'Straight pot gate',
@@ -49,6 +50,7 @@ export const TEST_WEEKS: TestWeek[] = [
       'Compare each score with your Week 1 baseline.',
       'If you miss a mark, repeat your weakest weeks.',
     ],
+    matchTests: [LONG_POTTING[2]!, ESCAPES[1]!],
     tests: [
       { technique: 'straight', drill: straightPotGate },
       { technique: 'stun', drill: stopShotGate },
@@ -64,6 +66,7 @@ export const TEST_WEEKS: TestWeek[] = [
       'Record honestly.',
       'Repeat the weakest weeks if you miss.',
     ],
+    matchTests: [SAFETY[4]!, SNOOKERS[3]!],
     tests: [
       { technique: 'colours', drill: colourClearances },
       { technique: 'lineup', drill: highBreak(45) },
@@ -78,6 +81,7 @@ export const TEST_WEEKS: TestWeek[] = [
       'Play your normal routine.',
       'Repeat the weakest weeks if you miss.',
     ],
+    matchTests: [SIDE[5]!, ESCAPES[6]!],
     tests: [
       { technique: 'lineup', drill: breaksOver(30, 5) },
       { technique: 'lineup', drill: highBreak(65) },
@@ -92,6 +96,7 @@ export const TEST_WEEKS: TestWeek[] = [
       'The century is the stretch target.',
       'Write down what to work on next year.',
     ],
+    matchTests: [LONG_POTTING[10]!, SAFETY[10]!],
     tests: [
       { technique: 'lineup', drill: breaksOver(50, 3) },
       { technique: 'lineup', drill: highBreak(100) },

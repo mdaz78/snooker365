@@ -35,12 +35,38 @@ describe('programme', () => {
     }
   });
 
+  it('practises a match skill in the first two sessions of every teaching week', () => {
+    for (const week of weeks.filter((w) => w.number > 1 && !w.isTestWeek)) {
+      const [learn, score, play] = week.sessions.map((s) => s.drills.find((d) => d.id === 'm'));
+      expect(learn?.name, `week ${week.number}`).toBe(score?.name);
+      expect(learn?.minutes).toBe(15);
+      expect(play).toBeUndefined();
+    }
+  });
+
+  it('works through every match skill during the year', () => {
+    const names = drills.filter((d) => d.id === 'm').map((d) => d.name);
+    expect(new Set(names).size).toBe(47);
+    for (const skill of ['Long potting', 'Side', 'Safety', 'Snookers', 'Escapes']) {
+      expect(names.filter((name) => name.startsWith(`${skill}: `)).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('tests two match skills in every gate week', () => {
+    for (const week of weeks.filter((w) => w.isTestWeek)) {
+      const tests = week.sessions[2]!.drills.filter((d) => d.id.startsWith('tm'));
+      expect(tests, `week ${week.number}`).toHaveLength(2);
+      for (const test of tests) expect(test.pass?.type).toBe('score');
+    }
+  });
+
   it('gives every drill a unique score key', () => {
     expect(new Set(drills.map((d) => d.key)).size).toBe(drills.length);
   });
 
   it('explains how to play every drill, with a video', () => {
     for (const drill of drills) {
+      expect(new Set(drill.steps).size, drill.key).toBe(drill.steps.length);
       expect(drill.howTo.steps.length, drill.key).toBeGreaterThan(0);
       expect(drill.howTo.videos.length, drill.key).toBeGreaterThan(0);
       for (const video of drill.howTo.videos) expect(video.youtubeId).toMatch(/^[\w-]{11}$/);

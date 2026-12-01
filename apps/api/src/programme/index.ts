@@ -5,12 +5,16 @@ import { BREAK_BUILDING } from './content/break-building.ts';
 import { CENTURY } from './content/century.ts';
 import { CUE_BALL_CONTROL } from './content/cue-ball-control.ts';
 import { FOUNDATIONS } from './content/foundations.ts';
+import { scheduleLessons } from './content/match-skills/index.ts';
 import { TEST_WEEKS } from './content/test-weeks.ts';
 import { WEEK_1 } from './content/week-1.ts';
 
+const teachingWeeks = [...FOUNDATIONS, ...CUE_BALL_CONTROL, ...BREAK_BUILDING, ...CENTURY];
+const lessons = scheduleLessons();
+
 const weeks: Week[] = [
   WEEK_1,
-  ...[...FOUNDATIONS, ...CUE_BALL_CONTROL, ...BREAK_BUILDING, ...CENTURY].map(buildTeachingWeek),
+  ...teachingWeeks.map((week, i) => buildTeachingWeek(week, lessons[i]!)),
   ...TEST_WEEKS.map(buildTestWeek),
 ]
   .map(publishWeek)

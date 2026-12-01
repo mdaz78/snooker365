@@ -65,6 +65,8 @@ export interface TestWeek {
   breakTarget: number;
   coachingPoints: string[];
   tests: { technique: TechniqueId; drill: DrillSpec }[];
+  /** Lessons from the phase, repeated as tests of the match skills. */
+  matchTests: Lesson[];
 }
 
 /** A finished drill that still needs its how-to guide attached. */

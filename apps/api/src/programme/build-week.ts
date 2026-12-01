@@ -13,7 +13,14 @@ import { WARM_UPS } from './content/warm-ups.ts';
 import { BREAK_STEP, breakDrill, lineUp } from './drills.ts';
 import { TECHNIQUES, type TechniqueId } from './techniques.ts';
 import type { CueBallAction } from './table.ts';
-import type { DrillSpec, PlannedDrill, TeachingWeek, TestWeek } from './types.ts';
+import type {
+  DrillSpec,
+  Lesson,
+  MatchSkill,
+  PlannedDrill,
+  TeachingWeek,
+  TestWeek,
+} from './types.ts';
 
 export interface PlannedWeek {
   number: number;
@@ -24,7 +31,17 @@ export interface PlannedWeek {
 
 type Mode = 'practice' | 'scored' | 'test';
 const TRIES_INDEX = { practice: 0, scored: 1, test: 2 } as const;
+/** The warm-up is shorter on the days that have a match-skill block. */
 const WARM_UP_MINUTES = 10;
+const SHORT_WARM_UP_MINUTES = 5;
+
+const SKILL_NAMES: Record<MatchSkill, string> = {
+  longPotting: 'Long potting',
+  side: 'Side',
+  safety: 'Safety',
+  snookers: 'Snookers',
+  escapes: 'Escapes',
+};
 
 /** The break to aim for during break practice, by phase. */
 const PRACTICE_BREAK_TARGETS = [20, 30, 45, 60];
@@ -82,13 +99,21 @@ function planDrill(spec: DrillSpec, { id, minutes, mode, technique, coachingPoin
   return planned;
 }
 
-function warmUp(week: number): PlannedDrill {
+const lessonName = ({ skill, drill }: Lesson) => `${SKILL_NAMES[skill]}: ${drill.name}`;
+
+/** Places a match-skill lesson in a session. */
+function planLesson(lesson: Lesson, slot: Omit<Slot, 'technique'>) {
+  const drill = { ...lesson.drill, name: lessonName(lesson) };
+  return planDrill(drill, { ...slot, technique: lesson.technique });
+}
+
+function warmUp(week: number, minutes = WARM_UP_MINUTES): PlannedDrill {
   const { technique, drill } = WARM_UPS[week % WARM_UPS.length]!;
   const tries = drill.tries[TRIES_INDEX.test];
   return {
     id: 'warm',
     name: `Warm-up: ${drill.name}`,
-    minutes: WARM_UP_MINUTES,
+    minutes,
     technique,
     diagram: drill.diagram,
     setup: drill.setup,
@@ -97,7 +122,7 @@ function warmUp(week: number): PlannedDrill {
   };
 }
 
-export function buildTeachingWeek(week: TeachingWeek): PlannedWeek {
+export function buildTeachingWeek(week: TeachingWeek, lesson: Lesson): PlannedWeek {
   const [first, second] = week.drills;
   const [firstTechnique, secondTechnique] = week.techniques;
   const pair = (mode: Mode, ids: [string, string], minutes: [number, number], tips?: string[]) => [
@@ -110,6 +135,13 @@ export function buildTeachingWeek(week: TeachingWeek): PlannedWeek {
     }),
     planDrill(second, { id: ids[1], minutes: minutes[1], mode, technique: secondTechnique }),
   ];
+  /** The same lesson twice: learned in the first session, then measured against a target. */
+  const matchSkill = (mode: 'practice' | 'scored') => {
+    const planned = planLesson(lesson, { id: 'm', minutes: 15, mode });
+    if (mode === 'practice') return planned;
+    return { ...planned, steps: [...planned.steps, `Target this week: ${lesson.drill.pass}.`] };
+  };
+  const skill = SKILL_NAMES[lesson.skill].toLowerCase();
   const breakTarget = PRACTICE_BREAK_TARGETS[phaseOfWeek(week.number)]!;
   const breakPractice = breakDrill(
     'Break practice',
@@ -126,17 +158,22 @@ export function buildTeachingWeek(week: TeachingWeek): PlannedWeek {
       {
         id: 's1',
         title: 'Learn',
-        summary: 'New skill',
+        summary: `New skill, plus ${skill}`,
         drills: [
-          warmUp(week.number),
-          ...pair('practice', ['a', 'b'], [25, 20], week.coachingPoints),
+          warmUp(week.number, SHORT_WARM_UP_MINUTES),
+          ...pair('practice', ['a', 'b'], [20, 15], week.coachingPoints),
+          matchSkill('practice'),
         ],
       },
       {
         id: 's2',
         title: 'Drill',
-        summary: 'Scored practice',
-        drills: [warmUp(week.number), ...pair('scored', ['a', 'b'], [25, 20])],
+        summary: `Scored practice, plus ${skill}`,
+        drills: [
+          warmUp(week.number, SHORT_WARM_UP_MINUTES),
+          ...pair('scored', ['a', 'b'], [20, 15]),
+          matchSkill('scored'),
+        ],
       },
       {
         id: 's3',
@@ -157,11 +194,14 @@ export function buildTeachingWeek(week: TeachingWeek): PlannedWeek {
   };
 }
 
-export function buildTestWeek(week: TestWeek): PlannedWeek {
-  const minutes = week.tests.length === 3 ? [15, 15, 15] : [20, 25];
+/** Minutes for each drill of a gate week, so every session stays under an hour. */
+const GATE_MINUTES = { tests: { 2: [15, 18], 3: [10, 10, 14] }, matchSkill: 9 } as const;
 
-  const rehearsal = (withTips: boolean) =>
-    week.tests.map(({ drill, technique }, i) =>
+export function buildTestWeek(week: TestWeek): PlannedWeek {
+  const minutes = GATE_MINUTES.tests[week.tests.length === 3 ? 3 : 2];
+
+  const rehearsal = (withTips: boolean) => [
+    ...week.tests.map(({ drill, technique }, i) =>
       planDrill(drill, {
         id: `g${i}`,
         minutes: minutes[i]!,
@@ -169,7 +209,11 @@ export function buildTestWeek(week: TestWeek): PlannedWeek {
         technique,
         coachingPoints: withTips && i === 0 ? week.coachingPoints : undefined,
       }),
-    );
+    ),
+    ...week.matchTests.map((lesson, i) =>
+      planLesson(lesson, { id: `gm${i}`, minutes: GATE_MINUTES.matchSkill, mode: 'practice' }),
+    ),
+  ];
 
   const tests = week.tests.map(({ drill, technique }, i): PlannedDrill => {
     const planned = planDrill(drill, {
@@ -192,6 +236,10 @@ export function buildTestWeek(week: TestWeek): PlannedWeek {
       },
     };
   });
+  const matchTests = week.matchTests.map((lesson, i) =>
+    planLesson(lesson, { id: `tm${i}`, minutes: GATE_MINUTES.matchSkill, mode: 'test' }),
+  );
+  const warm = () => warmUp(week.number, SHORT_WARM_UP_MINUTES);
 
   return {
     number: week.number,
@@ -202,19 +250,19 @@ export function buildTestWeek(week: TestWeek): PlannedWeek {
         id: 's1',
         title: 'Prepare',
         summary: 'Practise the test drills',
-        drills: [warmUp(week.number), ...rehearsal(true)],
+        drills: [warm(), ...rehearsal(true)],
       },
       {
         id: 's2',
         title: 'Rehearse',
         summary: 'Test drills at match pace',
-        drills: [warmUp(week.number), ...rehearsal(false)],
+        drills: [warm(), ...rehearsal(false)],
       },
       {
         id: 's3',
         title: 'Gate test',
         summary: 'Record your results',
-        drills: [warmUp(week.number), ...tests],
+        drills: [warm(), ...tests, ...matchTests],
       },
     ],
   };
