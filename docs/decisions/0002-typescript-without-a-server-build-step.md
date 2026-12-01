@@ -9,7 +9,8 @@ stale-output bugs.
 
 ## Decision
 
-- Node 22.22 or newer runs `.ts` files directly by stripping types.
+- Node 22.22 or newer runs `.ts` files directly by stripping types. The exact supported versions
+  are in `package.json`; they are the ones every development tool also accepts.
 - Shared packages export their TypeScript source. Vite (and later Metro) compile it.
 - `tsc` is used only for type checking (`noEmit`).
 - `erasableSyntaxOnly` forbids syntax that Node cannot strip (enums, parameter properties).
