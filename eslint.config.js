@@ -6,4 +6,10 @@ export default defineConfig(
   globalIgnores(['**/dist/', '**/coverage/', 'apps/api/data/']),
   js.configs.recommended,
   tseslint.configs.recommended,
+  {
+    rules: {
+      // Omitting a property with rest syntax is intentional.
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+    },
+  },
 );
