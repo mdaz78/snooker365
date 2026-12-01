@@ -76,7 +76,13 @@ export const TECHNIQUES = {
       'Keep the cue level and the grip relaxed.',
       'Stay down until the ball drops or misses.',
     ],
-    videos: [{ youtubeId: 'h6H4sSf4vZ0', title: '43. Long Potting - Practice for success' }],
+    videos: [
+      { youtubeId: 'h6H4sSf4vZ0', title: '43. Long Potting - Practice for success' },
+      {
+        youtubeId: 'N0-spzUXgYo',
+        title: '70. Corner Pocket Potting - Controlling the long potting',
+      },
+    ],
   },
   angles: {
     strike: { height: 0, side: 0 },
@@ -348,6 +354,66 @@ export const TECHNIQUES = {
     ],
     videos: [{ youtubeId: '3SkmVSZpMhs', title: 'Snooker Angles, Escapes and Doubles' }],
   },
+  rightside: {
+    strike: { height: 0, side: 0.35 },
+    pace: 2,
+    effect: 'The cue ball starts slightly left of the cue line, then may curve back.',
+    steps: [
+      'Keep the cue level and move your whole bridge across to the right.',
+      'Cue parallel to your line. Do not swivel the cue across the ball.',
+      'Allow a touch to the right: the ball pushes off to the left.',
+      'Slow shots curve back, so they need less allowance.',
+    ],
+    videos: [
+      { youtubeId: 'Ab-xw7QxLJo', title: 'How To Aim With Side Correctly' },
+      { youtubeId: 'kiJOB5Yx1X4', title: '88. Aiming with Side - Adjustment' },
+    ],
+  },
+  leftside: {
+    strike: { height: 0, side: -0.35 },
+    pace: 2,
+    effect: 'The cue ball starts slightly right of the cue line, then may curve back.',
+    steps: [
+      'Keep the cue level and move your whole bridge across to the left.',
+      'Cue parallel to your line. Do not swivel the cue across the ball.',
+      'Allow a touch to the left: the ball pushes off to the right.',
+      'Slow shots curve back, so they need less allowance.',
+    ],
+    videos: [
+      { youtubeId: 'Ab-xw7QxLJo', title: 'How To Aim With Side Correctly' },
+      { youtubeId: 'kiJOB5Yx1X4', title: '88. Aiming with Side - Adjustment' },
+    ],
+  },
+  runningside: {
+    strike: { height: 0, side: 0.35 },
+    pace: 3,
+    effect: 'Widens the angle off the cushion and keeps the ball moving.',
+    steps: [
+      'First play the path with no side and remember where it goes.',
+      'Add side on the same side as the way the ball travels after the cushion.',
+      'Aim at the same cushion point with a level cue.',
+      'Compare the two finishes before changing anything.',
+    ],
+    videos: [
+      { youtubeId: '6oKMHW9cEhQ', title: '17. Effect of Side Part 1' },
+      { youtubeId: 'lVGR4eKAGW8', title: 'Running Side and Check Side' },
+    ],
+  },
+  checkside: {
+    strike: { height: 0, side: -0.35 },
+    pace: 3,
+    effect: 'Narrows the angle off the cushion and takes pace off the ball.',
+    steps: [
+      'First play the path with no side and remember where it goes.',
+      'Add side against the way the ball travels after the cushion.',
+      'Use a little more pace: check side slows the rebound.',
+      'Compare the two finishes before changing anything.',
+    ],
+    videos: [
+      { youtubeId: '6oKMHW9cEhQ', title: '17. Effect of Side Part 1' },
+      { youtubeId: '7L6P6jGfefI', title: '54. Using Side - Experience will teach you' },
+    ],
+  },
   safety: {
     steps: [
       'Decide where both balls should finish.',
@@ -358,6 +424,107 @@ export const TECHNIQUES = {
     videos: [
       { youtubeId: 'SeMdNakonfA', title: '80. Safety Play - Scenarios to consider' },
       { youtubeId: '190nfKvSY4M', title: '22. Safety - Practice Exercises' },
+    ],
+  },
+  thinsafety: {
+    strike: { height: 0, side: 0 },
+    pace: 3,
+    steps: [
+      'Choose how thin to hit while standing behind the shot.',
+      'Aim at the edge of the object ball and trust it.',
+      'Accelerate smoothly. Slowing down makes the contact thicker.',
+      'Thinner sends the cue ball farther and the object ball less.',
+    ],
+    videos: [
+      { youtubeId: '190nfKvSY4M', title: '22. Safety - Practice Exercises' },
+      { youtubeId: 'SeMdNakonfA', title: '80. Safety Play - Scenarios to consider' },
+    ],
+  },
+  breakoff: {
+    pace: 3,
+    steps: [
+      'Place the cue ball in the D, between the brown and the yellow or green.',
+      'Pick the end red of the back row and aim for a thin contact.',
+      'Play the same pace every time, then adjust one thing at a time.',
+      'Check where the cue ball finished and how far the reds opened.',
+    ],
+    videos: [
+      { youtubeId: 'hnXuMjXs4hc', title: '124. The Break Off Shot - Hints and tips' },
+      { youtubeId: 'iktakibvDA4', title: '44. Breaking Off - Practice for success' },
+    ],
+  },
+  rollup: {
+    strike: { height: 0.2, side: 0 },
+    pace: 1,
+    steps: [
+      'Shorten your bridge and backswing for very soft shots.',
+      'Strike just above centre so the ball rolls from the start.',
+      'Let the cue go through. Do not stop it at the ball.',
+      'In a match, the cue ball must still reach a ball that is on.',
+    ],
+    videos: [
+      { youtubeId: 'SgCKw2zoOHQ', title: '25. Snooker Technique - Rolling up to the ball' },
+      { youtubeId: '3uNJ94kxFzk', title: 'Roll Up Snookers: Two Techniques' },
+    ],
+  },
+  snooker: {
+    pace: 2,
+    steps: [
+      'Decide which colour you will hide behind before you get down.',
+      'Control the cue ball first; the object ball can go anywhere safe.',
+      'Finish close to the blocking ball: close snookers are harder to escape.',
+      'Check from the finish whether any edge of a red can be seen.',
+    ],
+    videos: [
+      { youtubeId: 'SgCKw2zoOHQ', title: '25. Snooker Technique - Rolling up to the ball' },
+      { youtubeId: 'SeMdNakonfA', title: '80. Safety Play - Scenarios to consider' },
+    ],
+  },
+  escape: {
+    strike: { height: 0.2, side: 0 },
+    pace: 2,
+    steps: [
+      'Picture the target ball the same distance beyond the cushion.',
+      'Aim at that mirror image and note the point where you meet the cushion.',
+      'Play plain ball at medium pace. Hard shots rebound differently.',
+      'If you miss, move the cushion point by the amount you missed and halve it.',
+    ],
+    videos: [
+      { youtubeId: 'I64unGWC87c', title: 'How to Play a One Cushion Snooker' },
+      { youtubeId: 'J-NZHx-QjYw', title: '26. Snooker Escapes - Angles and Slide' },
+      { youtubeId: '-XpGJlSIfTc', title: 'The EASY Way To Escape Snookers' },
+    ],
+  },
+  escape2: {
+    strike: { height: 0.2, side: 0 },
+    pace: 3,
+    steps: [
+      'Work backwards: find the point on the second cushion first.',
+      'Then find the first cushion point that sends the ball there.',
+      'Play plain ball with the same pace every time.',
+      'Learn your table: note where each attempt arrives and correct once.',
+    ],
+    videos: [
+      { youtubeId: 'V0XCCgOJPAY', title: 'Snooker escapes - Mastering 1, 2, 3 cushion escapes' },
+      {
+        youtubeId: 'k9uqBbBn8NE',
+        title: 'The EASY Way To Escape The Most CHALLENGING Snookers',
+      },
+    ],
+  },
+  swerve: {
+    strike: { height: -0.2, side: 0.35 },
+    pace: 2,
+    effect: 'Starts left of the line, then curves back to the right.',
+    steps: [
+      'Raise the butt of the cue and make a firm, high bridge.',
+      'Strike down on the side you want the ball to curve towards.',
+      'Start gently. The curve needs time to take hold.',
+      'Check the cloth first and never force the tip down into it.',
+    ],
+    videos: [
+      { youtubeId: '4jfoSoh1JA4', title: '50. Swerve - Part 1 When and how' },
+      { youtubeId: 'xjQ0x01F-8o', title: '51. Swerve - Part 2 Gentle swerve and masse' },
     ],
   },
 } satisfies Record<string, HowTo>;
