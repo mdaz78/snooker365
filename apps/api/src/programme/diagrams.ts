@@ -64,7 +64,9 @@ export function shotDiagram(shot: Shot): Diagram {
   shapes.push(ball(object, colour, 50), ball(cueBall, 'white', 50), label(cueBall, 'Cue ball'));
   if (shot.after) {
     shapes.push(
-      path ? label(finish, 'Finish', 'result', 35) : label(finish, 'Stop', 'result', -120),
+      path
+        ? label(finish, 'Finish', 'result', 35)
+        : label(finish, 'Stop', 'result', object[1] < finish[1] ? 260 : -120),
     );
   }
   return table(`Pot the ${colour} into the highlighted pocket`, shapes);
