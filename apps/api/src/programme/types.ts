@@ -38,6 +38,16 @@ export interface TallyDrillSpec extends BaseDrillSpec {
 
 export type DrillSpec = CountDrillSpec | BreakDrillSpec | TallyDrillSpec;
 
+/** The skills for winning frames, rotated through a short block in the teaching weeks. */
+export type MatchSkill = 'longPotting' | 'side' | 'safety' | 'snookers' | 'escapes';
+
+/** One step on a match skill's ladder. */
+export interface Lesson {
+  skill: MatchSkill;
+  technique: TechniqueId;
+  drill: CountDrillSpec;
+}
+
 /** A normal week: two drills that are learned, scored and then tested. */
 export interface TeachingWeek {
   number: number;

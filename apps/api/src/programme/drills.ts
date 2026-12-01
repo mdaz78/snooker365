@@ -10,7 +10,15 @@ import {
   upAndDownSpots,
 } from './diagrams.ts';
 import type { Shot } from './table.ts';
-import type { BreakDrillSpec, CountDrillSpec, TallyDrillSpec, Tries } from './types.ts';
+import type { TechniqueId } from './techniques.ts';
+import type {
+  BreakDrillSpec,
+  CountDrillSpec,
+  Lesson,
+  MatchSkill,
+  TallyDrillSpec,
+  Tries,
+} from './types.ts';
 
 export { baulkLine, lineUp, shortStraightPot, stopShot, upAndDownSpots };
 
@@ -63,6 +71,26 @@ export function shotDrill(
     ...(shot.after && { after: shot.after }),
   };
 }
+
+/** Match-skill drills are short, so they always have ten tries. */
+const LESSON_TRIES: Tries = [10, 10, 10];
+
+/** Builds the lessons of one match skill. */
+export const lessonsFor =
+  (skill: MatchSkill) =>
+  (
+    technique: TechniqueId,
+    name: string,
+    diagram: Diagram,
+    setup: string,
+    steps: string[],
+    pass: number,
+    scoreLabel: string,
+  ): Lesson => ({
+    skill,
+    technique,
+    drill: countDrill(name, diagram, setup, steps, pass, scoreLabel, LESSON_TRIES),
+  });
 
 export const upAndDown = (pass: number) =>
   countDrill(
