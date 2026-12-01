@@ -8,10 +8,12 @@ import { weeksRouter } from './routes/weeks.ts';
 export interface AppDependencies {
   programme: Programme;
   progressStore: ProgressStore;
+  /** Folder holding the built web app. Leave out to serve only the API. */
+  webRoot?: string | undefined;
 }
 
 /** Builds the app without starting it, so tests can drive it directly. */
-export function createApp({ programme, progressStore }: AppDependencies) {
+export function createApp({ programme, progressStore, webRoot }: AppDependencies) {
   const app = express();
   app.disable('x-powered-by');
 
@@ -27,6 +29,13 @@ export function createApp({ programme, progressStore }: AppDependencies) {
   });
 
   app.use('/api', api);
+  if (webRoot) {
+    app.use(express.static(webRoot));
+    // The web app has its own router, so every other page address gets the same document.
+    app.get('/{*path}', (_req, res) => {
+      res.sendFile('index.html', { root: webRoot });
+    });
+  }
   app.use(errorHandler);
   return app;
 }
