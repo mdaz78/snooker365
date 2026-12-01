@@ -9,14 +9,14 @@ import {
 } from '@snooker365/shared';
 import { POCKETS, SPOTS, roundPoint, shotGeometry, type Shot, type SpotColour } from './table.ts';
 
-const ball = (at: Point, colour: BallColour, radius = 55): Shape => ({
+export const ball = (at: Point, colour: BallColour, radius = 55): Shape => ({
   type: 'ball',
   at: roundPoint(at),
   colour,
   radius,
 });
 
-const line = (points: Point[], tone: Tone, { dashed = true, width = 18 } = {}): Shape => ({
+export const line = (points: Point[], tone: Tone, { dashed = true, width = 18 } = {}): Shape => ({
   type: 'line',
   points: points.map(roundPoint),
   tone,
@@ -24,24 +24,28 @@ const line = (points: Point[], tone: Tone, { dashed = true, width = 18 } = {}): 
   width,
 });
 
-const text = (
+export const text = (
   at: Point,
   value: string,
   { tone = 'cueBall' as Tone, align = 'start' as 'start' | 'middle' | 'end', size = 100 } = {},
 ): Shape => ({ type: 'text', at: roundPoint(at), text: value, tone, align, size });
 
-const zone = (at: Point, radius: number): Shape => ({ type: 'zone', at: roundPoint(at), radius });
+export const zone = (at: Point, radius: number): Shape => ({
+  type: 'zone',
+  at: roundPoint(at),
+  radius,
+});
 
-const pocketRing = (at: Point, radius = 112): Shape => ({ type: 'pocketRing', at, radius });
+export const pocketRing = (at: Point, radius = 112): Shape => ({ type: 'pocketRing', at, radius });
 
 /** A label near a point, kept far enough from the side cushions to stay readable. */
-const label = (near: Point, value: string, tone: Tone = 'cueBall', below = 175): Shape =>
+export const label = (near: Point, value: string, tone: Tone = 'cueBall', below = 175): Shape =>
   text([Math.max(260, Math.min(TABLE.width - 260, near[0])), near[1] + below], value, {
     tone,
     align: 'middle',
   });
 
-const table = (
+export const table = (
   description: string,
   shapes: Shape[],
   view: 'full' | 'topLeftCorner' = 'full',
