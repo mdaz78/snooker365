@@ -15,13 +15,18 @@ export const TABLE = { width: 1778, height: 3569 } as const;
 
 export type BallColour = 'white' | 'red' | 'yellow' | 'green' | 'brown' | 'blue' | 'pink' | 'black';
 
-/** What a line or marker on a diagram stands for. Each client chooses the actual colours. */
-export type Tone = 'cue' | 'object' | 'path' | 'stick';
+/**
+ * What a line, marker or label on a diagram is about: the cue ball (or a neutral note), the
+ * object ball and its pocket, where the cue ball goes afterwards, or the cue itself.
+ * Each client chooses the actual colours.
+ */
+export type Tone = 'cueBall' | 'objectBall' | 'result' | 'cueStick';
 
 export type Shape =
   | { type: 'ball'; at: Point; colour: BallColour; radius: number }
   | { type: 'line'; points: Point[]; tone: Tone; dashed: boolean; width: number }
-  | { type: 'arrow'; points: [Point, Point, Point]; tone: Tone }
+  | { type: 'arrowhead'; points: [Point, Point, Point]; tone: Tone }
+  | { type: 'dot'; at: Point; radius: number; tone: Tone }
   | { type: 'zone'; at: Point; radius: number }
   | { type: 'ghost'; at: Point; radius: number }
   | { type: 'pocketRing'; at: Point; radius: number }
