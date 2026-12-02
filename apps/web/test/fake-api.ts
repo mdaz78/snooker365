@@ -1,9 +1,13 @@
 import {
   applyShot,
   emptyProgress,
+  makeGroups,
   replay,
   summarise,
+  viewCompetition,
   type ApiClient,
+  type BestOf,
+  type Competition,
   type Drill,
   type Game,
   type Me,
@@ -52,17 +56,56 @@ export const fakeWeek = (number: number): Week => ({
 export const ME: Me = { id: 'alice', name: 'Alice Archer', image: null, inviteCode: 'abc234defg' };
 export const BOB: Player = { id: 'bob', name: 'Bob Baker', image: null };
 export const CARA: Player = { id: 'cara', name: 'Cara Cole', image: null };
+export const DAN: Player = { id: 'dan', name: 'Dan Dale', image: null };
 
 /** An in-memory API whose calls can be inspected. */
 export function createFakeApi(progress: Progress = emptyProgress(), friends: Player[] = []) {
   const list = [...friends];
   const games = new Map<string, Game>();
-  const everyone = () => [ME, ...list, BOB, CARA];
+  const everyone = () => [ME, ...list, BOB, CARA, DAN];
   const find = (id: string) => everyone().find((p) => p.id === id) ?? BOB;
   const change = (game: Game, next: Partial<Game>) => {
     const saved = { ...game, ...next, version: game.version + 1, updatedAt: Date.now() };
     games.set(game.id, saved);
     return structuredClone(saved);
+  };
+  const competitions = new Map<string, Competition>();
+  const startGame = (
+    playerIds: readonly [string, string],
+    bestOf: BestOf,
+    competitionId: string | null = null,
+  ) => {
+    const id = `game-${games.size + 1}`;
+    const now = Date.now();
+    const created: Game = {
+      id,
+      players: [find(playerIds[0]), find(playerIds[1])],
+      bestOf,
+      scorerId: ME.id,
+      shots: [],
+      version: 0,
+      createdAt: now,
+      updatedAt: now,
+      competitionId,
+    };
+    games.set(id, created);
+    return created;
+  };
+  const competition = (id: string) => {
+    const found = competitions.get(id);
+    if (!found) throw new Error('No such competition');
+    return found;
+  };
+  const detail = (c: Competition) => ({
+    competition: structuredClone(c),
+    games: [...games.values()].filter((g) => g.competitionId === c.id).map(summarise),
+  });
+  const link = (c: Competition, key: string, gameId: string) => {
+    competitions.set(c.id, {
+      ...c,
+      fixtureGames: { ...c.fixtureGames, [key]: gameId },
+      version: c.version + 1,
+    });
   };
   const game = (id: string) => {
     const found = games.get(id);
@@ -109,23 +152,9 @@ export function createFakeApi(progress: Progress = emptyProgress(), friends: Pla
         recent: all.filter((g) => g.winner !== null),
       };
     }),
-    createGame: vi.fn<ApiClient['createGame']>(async ({ playerIds, bestOf }) => {
-      const id = `game-${games.size + 1}`;
-      const now = Date.now();
-      const created: Game = {
-        id,
-        players: [find(playerIds[0]), find(playerIds[1])],
-        bestOf,
-        scorerId: ME.id,
-        shots: [],
-        version: 0,
-        createdAt: now,
-        updatedAt: now,
-        competitionId: null,
-      };
-      games.set(id, created);
-      return structuredClone(created);
-    }),
+    createGame: vi.fn<ApiClient['createGame']>(async ({ playerIds, bestOf }) =>
+      structuredClone(startGame(playerIds, bestOf)),
+    ),
     getGame: vi.fn<ApiClient['getGame']>(async (id, version) => {
       const found = game(id);
       return found.version === version ? null : structuredClone(found);
@@ -140,6 +169,53 @@ export function createFakeApi(progress: Progress = emptyProgress(), friends: Pla
       return change(found, { shots: found.shots.slice(0, -1) });
     }),
     handOver: vi.fn<ApiClient['handOver']>(async (id, scorerId) => change(game(id), { scorerId })),
+    listCompetitions: vi.fn<ApiClient['listCompetitions']>(async () =>
+      [...competitions.values()].reverse().map((c) => {
+        const { games: played } = detail(c);
+        return {
+          id: c.id,
+          format: c.format,
+          players: c.players,
+          finished: c.format !== 'tally' && viewCompetition(c, played).champion !== null,
+          updatedAt: c.updatedAt,
+        };
+      }),
+    ),
+    createCompetition: vi.fn<ApiClient['createCompetition']>(
+      async ({ format, playerIds, bestOf }) => {
+        const now = Date.now();
+        const created: Competition = {
+          id: `comp-${competitions.size + 1}`,
+          format,
+          bestOf: format === 'tally' ? 1 : bestOf,
+          // The real draw is random; here it keeps the order given.
+          players: playerIds.map(find),
+          groups: format === 'groups' ? makeGroups(playerIds) : [],
+          fixtureGames: {},
+          ownerId: ME.id,
+          version: 0,
+          createdAt: now,
+          updatedAt: now,
+        };
+        competitions.set(created.id, created);
+        return detail(created);
+      },
+    ),
+    getCompetition: vi.fn<ApiClient['getCompetition']>(async (id) => detail(competition(id))),
+    startFixture: vi.fn<ApiClient['startFixture']>(async (id, key) => {
+      const c = competition(id);
+      const fixture = viewCompetition(c, detail(c).games).ready.find((f) => f.key === key);
+      if (!fixture) throw new Error('That match cannot start yet');
+      const started = startGame(fixture.players as [string, string], c.bestOf, c.id);
+      link(c, key, started.id);
+      return structuredClone(started);
+    }),
+    startTallyFrame: vi.fn<ApiClient['startTallyFrame']>(async (id, playerIds) => {
+      const c = competition(id);
+      const started = startGame(playerIds, 1, c.id);
+      link(c, `t${Object.keys(c.fixtureGames).length + 1}`, started.id);
+      return structuredClone(started);
+    }),
     removeFriend: vi.fn<ApiClient['removeFriend']>(async (id) => {
       list.splice(
         list.findIndex((friend) => friend.id === id),

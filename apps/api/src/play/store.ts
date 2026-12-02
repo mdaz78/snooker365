@@ -1,6 +1,6 @@
 /** Everything about playing together: players, friends and, later, games. */
 import { randomBytes } from 'node:crypto';
-import type { BestOf, Game, Me, Pair, Player, Shot } from '@snooker365/shared';
+import type { BestOf, Competition, Format, Game, Me, Pair, Player, Shot } from '@snooker365/shared';
 import type { SignedInUser } from '../auth.ts';
 import { withSchema, type Sql } from '../sql.ts';
 
@@ -38,7 +38,48 @@ export const PLAY_SCHEMA = [
     PRIMARY KEY (game_id, player_id)
   )`,
   'CREATE INDEX IF NOT EXISTS game_players_by_player ON game_players (player_id)',
+  'CREATE INDEX IF NOT EXISTS games_by_competition ON games (competition_id)',
+  `CREATE TABLE IF NOT EXISTS competitions (
+    id            TEXT    PRIMARY KEY,
+    owner_id      TEXT    NOT NULL,
+    format        TEXT    NOT NULL,
+    best_of       INTEGER NOT NULL,
+    player_ids    TEXT    NOT NULL,
+    group_ids     TEXT    NOT NULL,
+    fixture_games TEXT    NOT NULL,
+    version       INTEGER NOT NULL,
+    created_at    BIGINT  NOT NULL,
+    updated_at    BIGINT  NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS competition_players (
+    competition_id TEXT NOT NULL,
+    player_id      TEXT NOT NULL,
+    PRIMARY KEY (competition_id, player_id)
+  )`,
+  'CREATE INDEX IF NOT EXISTS competition_players_by_player ON competition_players (player_id)',
 ];
+
+type CompetitionRow = {
+  id: string;
+  owner_id: string;
+  format: Format;
+  best_of: number;
+  player_ids: string;
+  group_ids: string;
+  fixture_games: string;
+  version: number;
+  created_at: number | string;
+  updated_at: number | string;
+};
+
+export interface NewCompetitionRecord {
+  id: string;
+  ownerId: string;
+  format: Format;
+  bestOf: BestOf;
+  playerIds: string[];
+  groups: string[][];
+}
 
 type GameRow = {
   id: string;
@@ -106,6 +147,30 @@ export function createPlayStore(db: Sql) {
     });
   }
 
+  async function toCompetitions(rows: CompetitionRow[]): Promise<Competition[]> {
+    const ids = [...new Set(rows.flatMap((row) => JSON.parse(row.player_ids) as string[]))];
+    const known = new Map((await players(ids)).map((p) => [p.id, p]));
+    return rows.map((row) => ({
+      id: row.id,
+      format: row.format,
+      bestOf: row.best_of as BestOf,
+      players: (JSON.parse(row.player_ids) as string[]).map(
+        (id) => known.get(id) ?? { id, name: 'Unknown', image: null },
+      ),
+      groups: JSON.parse(row.group_ids) as string[][],
+      fixtureGames: JSON.parse(row.fixture_games) as Record<string, string>,
+      ownerId: row.owner_id,
+      version: row.version,
+      createdAt: Number(row.created_at),
+      updatedAt: Number(row.updated_at),
+    }));
+  }
+
+  async function getCompetition(id: string): Promise<Competition | null> {
+    const rows = await sql.query<CompetitionRow>('SELECT * FROM competitions WHERE id = $1', [id]);
+    return (await toCompetitions(rows))[0] ?? null;
+  }
+
   async function getGame(id: string): Promise<Game | null> {
     const rows = await sql.query<GameRow>('SELECT * FROM games WHERE id = $1', [id]);
     return (await toGames(rows))[0] ?? null;
@@ -136,6 +201,70 @@ export function createPlayStore(db: Sql) {
 
     players,
     getGame,
+    getCompetition,
+
+    async createCompetition(record: NewCompetitionRecord): Promise<Competition> {
+      const now = Date.now();
+      await sql.query(
+        `INSERT INTO competitions
+           (id, owner_id, format, best_of, player_ids, group_ids, fixture_games, version,
+            created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, '{}', 0, $7, $7)`,
+        [
+          record.id,
+          record.ownerId,
+          record.format,
+          record.bestOf,
+          JSON.stringify(record.playerIds),
+          JSON.stringify(record.groups),
+          now,
+        ],
+      );
+      const members = record.playerIds.map((_, i) => `($1, $${i + 2})`).join(', ');
+      await sql.query(
+        `INSERT INTO competition_players (competition_id, player_id) VALUES ${members}`,
+        [record.id, ...record.playerIds],
+      );
+      const created = await getCompetition(record.id);
+      if (!created) throw new Error('The competition was not saved');
+      return created;
+    },
+
+    /** Competitions these players are in, or that `ownerId` runs, newest first. */
+    async competitionsOf(playerIds: readonly string[], ownerId: string): Promise<Competition[]> {
+      const placeholders = playerIds.map((_, i) => `$${i + 2}`).join(', ');
+      const rows = await sql.query<CompetitionRow>(
+        `SELECT * FROM competitions WHERE owner_id = $1 OR id IN (
+           SELECT competition_id FROM competition_players WHERE player_id IN (${placeholders})
+         )
+         ORDER BY updated_at DESC
+         LIMIT 30`,
+        [ownerId, ...playerIds],
+      );
+      return toCompetitions(rows);
+    },
+
+    async gamesInCompetition(id: string): Promise<Game[]> {
+      return toGames(
+        await sql.query<GameRow>('SELECT * FROM games WHERE competition_id = $1', [id]),
+      );
+    },
+
+    /** Links a game to a fixture, unless the competition changed since `version`. */
+    async setFixtureGame(competition: Competition, key: string, gameId: string) {
+      const rows = await sql.query(
+        `UPDATE competitions SET fixture_games = $1, version = version + 1, updated_at = $2
+         WHERE id = $3 AND version = $4
+         RETURNING id`,
+        [
+          JSON.stringify({ ...competition.fixtureGames, [key]: gameId }),
+          Date.now(),
+          competition.id,
+          competition.version,
+        ],
+      );
+      return rows.length > 0;
+    },
 
     async createGame({ id, playerIds, bestOf, scorerId, competitionId }: NewGameRecord) {
       const now = Date.now();

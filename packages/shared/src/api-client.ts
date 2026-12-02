@@ -1,5 +1,6 @@
 /** The only place that knows the API's URLs. Used by every client. */
 import type { SessionId, Week, WeekSummary } from './programme.ts';
+import type { CompetitionDetail, CompetitionSummary, NewCompetition } from './play/competitions.ts';
 import type { Game, GameLists, NewGame } from './play/games.ts';
 import type { Invite, Me, Player } from './play/players.ts';
 import type { Shot } from './play/scoring.ts';
@@ -99,5 +100,14 @@ export function createApiClient({ baseUrl, fetch }: ApiClientOptions) {
       send<Game>('POST', `/play/games/${id}/undo`, { version }),
     handOver: (id: string, scorerId: string, version: number) =>
       send<Game>('PUT', `/play/games/${id}/scorer`, { scorerId, version }),
+
+    listCompetitions: () => get<CompetitionSummary[]>('/play/competitions'),
+    createCompetition: (competition: NewCompetition) =>
+      send<CompetitionDetail>('POST', '/play/competitions', competition),
+    getCompetition: (id: string) => get<CompetitionDetail>(`/play/competitions/${id}`),
+    startFixture: (id: string, key: string) =>
+      send<Game>('POST', `/play/competitions/${id}/fixtures/${key}`),
+    startTallyFrame: (id: string, playerIds: [string, string]) =>
+      send<Game>('POST', `/play/competitions/${id}/frames`, { playerIds }),
   };
 }

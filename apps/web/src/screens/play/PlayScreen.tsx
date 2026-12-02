@@ -1,4 +1,11 @@
-import { firstName, type GameSummary, type Me, type Player } from '@snooker365/shared';
+import {
+  FORMAT_NAMES,
+  firstName,
+  type CompetitionSummary,
+  type GameSummary,
+  type Me,
+  type Player,
+} from '@snooker365/shared';
 import { useCallback, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { LoadState } from '../../components/LoadState.tsx';
@@ -10,7 +17,7 @@ import { Header } from '../../components/ui/Header.tsx';
 import { Icon } from '../../components/ui/icons.tsx';
 import { LinkRow, List } from '../../components/ui/List.tsx';
 import { Sheet } from '../../components/ui/Sheet.tsx';
-import { friendsPath, gamePath } from '../../paths.ts';
+import { competitionPath, friendsPath, gamePath } from '../../paths.ts';
 import { useApi } from '../../state/api.tsx';
 import { useLoad } from '../../state/use-load.ts';
 
@@ -18,7 +25,7 @@ import { useLoad } from '../../state/use-load.ts';
 export function PlayScreen() {
   const api = useApi();
   const load = useCallback(
-    () => Promise.all([api.getMe(), api.listFriends(), api.listGames()]),
+    () => Promise.all([api.getMe(), api.listFriends(), api.listGames(), api.listCompetitions()]),
     [api],
   );
   const { data, failed, retry } = useLoad(load);
@@ -55,6 +62,7 @@ export function PlayScreen() {
               New game
             </Button>
           )}
+          <Competitions competitions={data[3]} />
           <RecentGames games={data[2].recent} me={data[0]} />
           <Friends friends={data[1]} />
           <Sheet open={starting} onClose={() => setStarting(false)} title="New game">
@@ -163,6 +171,41 @@ function Friends({ friends }: { friends: Player[] }) {
           </span>
         </LinkRow>
       </List>
+    </section>
+  );
+}
+
+function Competitions({ competitions }: { competitions: CompetitionSummary[] }) {
+  if (competitions.length === 0) return null;
+  return (
+    <section aria-labelledby="competitions" className="mt-8">
+      <h2 id="competitions" className="text-sm text-mist">
+        Tournaments and tallies
+      </h2>
+      <ul className="mt-2 divide-y divide-line border-y border-line">
+        {competitions.map((competition) => (
+          <li key={competition.id}>
+            <Link
+              to={competitionPath(competition.id)}
+              className="flex min-h-14 items-center gap-3 py-3 hover:text-gold focus-visible:outline-2 focus-visible:outline-gold"
+            >
+              <Icon
+                name={competition.finished ? 'trophy' : 'live'}
+                className={cx('size-5 shrink-0', competition.finished ? 'text-gold' : 'text-red')}
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">
+                  {FORMAT_NAMES[competition.format]}
+                </span>
+                <span className="block truncate text-sm text-mist">
+                  {competition.players.map((p) => firstName(p.name)).join(', ')}
+                </span>
+              </span>
+              <Icon name="next" className="size-4 text-mist" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

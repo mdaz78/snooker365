@@ -99,6 +99,7 @@ src/
 | `/play/friends`                                 | Invite link and friends   |
 | `/invite/:code`                                 | Accept a friend's invite  |
 | `/play/games/:id`                               | Live scoreboard           |
+| `/play/competitions/:id`                        | A tournament or tally     |
 
 ## Adding the React Native app
 
