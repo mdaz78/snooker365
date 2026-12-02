@@ -7,8 +7,9 @@ of drills with a table diagram, instructions, a how-to guide, videos, a timer an
 
 ```mermaid
 flowchart LR
-  web["apps/web<br/>React screens"] --> shared["packages/shared<br/>types, rules, API client"]
-  mobile["apps/mobile<br/>(later)"] -.-> shared
+  web["apps/web<br/>React screens"] --> client["packages/client<br/>shared React state"]
+  mobile["apps/mobile<br/>Expo screens"] --> client
+  client --> shared["packages/shared<br/>types, rules, API client"]
   shared -- "JSON over HTTP" --> api["apps/api<br/>Express"]
   api --> programme["programme<br/>content as code"]
   api --> db[("SQLite or PostgreSQL<br/>accounts and progress")]
@@ -16,13 +17,15 @@ flowchart LR
   api --> shared
 ```
 
-| Workspace         | Owns                                                 | Must not contain         |
-| ----------------- | ---------------------------------------------------- | ------------------------ |
-| `packages/shared` | Domain types, validation, progress rules, API client | DOM, Node or React code  |
-| `apps/api`        | Programme content, HTTP routes, storage              | Anything about screens   |
-| `apps/web`        | Screens, drawings, styles, the sign-in screen        | Rules or URLs of the API |
+| Workspace         | Owns                                                  | Must not contain         |
+| ----------------- | ----------------------------------------------------- | ------------------------ |
+| `packages/shared` | Domain types, validation, progress rules, API client  | DOM, Node or React code  |
+| `packages/client` | React state for both apps: API, auth, progress, games | DOM or React Native code |
+| `apps/api`        | Programme content, HTTP routes, storage               | Anything about screens   |
+| `apps/web`        | Screens, drawings, styles, the sign-in screen         | Rules or URLs of the API |
+| `apps/mobile`     | The same, with React Native and Expo                  | Rules or URLs of the API |
 
-Dependencies point one way: apps depend on `shared`; `shared` depends on neither app.
+Dependencies point one way: apps depend on `client` and `shared`; neither package depends on an app.
 
 ## Data
 
@@ -101,17 +104,9 @@ src/
 | `/play/games/:id`                               | Live scoreboard           |
 | `/play/competitions/:id`                        | A tournament or tally     |
 
-## Adding the React Native app
+## Inside the phone app
 
-1. Create `apps/mobile`. Point Metro at the monorepo so it can compile `packages/shared`.
-2. Call `createApiClient` with the server's full URL and a `fetch` that sends the session. A
-   native app has no cookies, so add Better Auth's bearer plugin and send the token in a header.
-3. Reuse the rules, report, progress updates and save queue as they are.
-4. Rewrite screens with native components. Draw diagrams with `react-native-svg`; the shapes are
-   already data. Play videos with a YouTube player component.
-5. Sign in with Google through Better Auth's Expo support
-   ([0018](decisions/0018-google-sign-in.md)), and settle how the API stays compatible with
-   installed apps.
-
-The two small React contexts and hooks in `apps/web/src/state` have no browser code and can move
-to a shared React package once both apps need them.
+`apps/mobile` is an Expo app; see [0023](decisions/0023-phone-app-with-expo.md). Screens live in
+`src/app` (Expo Router), components in `src/components`, and the wiring in `src/lib`: the API
+address, Better Auth with SecureStore, the API client that sends the session cookie, the bundled
+fonts and the phone's `Platform`. It uses the same state as the web app from `packages/client`.

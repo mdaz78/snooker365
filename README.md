@@ -28,8 +28,10 @@ npm start
 apps/
   api/        Express server: programme content and player progress
   web/        React app
+  mobile/     Expo phone app
 packages/
-  shared/     Types, rules and API client, ready for a mobile app
+  shared/     Types, rules and API client
+  client/     React state shared by the web and phone apps
 docs/         Architecture, guides and decision records
 ```
 
