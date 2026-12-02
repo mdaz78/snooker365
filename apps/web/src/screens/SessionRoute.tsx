@@ -4,8 +4,7 @@ import { useCallback, type ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { LoadState } from '../components/LoadState.tsx';
 import { weekPath } from '../paths.ts';
-import { useApi } from '../state/api.tsx';
-import { useLoad } from '../state/use-load.ts';
+import { useApi, useLoad } from '@snooker365/client';
 
 export interface SessionContext {
   week: Week;

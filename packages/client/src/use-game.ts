@@ -1,6 +1,7 @@
 import { ApiError, applyShot, replay, type Game, type Shot } from '@snooker365/shared';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApi } from './api.tsx';
+import { usePlatform } from './platform.tsx';
 
 /** How often a game is checked for news while the screen is open. */
 export const POLL_MS = 2000;
@@ -20,6 +21,7 @@ const messageFor = (error: unknown) => {
  */
 export function useGame(id: string) {
   const api = useApi();
+  const platform = usePlatform();
   const [game, setGame] = useState<Game | null>(null);
   const [failed, setFailed] = useState(false);
   const [error, setError] = useState('');
@@ -34,7 +36,7 @@ export function useGame(id: string) {
   useEffect(() => {
     let stopped = false;
     async function check() {
-      if (pending.current > 0 || document.visibilityState === 'hidden') return;
+      if (pending.current > 0 || !platform.isVisible()) return;
       try {
         const next = await api.getGame(id, saved.current?.version);
         if (stopped || pending.current > 0) return;
@@ -53,7 +55,7 @@ export function useGame(id: string) {
       stopped = true;
       clearInterval(timer);
     };
-  }, [api, id, attempt]);
+  }, [api, platform, id, attempt]);
 
   const change = useCallback(
     (show: (game: Game) => Game, save: (game: Game) => Promise<Game>) => {

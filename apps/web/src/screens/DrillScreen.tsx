@@ -11,7 +11,7 @@ import { IconButton } from '../components/ui/IconButton.tsx';
 import { Icon } from '../components/ui/icons.tsx';
 import { cx } from '../components/ui/cx.ts';
 import { drillPath, finishPath, weekPath } from '../paths.ts';
-import { useProgress } from '../state/progress.tsx';
+import { useProgress } from '@snooker365/client';
 import { SessionRoute, type SessionContext } from './SessionRoute.tsx';
 
 export function DrillScreen() {

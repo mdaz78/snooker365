@@ -18,8 +18,7 @@ import { Icon } from '../../components/ui/icons.tsx';
 import { LinkRow, List } from '../../components/ui/List.tsx';
 import { Sheet } from '../../components/ui/Sheet.tsx';
 import { competitionPath, friendsPath, gamePath } from '../../paths.ts';
-import { useApi } from '../../state/api.tsx';
-import { useLoad } from '../../state/use-load.ts';
+import { useApi, useLoad } from '@snooker365/client';
 
 /** Where games start, and where live and recent games are. */
 export function PlayScreen() {
