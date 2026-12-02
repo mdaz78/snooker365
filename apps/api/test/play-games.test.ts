@@ -148,3 +148,32 @@ describe.each(playStores)('games with %s', (_name, open) => {
     expect((await as('cara').get('/games')).body.recent).toHaveLength(0);
   });
 });
+
+describe.each(playStores)('match stats with %s', (_name, open) => {
+  beforeEach(async () => {
+    const opened = open();
+    close = opened.close;
+    app = createApp({
+      programme,
+      progressStore: createSqliteProgressStore(':memory:'),
+      playStore: opened.store,
+      auth: fakeAuth,
+    });
+    await befriend('alice', 'bob');
+  });
+  afterEach(() => close());
+
+  it('gives your record in finished games', async () => {
+    const game = await newGame();
+    await as('alice')
+      .post(`/games/${game.id}/shots`, { shot: { type: 'concede' }, version: 0 })
+      .expect(200);
+    expect((await as('bob').get('/stats')).body).toMatchObject({
+      played: 1,
+      won: 1,
+      form: ['won'],
+      headToHead: [{ opponent: { id: 'alice' }, won: 1, lost: 0 }],
+    });
+    expect((await as('alice').get('/stats')).body).toMatchObject({ played: 1, won: 0 });
+  });
+});
