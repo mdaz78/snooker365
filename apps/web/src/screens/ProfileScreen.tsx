@@ -38,7 +38,7 @@ export function ProfileScreen() {
 
   return (
     <div className="flex flex-col pb-12">
-      <BackHeader to={weekPath(week)} backLabel="Back to practice" />
+      <BackHeader to={weekPath(week)} backLabel="Back" returnToPrevious />
       <Identity />
       {data ? (
         <Stats summaries={data[0]} weeks={data[1]} week={week} />

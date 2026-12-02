@@ -87,9 +87,13 @@ function DrillView({ week, session, sessionNumber, drill, step, timerKey }: Dril
       </section>
 
       <div className="mt-6 grid grid-cols-[auto_1fr] gap-3">
+        {/* On the first drill, back leaves the session for the week. */}
         <Button
-          disabled={step === 1}
-          onClick={() => navigate(drillPath(week.number, session.id, step - 1))}
+          onClick={() =>
+            navigate(
+              step === 1 ? weekPath(week.number) : drillPath(week.number, session.id, step - 1),
+            )
+          }
         >
           Back
         </Button>

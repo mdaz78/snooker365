@@ -33,7 +33,7 @@ export function ResultsScreen() {
 
   return (
     <div className="flex flex-col pb-12">
-      <BackHeader to={weekPath(week)} backLabel={`Back to week ${week}`} />
+      <BackHeader to={weekPath(week)} backLabel="Back" returnToPrevious />
       <h1 className="entrance headline mt-6 text-[2.5rem]">Results and notes</h1>
       {data ? (
         <Report summaries={data[0]} weeks={data[1]} />

@@ -82,6 +82,14 @@ describe('a session', () => {
     expect(screen.getByRole('timer').textContent).toBe('8:59');
   });
 
+  it('goes back to the week from the first drill', async () => {
+    renderApp(createFakeApi(), FIRST_DRILL);
+    await screen.findByRole('heading', { name: 'Warm-up' });
+
+    press('Back');
+    expect(await screen.findByText('Title of week 2')).toBeTruthy();
+  });
+
   it('returns to the week for a drill that does not exist', async () => {
     renderApp(createFakeApi(), '/weeks/2/sessions/s1/drills/9');
     expect(await screen.findByText('Title of week 2')).toBeTruthy();

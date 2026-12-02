@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createFakeApi, fakeWeek } from './fake-api.ts';
 import { renderApp } from './render-app.tsx';
@@ -35,5 +35,14 @@ describe('profile', () => {
     renderApp(createFakeApi(), '/profile');
     expect(await screen.findByText('Log a break in session 3')).toBeTruthy();
     expect(screen.queryByRole('img', { name: /Best break each week/ })).toBeNull();
+  });
+
+  it('goes back to the week it was opened from', async () => {
+    renderApp(createFakeApi(), '/weeks/7');
+    fireEvent.click(await screen.findByRole('link', { name: 'Your profile and stats' }));
+    await screen.findByRole('region', { name: 'Highest break' });
+
+    fireEvent.click(screen.getByRole('link', { name: 'Back' }));
+    expect(await screen.findByText('Title of week 7')).toBeTruthy();
   });
 });
