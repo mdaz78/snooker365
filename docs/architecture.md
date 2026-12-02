@@ -11,15 +11,16 @@ flowchart LR
   mobile["apps/mobile<br/>(later)"] -.-> shared
   shared -- "JSON over HTTP" --> api["apps/api<br/>Express"]
   api --> programme["programme<br/>content as code"]
-  api --> db[("SQLite or PostgreSQL<br/>player progress")]
+  api --> db[("SQLite or PostgreSQL<br/>accounts and progress")]
+  api -- "sign-in" --> google(["Google"])
   api --> shared
 ```
 
-| Workspace         | Owns                                                     | Must not contain         |
-| ----------------- | -------------------------------------------------------- | ------------------------ |
-| `packages/shared` | Domain types, validation, progress rules, API client     | DOM, Node or React code  |
-| `apps/api`        | Programme content, HTTP routes, storage                  | Anything about screens   |
-| `apps/web`        | Screens, drawings, styles, the player id in this browser | Rules or URLs of the API |
+| Workspace         | Owns                                                 | Must not contain         |
+| ----------------- | ---------------------------------------------------- | ------------------------ |
+| `packages/shared` | Domain types, validation, progress rules, API client | DOM, Node or React code  |
+| `apps/api`        | Programme content, HTTP routes, storage              | Anything about screens   |
+| `apps/web`        | Screens, drawings, styles, the sign-in screen        | Rules or URLs of the API |
 
 Dependencies point one way: apps depend on `shared`; `shared` depends on neither app.
 
@@ -35,7 +36,7 @@ Week (1 to 52)
     └── Drill: diagram, set-up, steps, score type, pass rule, how-to guide
 ```
 
-**Progress** belongs to one player.
+**Progress** belongs to one player, the signed-in account.
 
 - `scores`: one number per drill, keyed `w{week}.{session}.{drill}`
 - `sessions`: whether a session is completed, minutes, difficulty and notes, keyed
@@ -46,7 +47,8 @@ Week (1 to 52)
 1. The screen calls `saveScore`.
 2. The progress on screen changes at once, so test results and best break update.
 3. The write joins the save queue.
-4. The API checks the player id, that the drill exists and that the score is within its maximum.
+4. The API finds the player from the session cookie, and checks that the drill exists and that the
+   score is within its maximum.
 5. The store saves it: PostgreSQL on Vercel, SQLite elsewhere.
 
 If step 4 cannot be reached, the write stays queued and the player is told.
@@ -59,6 +61,8 @@ src/
   vercel.ts          the same app as a Vercel function, without listening
   app.ts             assembles Express from its dependencies
   routes/            parse input, call the programme or the store
+  storage.ts         opens the database, for progress and for accounts
+  auth.ts            Better Auth: Google sign-in and sessions
   progress/          storage interface, with SQLite and PostgreSQL implementations
   programme/
     content/         weekly drills and match-skill lessons, written by the coach
@@ -92,13 +96,13 @@ src/
 ## Adding the React Native app
 
 1. Create `apps/mobile`. Point Metro at the monorepo so it can compile `packages/shared`.
-2. Call `createApiClient` with the server's full URL, the device's `fetch` and a player id kept in
-   device storage. Generate the id with a library, since `crypto` differs from the browser.
+2. Call `createApiClient` with the server's full URL and a `fetch` that sends the session. A
+   native app has no cookies, so add Better Auth's bearer plugin and send the token in a header.
 3. Reuse the rules, report, progress updates and save queue as they are.
 4. Rewrite screens with native components. Draw diagrams with `react-native-svg`; the shapes are
    already data. Play videos with a YouTube player component.
-5. Before releasing, replace the anonymous player id with real sign-in
-   ([0009](decisions/0009-anonymous-player-id.md)) and settle how the API stays compatible with
+5. Sign in with Google through Better Auth's Expo support
+   ([0018](decisions/0018-google-sign-in.md)), and settle how the API stays compatible with
    installed apps.
 
 The two small React contexts and hooks in `apps/web/src/state` have no browser code and can move

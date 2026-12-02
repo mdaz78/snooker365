@@ -10,10 +10,22 @@ All paths start with `/api`. Bodies are JSON. Errors look like `{ "error": "mess
 | `GET /weeks`       | `WeekSummary[]`: all 52 weeks without sessions |
 | `GET /weeks/:week` | `Week`: sessions, drills, diagrams and guides  |
 
+## Sign-in
+
+Better Auth answers everything under `/api/auth`. The web app uses its client rather than calling
+these paths itself. The ones that matter:
+
+| Method and path             | Does                                                            |
+| --------------------------- | --------------------------------------------------------------- |
+| `POST /auth/sign-in/social` | Body `{ "provider": "google" }`. Returns the Google sign-in URL |
+| `GET /auth/callback/google` | Where Google returns. Sets the session cookie                   |
+| `GET /auth/get-session`     | The signed-in user, or `null`                                   |
+| `POST /auth/sign-out`       | Ends the session                                                |
+
 ## Progress
 
-Every request needs the header `x-player-id` with a UUID. It identifies the player and is **not
-authentication** ([0009](decisions/0009-anonymous-player-id.md)). Responses are not cached.
+Every request needs a signed-in session: the cookie that sign-in sets. Without one the answer is
+`401` ([0018](decisions/0018-google-sign-in.md)). Responses are not cached.
 
 | Method and path                                             | Body         | Success |
 | ----------------------------------------------------------- | ------------ | ------- |
@@ -39,7 +51,8 @@ authentication** ([0009](decisions/0009-anonymous-player-id.md)). Responses are 
 
 | Status | Meaning                                |
 | ------ | -------------------------------------- |
-| `400`  | Invalid body or player id              |
+| `400`  | Invalid body                           |
+| `401`  | Not signed in                          |
 | `404`  | No such week, session, drill or path   |
 | `413`  | Body too large                         |
 | `500`  | Unexpected error, logged on the server |

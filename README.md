@@ -36,5 +36,5 @@ docs/         Architecture, guides and decision records
 ## Documentation
 
 Start with [docs/](docs/README.md). Before showing this to real users, read the
-[known limitations](docs/known-limitations.md): there is no sign-in yet, and the coaching content
-has not been proven on a table.
+[known limitations](docs/known-limitations.md): the coaching content has not been proven on a
+table.
