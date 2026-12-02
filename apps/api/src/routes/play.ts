@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { AppAuth } from '../auth.ts';
 import { HttpError } from '../errors.ts';
 import type { PlayStore } from '../play/store.ts';
+import { competitionsRouter } from './competitions.ts';
 import { gamesRouter } from './games.ts';
 import { requirePlayer } from './player.ts';
 
@@ -48,6 +49,7 @@ export function playRouter(store: PlayStore, auth: AppAuth) {
   });
 
   router.use('/games', gamesRouter(store));
+  router.use('/competitions', competitionsRouter(store));
 
   return router;
 }
