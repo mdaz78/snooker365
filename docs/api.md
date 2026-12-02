@@ -58,3 +58,17 @@ Every request needs a signed-in session: the cookie that sign-in sets. Without o
 | `500`  | Unexpected error, logged on the server |
 
 The types are defined in `packages/shared/src`.
+
+## Play
+
+Every request needs a signed-in session, and is not cached. Each request also records the
+player's current name and picture, so friends see them as the account shows them
+([0020](decisions/0020-friends-by-invite-link.md)).
+
+| Method and path                   | Returns or does                                        |
+| --------------------------------- | ------------------------------------------------------ |
+| `GET /play/me`                    | `Me`: you, with the code for your invite link          |
+| `GET /play/friends`               | `Player[]`, by name                                    |
+| `DELETE /play/friends/:id`        | Ends the friendship for both players. `204`            |
+| `GET /play/invites/:code`         | `Invite`: who sent it, and whether you are friends     |
+| `POST /play/invites/:code/accept` | Makes you friends both ways. `204`; `400` for your own |

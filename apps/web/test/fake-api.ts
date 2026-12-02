@@ -2,6 +2,8 @@ import {
   emptyProgress,
   type ApiClient,
   type Drill,
+  type Me,
+  type Player,
   type Progress,
   type Week,
 } from '@snooker365/shared';
@@ -43,8 +45,13 @@ export const fakeWeek = (number: number): Week => ({
   ],
 });
 
+export const ME: Me = { id: 'alice', name: 'Alice Archer', image: null, inviteCode: 'abc234defg' };
+export const BOB: Player = { id: 'bob', name: 'Bob Baker', image: null };
+export const CARA: Player = { id: 'cara', name: 'Cara Cole', image: null };
+
 /** An in-memory API whose calls can be inspected. */
-export function createFakeApi(progress: Progress = emptyProgress()) {
+export function createFakeApi(progress: Progress = emptyProgress(), friends: Player[] = []) {
+  const list = [...friends];
   return {
     listWeeks: vi.fn(async () => Array.from({ length: 52 }, (_, i) => fakeWeek(i + 1))),
     getWeek: vi.fn(async (number: number) => fakeWeek(number)),
@@ -52,5 +59,21 @@ export function createFakeApi(progress: Progress = emptyProgress()) {
     saveScore: vi.fn<ApiClient['saveScore']>(async () => {}),
     saveSessionLog: vi.fn<ApiClient['saveSessionLog']>(async () => {}),
     resetWeek: vi.fn<ApiClient['resetWeek']>(async () => {}),
+    getMe: vi.fn<ApiClient['getMe']>(async () => ME),
+    listFriends: vi.fn<ApiClient['listFriends']>(async () => [...list]),
+    getInvite: vi.fn<ApiClient['getInvite']>(async () => ({
+      from: BOB,
+      isYours: false,
+      alreadyFriends: false,
+    })),
+    acceptInvite: vi.fn<ApiClient['acceptInvite']>(async () => {
+      list.push(BOB);
+    }),
+    removeFriend: vi.fn<ApiClient['removeFriend']>(async (id) => {
+      list.splice(
+        list.findIndex((friend) => friend.id === id),
+        1,
+      );
+    }),
   };
 }

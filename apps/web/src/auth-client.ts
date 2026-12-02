@@ -6,6 +6,11 @@ const client = createAuthClient();
 
 export const authClient: AuthClient = {
   useSession: client.useSession,
-  signInWithGoogle: () => client.signIn.social({ provider: 'google', callbackURL: '/' }),
+  // Come back to the page sign-in started from, such as an invite link.
+  signInWithGoogle: () =>
+    client.signIn.social({
+      provider: 'google',
+      callbackURL: window.location.pathname + window.location.search,
+    }),
   signOut: () => client.signOut(),
 };

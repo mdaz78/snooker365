@@ -7,6 +7,7 @@ import { createApp } from '../src/app.ts';
 import { programme } from '../src/programme/index.ts';
 import { createSqliteProgressStore } from '../src/progress/sqlite-store.ts';
 import { fakeAuth } from './fake-auth.ts';
+import { memoryPlayStore } from './memory-play-store.ts';
 
 const webRoot = mkdtempSync(path.join(tmpdir(), 'snooker365-web-'));
 writeFileSync(path.join(webRoot, 'index.html'), '<title>Snooker 365</title>');
@@ -15,6 +16,7 @@ afterAll(() => rmSync(webRoot, { recursive: true, force: true }));
 const app = createApp({
   programme,
   progressStore: createSqliteProgressStore(':memory:'),
+  playStore: memoryPlayStore(),
   auth: fakeAuth,
   webRoot,
 });

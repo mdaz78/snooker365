@@ -1,5 +1,6 @@
 /** The only place that knows the API's URLs. Used by every client. */
 import type { SessionId, Week, WeekSummary } from './programme.ts';
+import type { Invite, Me, Player } from './play/players.ts';
 import type { Progress, SessionLog } from './progress.ts';
 
 /** The part of the standard `fetch` that is used here. The caller supplies it. */
@@ -64,6 +65,18 @@ export function createApiClient({ baseUrl, fetch }: ApiClientOptions) {
 
     async resetWeek(week: number) {
       await request('DELETE', `/progress/weeks/${week}`);
+    },
+
+    getMe: () => get<Me>('/play/me'),
+    listFriends: () => get<Player[]>('/play/friends'),
+    getInvite: (code: string) => get<Invite>(`/play/invites/${code}`),
+
+    async acceptInvite(code: string) {
+      await request('POST', `/play/invites/${code}/accept`);
+    },
+
+    async removeFriend(id: string) {
+      await request('DELETE', `/play/friends/${encodeURIComponent(id)}`);
     },
   };
 }

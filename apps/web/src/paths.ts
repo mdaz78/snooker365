@@ -14,3 +14,6 @@ export const drillPath = (week: number, sessionId: SessionId, step: number) =>
 
 export const finishPath = (week: number, sessionId: SessionId) =>
   `${sessionPath(week, sessionId)}/finish`;
+
+export const playPath = '/play';
+export const friendsPath = '/play/friends';

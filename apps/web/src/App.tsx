@@ -6,6 +6,9 @@ import { SaveBanner } from './components/SaveBanner.tsx';
 import { DrillScreen } from './screens/DrillScreen.tsx';
 import { FinishScreen } from './screens/FinishScreen.tsx';
 import { CurrentWeekRedirect, HomeScreen } from './screens/HomeScreen.tsx';
+import { FriendsScreen } from './screens/play/FriendsScreen.tsx';
+import { InviteScreen } from './screens/play/InviteScreen.tsx';
+import { PlayScreen } from './screens/play/PlayScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { ResultsScreen } from './screens/ResultsScreen.tsx';
 import { SignInScreen } from './screens/SignInScreen.tsx';
@@ -33,6 +36,9 @@ export function App({ api, auth }: { api: ApiClient; auth: AuthClient }) {
                 <Route path="/weeks/:week" element={<HomeScreen />} />
                 <Route path="/weeks/:week/results" element={<ResultsScreen />} />
                 <Route path="/profile" element={<ProfileScreen />} />
+                <Route path="/play" element={<PlayScreen />} />
+                <Route path="/play/friends" element={<FriendsScreen />} />
+                <Route path="/invite/:code" element={<InviteScreen />} />
                 <Route
                   path="/weeks/:week/sessions/:sessionId/drills/:step"
                   element={<DrillScreen />}

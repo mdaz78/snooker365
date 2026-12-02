@@ -4,10 +4,12 @@ import { createApp } from '../src/app.ts';
 import { programme } from '../src/programme/index.ts';
 import { createSqliteProgressStore } from '../src/progress/sqlite-store.ts';
 import { fakeAuth } from './fake-auth.ts';
+import { memoryPlayStore } from './memory-play-store.ts';
 
 const app = createApp({
   programme,
   progressStore: createSqliteProgressStore(':memory:'),
+  playStore: memoryPlayStore(),
   auth: fakeAuth,
 });
 

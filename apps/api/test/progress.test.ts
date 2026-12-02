@@ -10,6 +10,7 @@ import { createPostgresProgressStore } from '../src/progress/postgres-store.ts';
 import { createSqliteProgressStore } from '../src/progress/sqlite-store.ts';
 import type { ProgressStore } from '../src/progress/store.ts';
 import { TEST_USER_HEADER, fakeAuth } from './fake-auth.ts';
+import { memoryPlayStore } from './memory-play-store.ts';
 
 const ALICE = 'alice-account-id';
 const BOB = 'bob-account-id';
@@ -41,7 +42,12 @@ const as = (player: string) => ({
 describe.each(stores)('progress API with %s', (_name, openStore) => {
   beforeEach(() => {
     store = openStore();
-    app = createApp({ programme, progressStore: store, auth: fakeAuth });
+    app = createApp({
+      programme,
+      progressStore: store,
+      playStore: memoryPlayStore(),
+      auth: fakeAuth,
+    });
   });
 
   afterEach(() => store.close());

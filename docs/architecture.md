@@ -95,6 +95,9 @@ src/
 | `/weeks/:week/sessions/:session/finish`         | Session summary and notes |
 | `/weeks/:week/results`                          | Report and week reset     |
 | `/profile`                                      | Practice stats, sign out  |
+| `/play`                                         | Play home                 |
+| `/play/friends`                                 | Invite link and friends   |
+| `/invite/:code`                                 | Accept a friend's invite  |
 
 ## Adding the React Native app
 
