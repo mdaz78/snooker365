@@ -21,6 +21,7 @@ flowchart LR
 | ----------------- | ----------------------------------------------------- | ------------------------ |
 | `packages/shared` | Domain types, validation, progress rules, API client  | DOM, Node or React code  |
 | `packages/client` | React state for both apps: API, auth, progress, games | DOM or React Native code |
+| `packages/fakes`  | An in-memory API for the apps' tests                  | Test-runner code         |
 | `apps/api`        | Programme content, HTTP routes, storage               | Anything about screens   |
 | `apps/web`        | Screens, drawings, styles, the sign-in screen         | Rules or URLs of the API |
 | `apps/mobile`     | The same, with React Native and Expo                  | Rules or URLs of the API |
@@ -107,6 +108,9 @@ src/
 ## Inside the phone app
 
 `apps/mobile` is an Expo app; see [0023](decisions/0023-phone-app-with-expo.md). Screens live in
-`src/app` (Expo Router), components in `src/components`, and the wiring in `src/lib`: the API
-address, Better Auth with SecureStore, the API client that sends the session cookie, the bundled
-fonts and the phone's `Platform`. It uses the same state as the web app from `packages/client`.
+`src/app` (Expo Router) at the same addresses as the web app, and each one hands over to a screen in
+`src/screens`. Components live in `src/components`: `ui` is the Broadcast kit (Uniwind classes on
+React Native views), `diagrams` the drawings in `react-native-svg`. The wiring is in `src/lib`: the
+API address, Better Auth with SecureStore, the API client that sends the session cookie, the
+bundled fonts and the phone's `Platform`. It uses the same state as the web app from
+`packages/client`.

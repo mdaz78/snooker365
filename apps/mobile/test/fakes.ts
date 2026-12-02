@@ -1,5 +1,5 @@
 import type { AuthClient, Session } from '@snooker365/client';
-import { emptyProgress, type ApiClient } from '@snooker365/shared';
+import { createFakeServer } from '@snooker365/fakes';
 import { useSyncExternalStore } from 'react';
 
 /** A stand-in for Better Auth. Signing in and out really changes the session, so screens update. */
@@ -31,9 +31,15 @@ export function createFakeAuth({ signedIn = true } = {}) {
   } satisfies AuthClient;
 }
 
-/** Only what the signed-in shell asks for. Week 1 is under way. */
-export function createFakeApi() {
-  return { getProgress: jest.fn(async () => emptyProgress()) } as unknown as ApiClient & {
-    getProgress: jest.Mock;
-  };
+type Server = ReturnType<typeof createFakeServer>;
+type Mocked<T> = {
+  [K in keyof T]: T[K] extends (...args: infer A) => infer R ? jest.Mock<R, A> : T[K];
+};
+
+/** The shared in-memory API, with every call recorded. */
+export function createFakeApi(...args: Parameters<typeof createFakeServer>): Mocked<Server> {
+  const server = createFakeServer(...args);
+  return Object.fromEntries(
+    Object.entries(server).map(([name, method]) => [name, jest.fn(method as never)]),
+  ) as unknown as Mocked<Server>;
 }

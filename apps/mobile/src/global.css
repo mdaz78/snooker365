@@ -13,9 +13,13 @@
   --color-series-match: #c98e28;
   --color-series-practice: #5b9bff;
 
-  /* React Native has no variable weights: each weight is its own loaded font, named in fonts.ts. */
+  /*
+   * React Native has no variable weights: each weight is its own font, loaded in lib/fonts.ts. Use
+   * these instead of font-bold and the other weight classes, which would fall back to the system
+   * font.
+   */
   --font-sans: 'Inter-Regular';
-  --font-semibold: 'Inter-SemiBold';
-  --font-bold: 'Inter-Bold';
-  --font-extrabold: 'Inter-ExtraBold';
+  --font-sans-semibold: 'Inter-SemiBold';
+  --font-sans-bold: 'Inter-Bold';
+  --font-sans-extrabold: 'Inter-ExtraBold';
 }
