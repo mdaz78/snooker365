@@ -11,7 +11,7 @@ flowchart LR
   mobile["apps/mobile<br/>(later)"] -.-> shared
   shared -- "JSON over HTTP" --> api["apps/api<br/>Express"]
   api --> programme["programme<br/>content as code"]
-  api --> db[("SQLite<br/>player progress")]
+  api --> db[("SQLite or PostgreSQL<br/>player progress")]
   api --> shared
 ```
 
@@ -47,7 +47,7 @@ Week (1 to 52)
 2. The progress on screen changes at once, so test results and best break update.
 3. The write joins the save queue.
 4. The API checks the player id, that the drill exists and that the score is within its maximum.
-5. SQLite stores it.
+5. The store saves it: PostgreSQL on Vercel, SQLite elsewhere.
 
 If step 4 cannot be reached, the write stays queued and the player is told.
 
@@ -56,9 +56,10 @@ If step 4 cannot be reached, the write stays queued and the player is told.
 ```
 src/
   server.ts          reads settings, opens the database, listens
+  vercel.ts          the same app as a Vercel function, without listening
   app.ts             assembles Express from its dependencies
   routes/            parse input, call the programme or the store
-  progress/          storage interface and its SQLite implementation
+  progress/          storage interface, with SQLite and PostgreSQL implementations
   programme/
     content/         weekly drills and match-skill lessons, written by the coach
     drills.ts        short constructors used by the content

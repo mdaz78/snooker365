@@ -1,6 +1,6 @@
 # 0008. Player progress is stored in SQLite
 
-**Status:** accepted
+**Status:** accepted, amended by [0017](0017-vercel-and-postgres.md): PostgreSQL in production
 
 ## Context
 

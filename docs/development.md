@@ -32,6 +32,9 @@ latest changes.
 | --------------- | ----------------------------- |
 | `PORT`          | `3000`                        |
 | `DATABASE_PATH` | `apps/api/data/snooker365.db` |
+| `DATABASE_URL`  | unset                         |
+
+When `DATABASE_URL` is set, progress is kept in that PostgreSQL database instead of SQLite.
 
 To change the port in development, also update the proxy in `apps/web/vite.config.ts`.
 
@@ -87,10 +90,22 @@ Record any decision that would puzzle a newcomer as a new file in `docs/decision
 
 ## Deploying
 
-Build, then run `npm start` on a host with a persistent disk for `DATABASE_PATH`, behind HTTPS.
-Read [known limitations](known-limitations.md) first: the app is not ready for public use.
+The project is on Vercel as `snooker365`, with a Neon PostgreSQL database
+([0017](decisions/0017-vercel-and-postgres.md)). The repository is connected, so a push to `main`
+deploys to production and other branches get preview deployments. To deploy from your machine:
+
+```sh
+vercel deploy          # preview
+vercel deploy --prod   # production
+```
+
+Elsewhere, build, then run `npm start` behind HTTPS, with `DATABASE_URL` or a persistent disk for
+`DATABASE_PATH`. Read [known limitations](known-limitations.md) first: the app is not ready for
+public use.
 
 ## Backing up
 
-Stop the server and copy the database file, or use `sqlite3 <file> ".backup <copy>"` while it
+On Vercel, Neon keeps the backups; open them from the project's Storage tab.
+
+For SQLite, stop the server and copy the database file, or use `sqlite3 <file> ".backup <copy>"` while it
 runs.

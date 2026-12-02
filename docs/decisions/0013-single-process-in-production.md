@@ -1,6 +1,7 @@
 # 0013. One process in production
 
-**Status:** accepted
+**Status:** accepted, amended by [0017](0017-vercel-and-postgres.md): on Vercel, the apps deploy as
+two services
 
 ## Decision
 
