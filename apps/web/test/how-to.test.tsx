@@ -17,7 +17,7 @@ describe('HowToGuide', () => {
     render(<HowToGuide howTo={howTo} defaultOpen />);
     expect(screen.getByRole('img', { name: 'Strike: Low' })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Straight shot: cue ball comes back' })).toBeTruthy();
-    expect(screen.getByText('PACE 3 OF 5')).toBeTruthy();
+    expect(screen.getByText('Pace 3 of 5')).toBeTruthy();
   });
 
   it('names one side to strike unless either will do', () => {

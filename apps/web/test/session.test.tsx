@@ -21,7 +21,7 @@ describe('a session', () => {
     press('Add one');
     press('Add one');
     press('Next drill');
-    fireEvent.change(await screen.findByLabelText('POTS MADE (OUT OF 10)'), {
+    fireEvent.change(await screen.findByLabelText('Pots made, out of 10'), {
       target: { value: '99' },
     });
     press('Finish session');
@@ -29,7 +29,7 @@ describe('a session', () => {
     expect(await screen.findByText('2 of 10')).toBeTruthy();
     expect(screen.getByText('10 of 10')).toBeTruthy();
     press('Just right');
-    fireEvent.change(screen.getByLabelText('MINUTES IT REALLY TOOK'), { target: { value: '48' } });
+    fireEvent.change(screen.getByLabelText('Minutes it really took'), { target: { value: '48' } });
     press('Save session');
 
     expect(await screen.findByRole('img', { name: '1 of 3 sessions done' })).toBeTruthy();

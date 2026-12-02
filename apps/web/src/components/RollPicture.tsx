@@ -12,7 +12,7 @@ export function RollPicture({ roll }: { roll: number }) {
 
   return (
     <svg
-      className="roll"
+      className="mx-auto block h-auto w-full max-w-[360px]"
       viewBox="0 0 560 150"
       role="img"
       aria-label={`Straight shot: cue ball ${roll === 0 ? 'stops at contact' : roll > 0 ? 'rolls forward' : 'comes back'}`}
