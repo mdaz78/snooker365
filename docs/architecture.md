@@ -80,8 +80,10 @@ src/
 src/
   main.tsx           creates the API client and starts React
   App.tsx            routes
+  styles.css         Tailwind theme: colours, font, animations
   screens/           one file per page
-  components/        drawings, timer, score input, how-to guide
+  components/        drawings, timer, score input, how-to guide, break chart
+  components/ui/     shared pieces: headers, buttons, lists, sheet
   state/             API and progress contexts, loading and timer hooks
 ```
 
@@ -92,6 +94,7 @@ src/
 | `/weeks/:week/sessions/:session/drills/:number` | One drill                 |
 | `/weeks/:week/sessions/:session/finish`         | Session summary and notes |
 | `/weeks/:week/results`                          | Report and week reset     |
+| `/profile`                                      | Practice stats, sign out  |
 
 ## Adding the React Native app
 

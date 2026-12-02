@@ -30,3 +30,4 @@ record and mark the old one as replaced.
 | [0016](decisions/0016-weekly-match-skill-block.md)                     | A weekly block for the match-winning skills          |
 | [0017](decisions/0017-vercel-and-postgres.md)                          | Vercel, with progress in PostgreSQL                  |
 | [0018](decisions/0018-google-sign-in.md)                               | Players sign in with Google, through Better Auth     |
+| [0019](decisions/0019-design-system.md)                                | A broadcast look, styled with Tailwind               |
