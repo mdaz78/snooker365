@@ -19,6 +19,7 @@ import {
 } from '@snooker365/shared';
 import { useCallback } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
+import { AccountBar } from '../components/AccountBar.tsx';
 import { LoadState } from '../components/LoadState.tsx';
 import { useApi } from '../state/api.tsx';
 import { useProgress } from '../state/progress.tsx';
@@ -58,6 +59,7 @@ function WeekOverview({ weeks, week }: { weeks: WeekSummary[]; week: Week }) {
           {totalDone} of {TOTAL_WEEKS * SESSION_IDS.length} sessions
         </span>
       </header>
+      <AccountBar />
       <WeekPicker selected={week.number} />
       <WeekProgress week={week} />
       <Targets weeks={weeks} week={week.number} />
