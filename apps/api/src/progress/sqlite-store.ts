@@ -29,9 +29,12 @@ type ScoreRow = SessionRow & { drill_id: string; value: number };
 type SessionRow = { week: number; session_id: SessionRef['sessionId'] };
 type LogRow = SessionRow & Omit<SessionLog, 'completed'> & { completed: number };
 
-/** @param filename a path, or `:memory:` for a database that lasts as long as the store. */
-export function createSqliteProgressStore(filename: string): ProgressStore {
-  const db = new DatabaseSync(filename);
+/**
+ * @param database an open database, or a path to open: `:memory:` makes one that lasts as long as
+ * the store. `close()` closes it either way.
+ */
+export function createSqliteProgressStore(database: DatabaseSync | string): ProgressStore {
+  const db = typeof database === 'string' ? new DatabaseSync(database) : database;
   db.exec('PRAGMA journal_mode = WAL');
   db.exec(SCHEMA);
 

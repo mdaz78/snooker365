@@ -1,0 +1,59 @@
+/** Accounts and sessions, through Better Auth. Players sign in with Google. */
+import type { DatabaseSync } from 'node:sqlite';
+import { betterAuth } from 'better-auth';
+import { getMigrations } from 'better-auth/db/migration';
+import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
+import type { Request, RequestHandler } from 'express';
+import type pg from 'pg';
+
+/**
+ * The address sign-in returns to. Production and development have one, in `BETTER_AUTH_URL`.
+ * Preview deployments each have their own, so they list the hosts to accept instead, such as
+ * `snooker365-*.vercel.app` in `BETTER_AUTH_ALLOWED_HOSTS`, and the request picks one.
+ */
+function baseURL(env: NodeJS.ProcessEnv) {
+  if (env.BETTER_AUTH_URL) return env.BETTER_AUTH_URL;
+  const allowedHosts = env.BETTER_AUTH_ALLOWED_HOSTS?.split(',').map((host) => host.trim());
+  if (allowedHosts) return { allowedHosts, protocol: 'https' as const };
+  return undefined;
+}
+
+export function createAuth(database: pg.Pool | DatabaseSync, env = process.env) {
+  const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = env;
+  return betterAuth({
+    database,
+    baseURL: baseURL(env),
+    ...(env.BETTER_AUTH_SECRET && { secret: env.BETTER_AUTH_SECRET }),
+    socialProviders: clientId && clientSecret ? { google: { clientId, clientSecret } } : {},
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;
+
+/** Creates or updates Better Auth's tables. Safe to run on every start. */
+export async function migrateAuth(auth: Auth) {
+  const { runMigrations } = await getMigrations(auth.options);
+  await runMigrations();
+}
+
+/** What the app needs from authentication. Tests supply a stand-in. */
+export interface AppAuth {
+  /** Answers everything under `/api/auth`, such as the Google sign-in and its callback. */
+  handler: RequestHandler;
+  /** The signed-in user's id, or `null` without a valid session. */
+  getUserId(req: Pick<Request, 'headers' | 'header'>): Promise<string | null>;
+}
+
+export function appAuth(auth: Auth): AppAuth {
+  const handler = toNodeHandler(auth);
+  return {
+    // Errors, such as a request from a host that is not allowed, go to the app's error handler.
+    handler: (req, res, next) => {
+      handler(req, res).catch(next);
+    },
+    async getUserId(req) {
+      const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+      return session?.user.id ?? null;
+    },
+  };
+}

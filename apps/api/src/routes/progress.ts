@@ -1,14 +1,15 @@
 import { scoreInputSchema, sessionLogSchema } from '@snooker365/shared';
 import { Router } from 'express';
+import type { AppAuth } from '../auth.ts';
 import { HttpError } from '../errors.ts';
 import type { Programme } from '../programme/index.ts';
 import type { ProgressStore } from '../progress/store.ts';
 import { findDrill, findSession, findWeek } from './lookup.ts';
 import { requirePlayer } from './player.ts';
 
-export function progressRouter(programme: Programme, store: ProgressStore) {
+export function progressRouter(programme: Programme, store: ProgressStore, auth: AppAuth) {
   const router = Router();
-  router.use(requirePlayer);
+  router.use(requirePlayer(auth));
   // The same address answers differently for each player, so nothing may cache it.
   router.use((_req, res, next) => {
     res.set('cache-control', 'no-store');

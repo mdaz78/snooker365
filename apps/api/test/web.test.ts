@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
 import { programme } from '../src/programme/index.ts';
 import { createSqliteProgressStore } from '../src/progress/sqlite-store.ts';
+import { fakeAuth } from './fake-auth.ts';
 
 const webRoot = mkdtempSync(path.join(tmpdir(), 'snooker365-web-'));
 writeFileSync(path.join(webRoot, 'index.html'), '<title>Snooker 365</title>');
@@ -14,6 +15,7 @@ afterAll(() => rmSync(webRoot, { recursive: true, force: true }));
 const app = createApp({
   programme,
   progressStore: createSqliteProgressStore(':memory:'),
+  auth: fakeAuth,
   webRoot,
 });
 

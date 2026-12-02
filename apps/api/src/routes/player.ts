@@ -1,19 +1,15 @@
-import { PLAYER_ID_HEADER, playerIdSchema } from '@snooker365/shared';
 import type { RequestHandler } from 'express';
+import type { AppAuth } from '../auth.ts';
 import { HttpError } from '../errors.ts';
 
 export type PlayerLocals = { playerId: string };
 
-/**
- * Reads which player a request is about. This identifies a player; it does not authenticate one.
- */
-export const requirePlayer: RequestHandler<unknown, unknown, unknown, unknown, PlayerLocals> = (
-  req,
-  res,
-  next,
-) => {
-  const result = playerIdSchema.safeParse(req.header(PLAYER_ID_HEADER));
-  if (!result.success) throw new HttpError(400, `Missing or invalid ${PLAYER_ID_HEADER} header`);
-  res.locals.playerId = result.data.toLowerCase();
-  next();
-};
+/** Only a signed-in player gets through. Their account id becomes `res.locals.playerId`. */
+export const requirePlayer =
+  (auth: AppAuth): RequestHandler<unknown, unknown, unknown, unknown, PlayerLocals> =>
+  async (req, res, next) => {
+    const userId = await auth.getUserId(req);
+    if (!userId) throw new HttpError(401, 'Sign in to see and save progress');
+    res.locals.playerId = userId;
+    next();
+  };

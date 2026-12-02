@@ -3,8 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
 import { programme } from '../src/programme/index.ts';
 import { createSqliteProgressStore } from '../src/progress/sqlite-store.ts';
+import { fakeAuth } from './fake-auth.ts';
 
-const app = createApp({ programme, progressStore: createSqliteProgressStore(':memory:') });
+const app = createApp({
+  programme,
+  progressStore: createSqliteProgressStore(':memory:'),
+  auth: fakeAuth,
+});
 
 describe('weeks API', () => {
   it('lists every week without its sessions', async () => {
