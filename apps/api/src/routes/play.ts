@@ -1,3 +1,4 @@
+import { matchStats } from '@snooker365/shared';
 import { Router } from 'express';
 import type { AppAuth } from '../auth.ts';
 import { HttpError } from '../errors.ts';
@@ -5,6 +6,9 @@ import type { PlayStore } from '../play/store.ts';
 import { competitionsRouter } from './competitions.ts';
 import { gamesRouter } from './games.ts';
 import { requirePlayer } from './player.ts';
+
+/** Stats cover this many of your latest games. */
+const STATS_GAMES = 500;
 
 export function playRouter(store: PlayStore, auth: AppAuth) {
   const router = Router();
@@ -46,6 +50,12 @@ export function playRouter(store: PlayStore, auth: AppAuth) {
     if (from.id === res.locals.playerId) throw new HttpError(400, 'This is your own invite link');
     await store.addFriends(res.locals.playerId, from.id);
     res.sendStatus(204);
+  });
+
+  /** Your record in games you played. */
+  router.get('/stats', async (_req, res) => {
+    const me: string = res.locals.playerId;
+    res.json(matchStats(me, await store.gamesOf([me], me, STATS_GAMES)));
   });
 
   router.use('/games', gamesRouter(store));

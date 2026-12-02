@@ -2,6 +2,7 @@ import {
   applyShot,
   emptyProgress,
   makeGroups,
+  matchStats,
   replay,
   summarise,
   viewCompetition,
@@ -169,6 +170,9 @@ export function createFakeApi(progress: Progress = emptyProgress(), friends: Pla
       return change(found, { shots: found.shots.slice(0, -1) });
     }),
     handOver: vi.fn<ApiClient['handOver']>(async (id, scorerId) => change(game(id), { scorerId })),
+    getMatchStats: vi.fn<ApiClient['getMatchStats']>(async () =>
+      matchStats(ME.id, [...games.values()]),
+    ),
     listCompetitions: vi.fn<ApiClient['listCompetitions']>(async () =>
       [...competitions.values()].reverse().map((c) => {
         const { games: played } = detail(c);

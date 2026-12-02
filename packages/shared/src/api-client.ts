@@ -3,6 +3,7 @@ import type { SessionId, Week, WeekSummary } from './programme.ts';
 import type { CompetitionDetail, CompetitionSummary, NewCompetition } from './play/competitions.ts';
 import type { Game, GameLists, NewGame } from './play/games.ts';
 import type { Invite, Me, Player } from './play/players.ts';
+import type { MatchStats } from './play/stats.ts';
 import type { Shot } from './play/scoring.ts';
 import type { Progress, SessionLog } from './progress.ts';
 
@@ -100,6 +101,8 @@ export function createApiClient({ baseUrl, fetch }: ApiClientOptions) {
       send<Game>('POST', `/play/games/${id}/undo`, { version }),
     handOver: (id: string, scorerId: string, version: number) =>
       send<Game>('PUT', `/play/games/${id}/scorer`, { scorerId, version }),
+
+    getMatchStats: () => get<MatchStats>('/play/stats'),
 
     listCompetitions: () => get<CompetitionSummary[]>('/play/competitions'),
     createCompetition: (competition: NewCompetition) =>

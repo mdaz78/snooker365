@@ -91,6 +91,12 @@ on; if the game has moved on, the answer is `409`.
 Only the scorer may change a game (`403` otherwise). Players and their friends may read it; anyone
 else gets `404`.
 
+### Match stats
+
+`GET /play/stats` returns your `MatchStats` (`packages/shared/src/play/stats.ts`), worked out from
+your latest 500 games: played, won, frames, the highest break and break milestones, the last five
+results, head to head and finished games newest first.
+
 ### Tournaments and tallies
 
 See [0022](decisions/0022-tournaments-and-tallies.md). Fixtures, tables and the bracket are not sent;
