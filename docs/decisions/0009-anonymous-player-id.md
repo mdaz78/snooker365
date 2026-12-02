@@ -1,6 +1,6 @@
 # 0009. Players are identified, not authenticated
 
-**Status:** accepted, and must be replaced before a public launch
+**Status:** replaced by [0018](0018-google-sign-in.md)
 
 ## Context
 

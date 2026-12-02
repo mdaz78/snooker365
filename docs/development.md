@@ -12,6 +12,9 @@ npm run dev
 
 Open http://localhost:5173. The API runs on port 3000 and restarts when its files change.
 
+Signing in needs a Google OAuth client; see [Google sign-in](#google-sign-in). The API reads its
+settings from `apps/api/.env`, which git ignores.
+
 ## Commands
 
 | Command          | Does                                             |
@@ -28,13 +31,38 @@ latest changes.
 
 ## Settings
 
-| Variable        | Default                       |
-| --------------- | ----------------------------- |
-| `PORT`          | `3000`                        |
-| `DATABASE_PATH` | `apps/api/data/snooker365.db` |
-| `DATABASE_URL`  | unset                         |
+| Variable                                   | Default                                       |
+| ------------------------------------------ | --------------------------------------------- |
+| `PORT`                                     | `3000`                                        |
+| `DATABASE_PATH`                            | `apps/api/data/snooker365.db`                 |
+| `DATABASE_URL`                             | unset                                         |
+| `BETTER_AUTH_URL`                          | unset; `http://localhost:5173` in development |
+| `BETTER_AUTH_ALLOWED_HOSTS`                | unset; previews only                          |
+| `BETTER_AUTH_SECRET`                       | required in production                        |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | required to sign in                           |
 
-When `DATABASE_URL` is set, progress is kept in that PostgreSQL database instead of SQLite.
+When `DATABASE_URL` is set, progress and accounts are kept in that PostgreSQL database instead of
+SQLite. `BETTER_AUTH_URL` is the address sign-in returns to. Previews set
+`BETTER_AUTH_ALLOWED_HOSTS` instead, such as `snooker365-*-mdaz78s-projects.vercel.app`, because
+each has its own address. Make a secret with `openssl rand -base64 32`.
+
+## Google sign-in
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), set up the OAuth consent screen
+   (External). While it is in testing, only the test users listed there can sign in.
+2. Under Credentials, create an OAuth client ID of type Web application. Add an authorised redirect
+   URI for every address sign-in returns to, ending in `/api/auth/callback/google`:
+   `http://localhost:5173`, `https://snooker365.vercel.app`, and any preview branch alias.
+3. Put the client ID and secret in `apps/api/.env` with the other settings:
+
+   ```sh
+   BETTER_AUTH_URL=http://localhost:5173
+   BETTER_AUTH_SECRET=<openssl rand -base64 32>
+   GOOGLE_CLIENT_ID=<client id>
+   GOOGLE_CLIENT_SECRET=<client secret>
+   ```
+
+On Vercel the same variables are project environment variables, managed with `vercel env`.
 
 To change the port in development, also update the proxy in `apps/web/vite.config.ts`.
 
