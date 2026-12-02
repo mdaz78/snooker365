@@ -1,14 +1,18 @@
 import {
   BEST_OF,
+  FORMAT_NAMES,
   firstName,
+  formatsFor,
   framesToWin,
+  planCompetition,
   type BestOf,
+  type Format,
   type Me,
   type Player,
 } from '@snooker365/shared';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { gamePath } from '../../paths.ts';
+import { competitionPath, gamePath } from '../../paths.ts';
 import { useApi } from '../../state/api.tsx';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -32,43 +36,101 @@ export const durationRange = (least: number, most: number) => {
   return `${hours(least)} to ${duration(most)}`;
 };
 
-type Format = 'frame' | 'match';
+/** A plain game between two, or a competition. */
+type Choice = 'frame' | 'match' | Format;
 
-const choice =
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** What the chosen format means, worked out for the player. */
+function describe(choice: Choice, players: number, bestOf: BestOf, breaker: string) {
+  if (choice === 'frame') return `${breaker} to break. About ${duration(MINUTES_PER_FRAME)}.`;
+  if (choice === 'match') {
+    const least = framesToWin(bestOf);
+    return `${breaker} to break. First to ${least} frames, about ${durationRange(least * MINUTES_PER_FRAME, bestOf * MINUTES_PER_FRAME)}.`;
+  }
+  if (choice === 'tally') {
+    return 'Play as many frames as you like, against anyone here. The table keeps count.';
+  }
+  const plan = planCompetition(choice, players, bestOf);
+  const time = durationRange(
+    plan.frames[0] * MINUTES_PER_FRAME,
+    plan.frames[1] * MINUTES_PER_FRAME,
+  );
+  const parts = [
+    choice === 'groups'
+      ? `Groups of ${plan.groups.join(' and ')}, top two go through.`
+      : 'The draw is random.',
+    `${plural(plan.matches, 'match', 'matches')} over ${plural(plan.rounds, 'round')}${plan.byes ? `, ${plural(plan.byes, 'bye')}` : ''}.`,
+    `About ${time} on one table.`,
+  ];
+  return parts.join(' ');
+}
+
+const choiceClass =
   'min-h-12 px-3 font-semibold ring-1 ring-line transition-colors aria-pressed:bg-ice aria-pressed:text-ink aria-pressed:ring-ice focus-visible:outline-2 focus-visible:outline-gold';
 
 /**
  * Who plays, then how. The player chooses the format and length; nothing is chosen for them.
- * The app works out the rest and says how long it should take.
+ * Two players can play a frame, a match or a tally; three or more, a tournament or a tally. The
+ * app works out the rest and says how long it should take.
  */
 export function NewGameForm({ me, friends }: { me: Me; friends: Player[] }) {
   const api = useApi();
   const navigate = useNavigate();
   const [picked, setPicked] = useState<string[]>([me.id]);
-  const [format, setFormat] = useState<Format | null>(null);
+  const [choice, setChoice] = useState<Choice | null>(null);
   const [bestOf, setBestOf] = useState<BestOf | null>(null);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
 
   const everyone: Player[] = [me, ...friends];
-  const toggle = (id: string) =>
+  const toggle = (id: string) => {
     setPicked((current) =>
       current.includes(id) ? current.filter((p) => p !== id) : [...current, id],
     );
-  const length: BestOf | null = format === 'frame' ? 1 : format === 'match' ? bestOf : null;
-  const ready = picked.length === 2 && length !== null;
+    // A different group may suit different formats.
+    setChoice(null);
+  };
+  const choices: Choice[] =
+    picked.length === 2
+      ? ['frame', 'match', ...formatsFor(2)]
+      : picked.length > 2
+        ? formatsFor(picked.length)
+        : [];
+  const lengths = choice === 'match' ? BEST_OF.filter((n) => n > 1) : BEST_OF;
+  const needsLength = choice !== null && choice !== 'frame' && choice !== 'tally';
+  const length: BestOf | null =
+    choice === 'frame' || choice === 'tally'
+      ? 1
+      : bestOf !== null && (lengths as readonly number[]).includes(bestOf)
+        ? bestOf
+        : null;
+  const ready = choice !== null && length !== null;
   const nameOf = (id: string) =>
     id === me.id ? 'You' : firstName(everyone.find((p) => p.id === id)?.name ?? '');
+  const isGame = choice === 'frame' || choice === 'match';
 
   async function start() {
-    if (!ready || length === null) return;
+    if (!ready || choice === null || length === null) return;
     setStarting(true);
     setError('');
     try {
-      const game = await api.createGame({ playerIds: [picked[0]!, picked[1]!], bestOf: length });
-      void navigate(gamePath(game.id));
+      if (choice === 'frame' || choice === 'match') {
+        const game = await api.createGame({
+          playerIds: [picked[0]!, picked[1]!],
+          bestOf: length,
+        });
+        void navigate(gamePath(game.id));
+      } else {
+        const { competition } = await api.createCompetition({
+          format: choice,
+          playerIds: picked,
+          bestOf: length,
+        });
+        void navigate(competitionPath(competition.id));
+      }
     } catch {
-      setError('Could not start the game. Check your connection.');
+      setError('Could not start. Check your connection.');
       setStarting(false);
     }
   }
@@ -110,42 +172,45 @@ export function NewGameForm({ me, friends }: { me: Me; friends: Player[] }) {
         <p className="mt-2 text-sm text-mist">Invite a friend from Friends to play them.</p>
       )}
 
-      {picked.length === 2 && (
+      {choices.length > 0 && (
         <>
           <h3 className="mt-6 text-sm text-mist">What are you playing?</h3>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              aria-pressed={format === 'frame'}
-              onClick={() => setFormat('frame')}
-              className={choice}
-            >
-              Single frame
-            </button>
-            <button
-              type="button"
-              aria-pressed={format === 'match'}
-              onClick={() => setFormat('match')}
-              className={choice}
-            >
-              Match
-            </button>
+            {choices.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={choice === option}
+                onClick={() => setChoice(option)}
+                className={choiceClass}
+              >
+                {option === 'frame'
+                  ? 'Single frame'
+                  : option === 'match'
+                    ? 'Match'
+                    : FORMAT_NAMES[option]}
+              </button>
+            ))}
           </div>
         </>
       )}
 
-      {picked.length === 2 && format === 'match' && (
+      {needsLength && (
         <>
-          <h3 className="mt-6 text-sm text-mist">Best of</h3>
-          <div className="mt-2 grid grid-cols-4 gap-2">
-            {BEST_OF.filter((n) => n > 1).map((n) => (
+          <h3 className="mt-6 text-sm text-mist">
+            {choice === 'match' ? 'Best of' : 'Each match, best of'}
+          </h3>
+          <div
+            className={cx('mt-2 grid gap-2', lengths.length === 4 ? 'grid-cols-4' : 'grid-cols-5')}
+          >
+            {lengths.map((n) => (
               <button
                 key={n}
                 type="button"
-                aria-pressed={bestOf === n}
-                aria-label={`Best of ${n}`}
+                aria-pressed={length === n}
+                aria-label={n === 1 ? 'Single frames' : `Best of ${n}`}
                 onClick={() => setBestOf(n)}
-                className={cx(choice, 'headline text-2xl')}
+                className={cx(choiceClass, 'headline text-2xl')}
               >
                 {n}
               </button>
@@ -154,14 +219,9 @@ export function NewGameForm({ me, friends }: { me: Me; friends: Player[] }) {
         </>
       )}
 
-      {picked.length > 2 && <p className="mt-6 text-sm text-mist">Pick two players for a game.</p>}
-
-      {ready && length !== null && (
+      {ready && length !== null && choice !== null && (
         <p className="mt-6 text-sm" role="status">
-          {nameOf(picked[0]!)} to break.{' '}
-          {length === 1
-            ? `About ${duration(MINUTES_PER_FRAME)}.`
-            : `First to ${framesToWin(length)} frames, about ${durationRange(framesToWin(length) * MINUTES_PER_FRAME, length * MINUTES_PER_FRAME)}.`}
+          {describe(choice, picked.length, length, nameOf(picked[0]!))}
         </p>
       )}
       {error && (
@@ -177,7 +237,13 @@ export function NewGameForm({ me, friends }: { me: Me; friends: Player[] }) {
         onClick={() => void start()}
       >
         <Icon name="play" className="size-5 fill-current" />
-        Start game
+        {isGame || (choice === null && picked.length <= 2)
+          ? 'Start game'
+          : choice === 'tally'
+            ? 'Start the tally'
+            : choice === null
+              ? 'Start'
+              : 'Make the draw'}
       </Button>
     </div>
   );

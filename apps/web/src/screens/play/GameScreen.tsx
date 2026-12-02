@@ -29,7 +29,7 @@ import { cx } from '../../components/ui/cx.ts';
 import { IconButton } from '../../components/ui/IconButton.tsx';
 import { Icon } from '../../components/ui/icons.tsx';
 import { Sheet } from '../../components/ui/Sheet.tsx';
-import { playPath } from '../../paths.ts';
+import { competitionPath, playPath } from '../../paths.ts';
 import { useAuth } from '../../state/auth.tsx';
 import { useGame } from '../../state/use-game.ts';
 
@@ -549,10 +549,10 @@ function Result({
         <div className="grid grid-cols-[auto_1fr] gap-3">
           {isScorer && <IconButton icon="undo" label="Undo" onClick={undo} />}
           <Link
-            to={playPath}
+            to={game.competitionId ? competitionPath(game.competitionId) : playPath}
             className={buttonClass('primary', cx('text-lg', !isScorer && 'col-span-2'))}
           >
-            Back to Play
+            {game.competitionId ? 'Back to the table' : 'Back to Play'}
           </Link>
         </div>
       </div>
