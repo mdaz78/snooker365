@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Play</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        --color-ink: #0a1630;
+        --color-panel: #13234a;
+        --color-line: #2a3d6b;
+        --color-gold: #e8b64c;
+        --color-red: #c8102e;
+        --color-ice: #eef2fa;
+        --color-mist: #93a0bf;
+        --font-sans: 'Inter', sans-serif;
+      }
+      body {
+        font-feature-settings: 'cv11', 'tnum';
+      }
+      .headline {
+        @apply font-extrabold tracking-[-0.035em] leading-[.98];
+      }
+      @keyframes wipe {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+      }
+      @keyframes swap {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+      }
+      .wipe {
+        animation: wipe 0.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+        animation-delay: calc(var(--i) * 90ms + 80ms);
+      }
+      .swap {
+        animation: swap 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      .sheet {
+        transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .scrim {
+        transition: opacity 0.25s;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .wipe,
+        .swap {
+          animation: none;
+        }
+        .sheet,
+        .scrim {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-ink text-ice font-sans antialiased">
+    <div class="relative mx-auto max-w-md min-h-dvh pb-10">
+      <main class="px-5 pt-5">
+        <header class="flex items-center justify-between">
+          <nav aria-label="Main" class="flex gap-6 text-lg font-extrabold tracking-tight">
+            <a
+              href="week.html"
+              class="border-b-2 border-transparent pb-1 text-mist transition-colors hover:text-ice"
+              >Practice</a
+            ><a href="play.html" aria-current="page" class="border-b-2 border-gold pb-1 text-ice"
+              >Play</a
+            >
+          </nav>
+          <a
+            href="profile.html"
+            class="grid size-9 place-items-center bg-gold text-ink font-extrabold transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            aria-label="Your profile and stats"
+            >Z</a
+          >
+        </header>
+        <h1 class="sr-only">Play</h1>
+
+        <!-- Tonight: the evening's tally, as a scoreboard strip -->
+        <section class="wipe mt-7" style="--i: 1" aria-labelledby="tonight">
+          <div class="flex items-baseline justify-between">
+            <h2
+              id="tonight"
+              class="inline-block bg-gold text-ink text-sm font-semibold px-2.5 py-1"
+            >
+              Tonight
+            </h2>
+            <span class="text-sm text-mist">6 frames</span>
+          </div>
+          <ol class="bg-ice text-ink divide-y divide-ink/10">
+            <li class="flex items-center px-4 py-2.5">
+              <span class="flex-1 font-semibold">Zafar</span
+              ><span class="headline text-3xl">3</span>
+            </li>
+            <li class="flex items-center px-4 py-2.5">
+              <span class="flex-1">Sam</span><span class="headline text-3xl text-ink/70">2</span>
+            </li>
+            <li class="flex items-center px-4 py-2.5">
+              <span class="flex-1">Ali</span><span class="headline text-3xl text-ink/70">1</span>
+            </li>
+          </ol>
+        </section>
+
+        <!-- The one main action -->
+        <button
+          id="new-game"
+          class="wipe mt-4 w-full bg-red py-4 text-lg font-bold tracking-tight transition-transform active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          style="--i: 2"
+          aria-haspopup="dialog"
+        >
+          New game
+        </button>
+
+        <!-- Recent, quiet -->
+        <h2 class="mt-10 text-sm text-mist">Recent</h2>
+        <ul class="mt-2 divide-y divide-line border-y border-line">
+          <li>
+            <a href="#" class="flex items-center gap-4 py-3.5">
+              <span class="flex-1"
+                ><span class="block font-semibold">Won against Sam</span
+                ><span class="text-sm text-mist">Match, best of 5. Yesterday</span></span
+              >
+              <span class="headline text-2xl">3–1</span>
+            </a>
+          </li>
+          <li>
+            <a href="tournament.html" class="flex items-center gap-4 py-3.5">
+              <span class="flex-1"
+                ><span class="block font-semibold">Friday league</span
+                ><span class="text-sm text-mist">Round robin, 4 players. In progress</span></span
+              >
+              <span class="text-sm font-semibold text-gold">2nd</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="flex items-center gap-4 py-3.5">
+              <span class="flex-1"
+                ><span class="block font-semibold">Lost to Ali</span
+                ><span class="text-sm text-mist">Quick frame. Monday</span></span
+              >
+              <span class="headline text-2xl text-mist">40–64</span>
+            </a>
+          </li>
+        </ul>
+      </main>
+
+      <!-- New game: the player decides who, what format and how long. The app works out the rest. -->
+      <div id="scrim" class="scrim fixed inset-0 bg-black/60 opacity-0 pointer-events-none"></div>
+      <section
+        id="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="who"
+        class="sheet fixed bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 translate-y-full bg-ink ring-1 ring-line px-5 pt-3 pb-6 max-h-[92dvh] overflow-y-auto"
+      >
+        <div class="mx-auto h-1 w-10 rounded-full bg-line"></div>
+        <div class="mt-4 flex items-baseline justify-between">
+          <h2 id="who" class="headline text-2xl">New game</h2>
+          <button id="close" class="text-sm text-mist hover:text-ice">Close</button>
+        </div>
+
+        <h3 class="mt-5 text-sm text-mist">Who's playing</h3>
+        <div id="friends" class="mt-2 flex flex-wrap gap-2"></div>
+        <a
+          href="#"
+          class="mt-3 inline-block text-sm text-mist underline underline-offset-4 hover:text-ice"
+          >Invite someone new</a
+        >
+
+        <div id="format-step" hidden class="swap mt-6">
+          <h3 class="text-sm text-mist">Format</h3>
+          <div id="formats" class="mt-2 grid gap-2" role="radiogroup" aria-label="Format"></div>
+        </div>
+
+        <div id="length-step" hidden class="swap mt-6">
+          <h3 class="text-sm text-mist">Best of</h3>
+          <div
+            id="lengths"
+            class="mt-2 grid grid-cols-5 gap-2"
+            role="radiogroup"
+            aria-label="Best of, in frames"
+          ></div>
+        </div>
+
+        <p id="summary" class="mt-6 min-h-10 text-sm text-mist" aria-live="polite"></p>
+        <a
+          id="start"
+          href="scoreboard.html"
+          class="mt-3 block w-full bg-red py-4 text-center text-lg font-bold aria-disabled:bg-panel aria-disabled:text-mist aria-disabled:pointer-events-none"
+          >Start</a
+        >
+      </section>
+    </div>
+
+    <script>
+      const friends = ['Sam', 'Ali', 'Priya', 'Tom', 'Jess', 'Omar', 'Dan', 'Mia', 'Leo'];
+      const chosen = new Set();
+      const box = document.getElementById('friends');
+      const start = document.getElementById('start');
+
+      const you = document.createElement('span');
+      you.className = 'bg-ice text-ink px-3 py-2 text-sm font-semibold';
+      you.textContent = 'You';
+      box.append(you);
+      for (const name of friends) {
+        const b = document.createElement('button');
+        b.textContent = name;
+        b.setAttribute('aria-pressed', 'false');
+        b.className =
+          'px-3 py-2 text-sm ring-1 ring-line text-mist transition-colors aria-pressed:bg-ice aria-pressed:text-ink aria-pressed:ring-ice aria-pressed:font-semibold focus-visible:outline-2 focus-visible:outline-gold';
+        b.onclick = () => {
+          chosen.has(name) ? chosen.delete(name) : chosen.add(name);
+          b.setAttribute('aria-pressed', String(chosen.has(name)));
+          suggest();
+        };
+        box.append(b);
+      }
+
+      const FORMATS = {
+        frame: ['One frame', 'A single frame, no setup.'],
+        match: ['Match', 'First to win the most frames.'],
+        league: ['Round robin', 'Everyone plays everyone. Most games won takes it.'],
+        knockout: ['Knockout', 'Lose a game and you\u2019re out.'],
+        groups: ['Groups, then knockout', 'Small round robins, then the best go into a knockout.'],
+      };
+      const LENGTHS = [1, 3, 5, 7, 9];
+      let format = null,
+        length = null;
+
+      const formatsFor = (n) =>
+        n < 2
+          ? []
+          : n === 2
+            ? ['frame', 'match']
+            : n < 6
+              ? ['league', 'knockout']
+              : ['league', 'knockout', 'groups'];
+      const radio = (label, detail, checked, onPick, extra = '') => {
+        const b = document.createElement('button');
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(checked));
+        b.className =
+          'text-left px-4 py-3 ring-1 ring-line transition-colors aria-checked:bg-ice aria-checked:text-ink aria-checked:ring-ice focus-visible:outline-2 focus-visible:outline-gold ' +
+          extra;
+        b.innerHTML = detail
+          ? `<span class="block font-semibold">${label}</span><span class="block text-sm opacity-70">${detail}</span>`
+          : `<span class="block text-center text-xl font-extrabold tracking-tight">${label}</span>`;
+        b.onclick = onPick;
+        return b;
+      };
+
+      // The app's part: everything that follows from the player's choices.
+      const pow2 = (n) => 2 ** Math.ceil(Math.log2(n));
+      const hours = (games) => {
+        const minutes = games * ((3 * length + 1) / 4) * 25;
+        const h = Math.max(0.5, Math.round(minutes / 30) / 2);
+        return h < 1 ? 'about 30 minutes' : `about ${h} hour${h === 1 ? '' : 's'}`;
+      };
+      function describe(n) {
+        if (format === 'frame') return 'One frame, about 25 minutes.';
+        if (!length) return '';
+        const win = (length + 1) / 2;
+        const toWin = length === 1 ? 'one frame' : `first to ${win} frames`;
+        if (format === 'match')
+          return `Match, ${toWin}. ${hours(1)[0].toUpperCase() + hours(1).slice(1)} on one table.`;
+        if (format === 'league') {
+          const games = (n * (n - 1)) / 2;
+          return `${games} games, ${toWin} each. Everyone plays ${n - 1}. ${hours(games)[0].toUpperCase() + hours(games).slice(1)} on one table.`;
+        }
+        if (format === 'knockout') {
+          const size = pow2(n),
+            byes = size - n,
+            rounds = Math.log2(size);
+          return `${rounds} rounds, ${toWin} each. ${byes ? `${byes} player${byes > 1 ? 's get a bye' : ' gets a bye'} into round 2, drawn at random. ` : ''}${hours(n - 1)[0].toUpperCase() + hours(n - 1).slice(1)} on one table.`;
+        }
+        const groups = Math.ceil(n / 4),
+          through = groups * 2;
+        const groupGames = Array.from(
+          { length: groups },
+          (_, g) => Math.floor(n / groups) + (g < n % groups ? 1 : 0),
+        ).reduce((t, k) => t + (k * (k - 1)) / 2, 0);
+        const games = groupGames + through - 1;
+        return `${groups} groups of ${Math.floor(n / groups)}${n % groups ? ' or ' + (Math.floor(n / groups) + 1) : ''}, top 2 from each into a ${through}-player knockout${pow2(through) > through ? ` with ${pow2(through) - through} byes` : ''}. ${games} games, ${toWin} each. ${hours(games)[0].toUpperCase() + hours(games).slice(1)} on one table.`;
+      }
+
+      function suggest() {
+        const n = chosen.size + 1;
+        const options = formatsFor(n);
+        if (!options.includes(format)) format = null;
+        const formatStep = document.getElementById('format-step');
+        formatStep.hidden = n < 2;
+        document.getElementById('formats').replaceChildren(
+          ...options.map((f) =>
+            radio(...FORMATS[f], f === format, () => {
+              format = f;
+              suggest();
+            }),
+          ),
+        );
+        const needsLength = format && format !== 'frame';
+        document.getElementById('length-step').hidden = !needsLength;
+        document.getElementById('lengths').replaceChildren(
+          ...LENGTHS.map((l) =>
+            radio(
+              `${l}`,
+              '',
+              l === length,
+              () => {
+                length = l;
+                suggest();
+              },
+              'py-2',
+            ),
+          ),
+        );
+        if (needsLength)
+          document.querySelector('#lengths').setAttribute('aria-describedby', 'summary');
+
+        const summary = document.getElementById('summary');
+        let label;
+        if (n < 2) {
+          summary.textContent = 'Pick at least one friend.';
+          label = 'Start';
+        } else if (!format) {
+          summary.textContent = `${n} players. Pick a format.`;
+          label = 'Start';
+        } else if (needsLength && !length) {
+          summary.textContent = 'Pick how many frames each game is the best of.';
+          label = 'Start';
+        } else {
+          summary.innerHTML = `<span class="text-ice">${describe(n)}</span>`;
+          label =
+            format === 'frame'
+              ? 'Start frame'
+              : format === 'match'
+                ? 'Start match'
+                : 'Start tournament';
+        }
+        start.textContent = label;
+        start.setAttribute(
+          'aria-disabled',
+          String(!(n >= 2 && format && (!needsLength || length))),
+        );
+      }
+      suggest();
+
+      const sheet = document.getElementById('sheet'),
+        scrim = document.getElementById('scrim');
+      const open = (yes) => {
+        sheet.classList.toggle('translate-y-full', !yes);
+        scrim.classList.toggle('opacity-0', !yes);
+        scrim.classList.toggle('pointer-events-none', !yes);
+      };
+      document.getElementById('new-game').onclick = () => open(true);
+      document.getElementById('close').onclick = () => open(false);
+      scrim.onclick = () => open(false);
+      addEventListener('keydown', (e) => e.key === 'Escape' && open(false));
+    </script>
+  </body>
+</html>

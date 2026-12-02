@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snooker 365 redesign</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-neutral-200 text-neutral-900 font-sans p-8">
+    <h1 class="text-2xl font-bold">Key screens: Broadcast, Inter</h1>
+    <p class="mt-1 max-w-3xl text-neutral-600">
+      Each frame is a phone (390 by 844) and works: tap around. Reload a frame to replay its
+      entrance. Also see the <a class="underline" href="app-map.html">app map</a>, the
+      <a class="underline" href="fonts.html">font comparison</a> and the
+      <a class="underline" href="directions.html">first three directions</a>.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-6">
+      <figure class="w-[390px]">
+        <iframe
+          src="screens/week.html"
+          class="w-[390px] h-[844px] rounded-[2.5rem] border-[10px] border-neutral-900 bg-black"
+          title="Practice: This week"
+        ></iframe>
+        <figcaption class="mt-3">
+          <a class="font-semibold underline" href="screens/week.html">Practice: This week</a
+          ><br /><span class="text-neutral-600"
+            >Tap "Week 3 of 52" to open all weeks. Tap "Weekly test" to expand.</span
+          >
+        </figcaption>
+      </figure>
+      <figure class="w-[390px]">
+        <iframe
+          src="screens/play.html"
+          class="w-[390px] h-[844px] rounded-[2.5rem] border-[10px] border-neutral-900 bg-black"
+          title="Play"
+        ></iframe>
+        <figcaption class="mt-3">
+          <a class="font-semibold underline" href="screens/play.html">Play</a><br /><span
+            class="text-neutral-600"
+            >Tap "New game": pick friends, a format and best of. The app works out games, byes and
+            time.</span
+          >
+        </figcaption>
+      </figure>
+      <figure class="w-[390px]">
+        <iframe
+          src="screens/scoreboard.html"
+          class="w-[390px] h-[844px] rounded-[2.5rem] border-[10px] border-neutral-900 bg-black"
+          title="Scoreboard"
+        ></iframe>
+        <figcaption class="mt-3">
+          <a class="font-semibold underline" href="screens/scoreboard.html">Scoreboard</a
+          ><br /><span class="text-neutral-600"
+            >Score a break: only legal balls are lit. Try Missed, Foul, Undo and Fix score.</span
+          >
+        </figcaption>
+      </figure>
+      <figure class="w-[390px]">
+        <iframe
+          src="screens/tournament.html"
+          class="w-[390px] h-[844px] rounded-[2.5rem] border-[10px] border-neutral-900 bg-black"
+          title="Tournament"
+        ></iframe>
+        <figcaption class="mt-3">
+          <a class="font-semibold underline" href="screens/tournament.html">Tournament</a
+          ><br /><span class="text-neutral-600">Round robin. Switch between Table and Games.</span>
+        </figcaption>
+      </figure>
+      <figure class="w-[390px]">
+        <iframe
+          src="screens/profile.html"
+          class="w-[390px] h-[844px] rounded-[2.5rem] border-[10px] border-neutral-900 bg-black"
+          title="Profile and stats"
+        ></iframe>
+        <figcaption class="mt-3">
+          <a class="font-semibold underline" href="screens/profile.html">Profile and stats</a
+          ><br /><span class="text-neutral-600"
+            >Highest breaks, trend, then Matches or Practice. Hover the chart; open "More match
+            stats".</span
+          >
+        </figcaption>
+      </figure>
+    </div>
+  </body>
+</html>

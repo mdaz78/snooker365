@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tournament</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        --color-ink: #0a1630;
+        --color-panel: #13234a;
+        --color-line: #2a3d6b;
+        --color-gold: #e8b64c;
+        --color-red: #c8102e;
+        --color-ice: #eef2fa;
+        --color-mist: #93a0bf;
+        --font-sans: 'Inter', sans-serif;
+      }
+      body {
+        font-feature-settings: 'cv11', 'tnum';
+      }
+      .headline {
+        @apply font-extrabold tracking-[-0.035em] leading-[.98];
+      }
+      @keyframes wipe {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+      }
+      @keyframes show {
+        from {
+          opacity: 0;
+        }
+      }
+      .wipe {
+        animation: wipe 0.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+        animation-delay: calc(var(--i) * 90ms + 80ms);
+      }
+      .show {
+        animation: show 0.25s ease-out both;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .wipe,
+        .show {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-ink text-ice font-sans antialiased">
+    <div class="relative mx-auto max-w-md min-h-dvh pb-10">
+      <header class="flex items-center px-3 pt-3">
+        <a
+          href="play.html"
+          class="grid size-10 place-items-center text-mist hover:text-ice"
+          aria-label="Back to Play"
+        >
+          <svg
+            class="size-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </a>
+      </header>
+
+      <main class="px-5">
+        <div
+          class="wipe inline-block bg-gold text-ink text-sm font-semibold px-2.5 py-1"
+          style="--i: 0"
+        >
+          Round robin, 4 players
+        </div>
+        <h1
+          class="wipe headline text-[2.5rem] bg-panel border-l-4 border-gold px-4 py-4"
+          style="--i: 1"
+        >
+          Friday league
+        </h1>
+
+        <!-- The one main action: the next game -->
+        <a
+          href="scoreboard.html"
+          class="wipe group mt-4 block bg-ice text-ink transition-transform active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          style="--i: 2"
+        >
+          <div class="flex items-center justify-between px-4 pt-3 text-sm text-ink/60">
+            <span>Next game, best of 3</span><span>Game 5 of 6</span>
+          </div>
+          <div class="flex items-center gap-3 px-4 pb-4 pt-1">
+            <span class="flex-1 text-2xl font-extrabold tracking-tight">You</span>
+            <span class="text-sm text-ink/50">v</span>
+            <span class="flex-1 text-right text-2xl font-extrabold tracking-tight">Ali</span>
+          </div>
+          <div class="bg-red py-3 text-center font-bold text-ice">Play now</div>
+        </a>
+
+        <!-- Table / Games: one view at a time -->
+        <div class="mt-8 grid grid-cols-2 bg-panel p-1 text-sm" role="tablist">
+          <button
+            role="tab"
+            aria-selected="true"
+            data-tab="table"
+            class="py-2 font-semibold aria-selected:bg-ice aria-selected:text-ink text-mist"
+          >
+            Table
+          </button>
+          <button
+            role="tab"
+            aria-selected="false"
+            data-tab="games"
+            class="py-2 font-semibold aria-selected:bg-ice aria-selected:text-ink text-mist"
+          >
+            Games
+          </button>
+        </div>
+
+        <section data-panel="table" class="show mt-3">
+          <table class="w-full text-left">
+            <thead class="text-xs text-mist">
+              <tr>
+                <th class="py-2 w-6 font-normal">#</th>
+                <th class="py-2 font-normal">Player</th>
+                <th class="py-2 font-normal text-right">Won</th>
+                <th class="py-2 font-normal text-right">Frames</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line border-t border-line">
+              <tr>
+                <td class="py-3.5 text-mist">1</td>
+                <td class="py-3.5 font-semibold">Sam</td>
+                <td class="py-3.5 text-right headline text-2xl">2</td>
+                <td class="py-3.5 text-right text-mist">4–1</td>
+              </tr>
+              <tr class="bg-panel/60">
+                <td class="py-3.5 pl-1 text-gold">2</td>
+                <td class="py-3.5 font-semibold">You</td>
+                <td class="py-3.5 text-right headline text-2xl">1</td>
+                <td class="py-3.5 text-right text-mist">3–2</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 text-mist">3</td>
+                <td class="py-3.5">Ali</td>
+                <td class="py-3.5 text-right headline text-2xl">0</td>
+                <td class="py-3.5 text-right text-mist">1–2</td>
+              </tr>
+              <tr>
+                <td class="py-3.5 text-mist">4</td>
+                <td class="py-3.5">Priya</td>
+                <td class="py-3.5 text-right headline text-2xl">0</td>
+                <td class="py-3.5 text-right text-mist">1–4</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="mt-3 text-sm text-mist">Most games won takes it. Ties go to frames won.</p>
+        </section>
+
+        <section data-panel="games" hidden class="show mt-3">
+          <h2 class="text-sm text-mist">Still to play</h2>
+          <ul class="mt-2 divide-y divide-line border-y border-line">
+            <li class="flex justify-between py-3">
+              <span>You v Ali</span><span class="text-sm text-gold">Next</span>
+            </li>
+            <li class="flex justify-between py-3">
+              <span>Sam v Priya</span><span class="text-sm text-mist">Waiting</span>
+            </li>
+          </ul>
+          <h2 class="mt-6 text-sm text-mist">Played</h2>
+          <ul class="mt-2 divide-y divide-line border-y border-line">
+            <li class="flex justify-between py-3">
+              <span>Sam beat you</span><span class="font-semibold">2–1</span>
+            </li>
+            <li class="flex justify-between py-3">
+              <span>You beat Priya</span><span class="font-semibold">2–0</span>
+            </li>
+            <li class="flex justify-between py-3">
+              <span>Sam beat Ali</span><span class="font-semibold">2–0</span>
+            </li>
+            <li class="flex justify-between py-3">
+              <span>Ali v Priya</span><span class="text-sm text-mist">Playing now</span>
+            </li>
+          </ul>
+        </section>
+      </main>
+    </div>
+    <script>
+      const tabs = document.querySelectorAll('[role=tab]');
+      tabs.forEach(
+        (t) =>
+          (t.onclick = () => {
+            tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
+            document.querySelectorAll('[data-panel]').forEach((p) => {
+              p.hidden = p.dataset.panel !== t.dataset.tab;
+              if (!p.hidden) {
+                p.classList.remove('show');
+                void p.offsetWidth;
+                p.classList.add('show');
+              }
+            });
+          }),
+      );
+    </script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snooker 365 redesign: directions</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="bg-neutral-200 text-neutral-900 font-sans p-8">
+    <h1 class="text-2xl font-bold">Week screen, three directions</h1>
+    <p class="mt-1 text-neutral-600">
+      The first round. A: Broadcast was chosen. Reload a frame to replay its opening motion.
+      <a class="underline" href="index.html">Back to the key screens</a>.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-6">
+      <figure class="w-[390px]">
+        <iframe
+          src="directions/a-broadcast.html"
+          class="w-[390px] h-[844px] rounded-[2.5rem] border-[10px] border-neutral-900 bg-black"
+          title="Direction A: Broadcast"
+        ></iframe>
+        <figcaption class="mt-3">
+          <a class="font-semibold underline" href="directions/a-broadcast.html">A: Broadcast</a
+          ><br /><span class="text-neutral-600"
+            >TV graphics: lower-thirds, a scoreboard, strips that wipe in on load.</span
+          >
+        </figcaption>
+      </figure>
+      <figure class="w-[390px]">
+        <iframe
+          src="directions/b-hall.html"
+          class="w-[390px] h-[844px] rounded-[2.5rem] border-[10px] border-neutral-900 bg-black"
+          title="Direction B: The hall"
+        ></iframe>
+        <figcaption class="mt-3">
+          <a class="font-semibold underline" href="directions/b-hall.html">B: The hall</a
+          ><br /><span class="text-neutral-600"
+            >Baize under the lamp, real ball colours, sessions get potted.</span
+          >
+        </figcaption>
+      </figure>
+      <figure class="w-[390px]">
+        <iframe
+          src="directions/c-century.html"
+          class="w-[390px] h-[844px] rounded-[2.5rem] border-[10px] border-neutral-900 bg-black"
+          title="Direction C: Century"
+        ></iframe>
+        <figcaption class="mt-3">
+          <a class="font-semibold underline" href="directions/c-century.html">C: Century</a
+          ><br /><span class="text-neutral-600"
+            >Your break counting up to 100, the whole year as a timeline.</span
+          >
+        </figcaption>
+      </figure>
+    </div>
+  </body>
+</html>

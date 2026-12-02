@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Practice: This week</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        --color-ink: #0a1630;
+        --color-panel: #13234a;
+        --color-line: #2a3d6b;
+        --color-gold: #e8b64c;
+        --color-red: #c8102e;
+        --color-ice: #eef2fa;
+        --color-mist: #93a0bf;
+        --font-sans: 'Inter', sans-serif;
+      }
+      body {
+        font-feature-settings: 'cv11', 'tnum';
+      }
+      .headline {
+        @apply font-extrabold tracking-[-0.035em] leading-[.98];
+      }
+      @keyframes wipe {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+      }
+      @keyframes rise {
+        from {
+          transform: translateY(100%);
+        }
+      }
+      @keyframes fill {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      .wipe {
+        animation: wipe 0.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+        animation-delay: calc(var(--i) * 90ms + 80ms);
+      }
+      .fill {
+        transform-origin: left;
+        animation: fill 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.6s;
+      }
+      .sheet {
+        transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .scrim {
+        transition: opacity 0.25s;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .wipe,
+        .fill {
+          animation: none;
+        }
+        .sheet,
+        .scrim {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-ink text-ice font-sans antialiased">
+    <div class="relative mx-auto max-w-md min-h-dvh pb-10">
+      <main class="px-5 pt-5">
+        <header class="flex items-center justify-between">
+          <nav aria-label="Main" class="flex gap-6 text-lg font-extrabold tracking-tight">
+            <a href="week.html" aria-current="page" class="border-b-2 border-gold pb-1 text-ice"
+              >Practice</a
+            ><a
+              href="play.html"
+              class="border-b-2 border-transparent pb-1 text-mist transition-colors hover:text-ice"
+              >Play</a
+            >
+          </nav>
+          <a
+            href="profile.html"
+            class="grid size-9 place-items-center bg-gold text-ink font-extrabold transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            aria-label="Your profile and stats"
+            >Z</a
+          >
+        </header>
+
+        <!-- The week, as a lower-third. Tapping the tag opens all weeks. -->
+        <button
+          id="open-weeks"
+          class="wipe group mt-7 flex items-center gap-1.5 bg-gold text-ink text-sm font-semibold pl-2.5 pr-2 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          style="--i: 0"
+          aria-haspopup="dialog"
+        >
+          Week 3 of 52
+          <svg
+            class="size-4 transition-transform group-hover:translate-y-0.5"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </button>
+        <div class="wipe bg-panel border-l-4 border-gold px-4 pt-4 pb-5" style="--i: 1">
+          <h1 class="headline text-[2.5rem]">Backswing, pause and delivery</h1>
+          <div class="mt-5 flex gap-1" role="img" aria-label="1 of 3 sessions done">
+            <span class="fill h-1 flex-1 bg-gold"></span>
+            <span class="h-1 flex-1 bg-line"></span>
+            <span class="h-1 flex-1 bg-line"></span>
+          </div>
+        </div>
+
+        <!-- The one main action -->
+        <a
+          href="#"
+          class="wipe group mt-4 flex items-stretch bg-ice text-ink transition-transform active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+          style="--i: 2"
+        >
+          <span class="grid w-16 place-items-center bg-red text-ice text-3xl font-extrabold"
+            >2</span
+          >
+          <span class="flex-1 px-4 py-4">
+            <span class="block text-sm text-ink/60">Next session, 55 min</span>
+            <span class="block text-xl font-bold tracking-tight">Drill</span>
+          </span>
+          <span class="grid place-items-center pr-4">
+            <span
+              class="bg-red text-ice text-sm font-bold px-3 py-1.5 transition-transform group-hover:translate-x-0.5"
+              >Start</span
+            >
+          </span>
+        </a>
+
+        <!-- Goal: one line, two numbers -->
+        <dl class="wipe mt-8 grid grid-cols-2 border-y border-line" style="--i: 3">
+          <div class="py-4">
+            <dt class="text-sm text-mist">Best break</dt>
+            <dd class="headline text-5xl">18</dd>
+          </div>
+          <div class="py-4 pl-5 border-l border-line">
+            <dt class="text-sm text-mist">Goal by week 13</dt>
+            <dd class="headline text-5xl text-gold">30</dd>
+          </div>
+        </dl>
+
+        <!-- The rest of the week, quiet -->
+        <h2 class="mt-8 text-sm text-mist">This week</h2>
+        <ol class="mt-2 divide-y divide-line">
+          <li class="flex items-center gap-4 py-3.5">
+            <svg
+              class="size-5 text-gold"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              aria-label="Done"
+            >
+              <path d="M4 10.5l4 4 8-9" />
+            </svg>
+            <span class="flex-1 text-mist">Learn</span>
+            <span class="text-sm text-mist">Done</span>
+          </li>
+          <li class="flex items-center gap-4 py-3.5">
+            <span class="size-5 grid place-items-center text-sm font-bold text-ice">2</span>
+            <span class="flex-1 font-semibold">Drill</span>
+            <span class="text-sm text-mist">55 min</span>
+          </li>
+          <li class="flex items-center gap-4 py-3.5">
+            <span class="size-5 grid place-items-center text-sm font-bold text-mist">3</span>
+            <span class="flex-1">Play and test</span>
+            <span class="text-sm text-mist">55 min</span>
+          </li>
+        </ol>
+
+        <details class="group mt-2 border-t border-line">
+          <summary
+            class="flex cursor-pointer list-none items-center justify-between py-3.5 [&::-webkit-details-marker]:hidden"
+          >
+            <span>Weekly test, in session 3</span>
+            <svg
+              class="size-4 text-mist transition-transform group-open:rotate-180"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="M4 6l4 4 4-4" />
+            </svg>
+          </summary>
+          <ul class="pb-4 space-y-2 text-sm">
+            <li class="flex justify-between">
+              <span class="text-mist">Pause cueing up and down</span
+              ><span class="font-semibold">8 of 10 to pass</span>
+            </li>
+            <li class="flex justify-between">
+              <span class="text-mist">Straight pot with a pause</span
+              ><span class="font-semibold">7 of 10 to pass</span>
+            </li>
+          </ul>
+        </details>
+        <a href="#" class="flex items-center justify-between border-y border-line py-3.5">
+          <span>Results and test notes</span>
+          <svg
+            class="size-4 text-mist"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M6 4l4 4-4 4" />
+          </svg>
+        </a>
+      </main>
+
+      <!-- All weeks sheet -->
+      <div id="scrim" class="scrim fixed inset-0 bg-black/60 opacity-0 pointer-events-none"></div>
+      <section
+        id="weeks"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="weeks-title"
+        class="sheet fixed bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 translate-y-full bg-ink ring-1 ring-line px-5 pt-3 pb-8 max-h-[85dvh] overflow-y-auto"
+      >
+        <div class="mx-auto h-1 w-10 rounded-full bg-line"></div>
+        <div class="mt-4 flex items-baseline justify-between">
+          <h2 id="weeks-title" class="headline text-2xl">All weeks</h2>
+          <button id="close-weeks" class="text-sm text-mist hover:text-ice">Close</button>
+        </div>
+        <div id="phases" class="mt-4 space-y-6"></div>
+      </section>
+    </div>
+
+    <script>
+      const phases = [
+        ['Foundations', 30],
+        ['Cue ball control', 45],
+        ['Break building', 65],
+        ['Century', 100],
+      ];
+      const root = document.getElementById('phases');
+      phases.forEach(([name, target], p) => {
+        const section = document.createElement('div');
+        const done = p === 0 ? '2 of 13 weeks done' : '';
+        section.innerHTML = `<div class="flex items-baseline justify-between"><h3 class="font-bold">${name}</h3><span class="text-sm text-mist">Gate goal: break of ${target}</span></div><div class="mt-2 grid grid-cols-7 gap-1"></div>`;
+        const grid = section.querySelector('.grid');
+        for (let i = 1; i <= 13; i++) {
+          const w = p * 13 + i;
+          const a = document.createElement('a');
+          a.href = '#';
+          a.textContent = w;
+          const gate = i === 13;
+          a.className =
+            'h-10 grid place-items-center text-sm font-semibold ' +
+            (w < 3
+              ? 'bg-gold text-ink'
+              : w === 3
+                ? 'bg-ice text-ink ring-2 ring-gold ring-offset-2 ring-offset-ink'
+                : gate
+                  ? 'border border-red text-ice'
+                  : 'bg-panel text-mist');
+          a.setAttribute(
+            'aria-label',
+            `Week ${w}${w < 3 ? ', done' : ''}${gate ? ', gate test' : ''}`,
+          );
+          if (w === 3) a.setAttribute('aria-current', 'page');
+          grid.append(a);
+        }
+        root.append(section);
+      });
+
+      const sheet = document.getElementById('weeks');
+      const scrim = document.getElementById('scrim');
+      const open = (yes) => {
+        sheet.classList.toggle('translate-y-full', !yes);
+        scrim.classList.toggle('opacity-0', !yes);
+        scrim.classList.toggle('pointer-events-none', !yes);
+        if (yes) document.getElementById('close-weeks').focus();
+      };
+      document.getElementById('open-weeks').onclick = () => open(true);
+      document.getElementById('close-weeks').onclick = () => open(false);
+      scrim.onclick = () => open(false);
+      addEventListener('keydown', (e) => e.key === 'Escape' && open(false));
+    </script>
+  </body>
+</html>
