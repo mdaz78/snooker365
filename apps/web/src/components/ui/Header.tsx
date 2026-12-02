@@ -1,25 +1,27 @@
 import { Link, NavLink } from 'react-router';
 import { useAuth } from '../../state/auth.tsx';
+import { playPath } from '../../paths.ts';
 import { cx } from './cx.ts';
 
-/** The top of Practice: where you are, and your initial for Profile. */
-export function Header({ practicePath }: { practicePath: string }) {
+const tab = ({ isActive }: { isActive: boolean }) =>
+  cx(
+    'border-b-2 pb-1 transition-colors',
+    isActive ? 'border-gold text-ice' : 'border-transparent text-mist hover:text-ice',
+  );
+
+/** The top of Practice and Play: switch between them, and your initial for Profile. */
+export function Header({ practicePath = '/' }: { practicePath?: string }) {
   const { data } = useAuth().useSession();
   const name = data?.user.name ?? '';
 
   return (
     <header className="flex items-center justify-between">
       <nav aria-label="Main" className="flex gap-6 text-lg font-extrabold tracking-tight">
-        <NavLink
-          to={practicePath}
-          className={({ isActive }) =>
-            cx(
-              'border-b-2 pb-1',
-              isActive ? 'border-gold text-ice' : 'border-transparent text-mist hover:text-ice',
-            )
-          }
-        >
+        <NavLink to={practicePath} className={tab}>
           Practice
+        </NavLink>
+        <NavLink to={playPath} className={tab}>
+          Play
         </NavLink>
       </nav>
       <Link
