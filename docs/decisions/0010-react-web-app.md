@@ -1,6 +1,6 @@
 # 0010. React with Vite, and little else
 
-**Status:** accepted
+**Status:** accepted. Styling is replaced by [0019](0019-design-system.md).
 
 ## Context
 
@@ -14,7 +14,7 @@ The web app comes first. A React Native app should be easy to add later.
   or data-fetching library; loading is a short hook.
 - Rules, API access and the save queue come from `packages/shared`. Screens only display and
   collect input.
-- Plain CSS in one file, designed for a phone.
+- Plain CSS in one file, designed for a phone. (Replaced by Tailwind, [0019](0019-design-system.md).)
 - The API client is passed into `App`, so tests use a fake one.
 
 ## Consequences

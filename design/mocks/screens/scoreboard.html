@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scoreboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        --color-ink: #0a1630;
+        --color-panel: #13234a;
+        --color-line: #2a3d6b;
+        --color-gold: #e8b64c;
+        --color-red: #c8102e;
+        --color-ice: #eef2fa;
+        --color-mist: #93a0bf;
+        --font-sans: 'Inter', sans-serif;
+      }
+      body {
+        font-feature-settings: 'cv11', 'tnum';
+      }
+      .headline {
+        @apply font-extrabold tracking-[-0.04em] leading-none;
+      }
+      .ball {
+        border-radius: 9999px;
+        background:
+          radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.75) 0 7%, transparent 20%),
+          var(--c);
+        box-shadow: inset -4px -6px 10px rgb(0 0 0 / 0.35);
+      }
+      @keyframes wipe {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+      }
+      @keyframes bump {
+        35% {
+          transform: translateY(-10%) scale(1.08);
+        }
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0);
+        }
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+      .wipe {
+        animation: wipe 0.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+        animation-delay: calc(var(--i) * 90ms + 80ms);
+      }
+      .bump {
+        animation: bump 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .pop {
+        animation: pop 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+      }
+      .rise {
+        animation: rise 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      .turn {
+        transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .sheet {
+        transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .wipe,
+        .bump,
+        .pop,
+        .rise {
+          animation: none;
+        }
+        .turn,
+        .sheet {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-ink text-ice font-sans antialiased">
+    <div class="relative mx-auto max-w-md min-h-dvh flex flex-col">
+      <header class="flex items-center justify-between px-4 py-3">
+        <a
+          href="play.html"
+          class="grid size-10 place-items-center text-mist hover:text-ice"
+          aria-label="Leave the scoreboard. The match keeps going."
+        >
+          <svg
+            class="size-6"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </a>
+        <div class="text-center">
+          <div class="text-sm font-semibold">Frame 4</div>
+          <div class="text-xs text-mist">Best of 5</div>
+        </div>
+        <button id="open-fix" class="px-2 py-2 text-sm text-mist hover:text-ice">Fix score</button>
+      </header>
+
+      <!-- The scoreboard -->
+      <section class="wipe relative px-4" style="--i: 0" aria-label="Score">
+        <div class="grid grid-cols-[1fr_auto_1fr] bg-ice text-ink">
+          <div class="px-4 pt-3 pb-4" id="p0">
+            <div class="text-sm font-semibold">Zafar</div>
+            <div class="headline mt-1 text-[4.25rem]" data-score>47</div>
+          </div>
+          <div class="grid place-items-center bg-red px-3 text-ice">
+            <div class="text-center">
+              <div class="headline text-2xl">2–1</div>
+              <div class="mt-0.5 text-[11px] opacity-80">frames</div>
+            </div>
+          </div>
+          <div class="px-4 pt-3 pb-4 text-right" id="p1">
+            <div class="text-sm font-semibold">Sam</div>
+            <div class="headline mt-1 text-[4.25rem]" data-score>23</div>
+          </div>
+        </div>
+        <!-- Whose turn: a gold bar that slides across -->
+        <div class="relative h-1 bg-panel">
+          <span id="turn" class="turn absolute inset-y-0 left-0 w-[42%] bg-gold"></span>
+        </div>
+      </section>
+
+      <!-- Break and what's left -->
+      <section class="wipe mx-4 flex items-center gap-3 bg-panel px-4 py-3" style="--i: 1">
+        <div>
+          <div class="text-xs text-mist">Break</div>
+          <div class="headline text-3xl text-gold" id="break">0</div>
+        </div>
+        <div id="break-balls" class="flex flex-1 flex-wrap gap-1" aria-hidden="true"></div>
+        <div class="text-right">
+          <div class="text-xs text-mist">Left on table</div>
+          <div class="headline text-3xl" id="left">0</div>
+        </div>
+      </section>
+      <p id="note" class="mx-4 mt-2 min-h-5 text-sm text-mist" aria-live="polite"></p>
+
+      <!-- Ball pad: only legal balls are lit -->
+      <section class="wipe mt-auto px-4 pb-4" style="--i: 2" aria-label="Tap the ball potted">
+        <div class="grid grid-cols-[1.1fr_2fr] gap-3">
+          <button
+            data-ball="red"
+            class="ball-btn flex flex-col items-center justify-center gap-2 bg-panel py-4 disabled:opacity-25 transition-[opacity,transform] active:scale-95 focus-visible:outline-2 focus-visible:outline-gold"
+          >
+            <span class="ball size-24" style="--c: #c8102e"></span>
+            <span class="text-sm"
+              ><span class="font-semibold">Red</span> <span class="text-mist" id="reds-left"></span
+            ></span>
+          </button>
+          <div class="grid grid-cols-3 gap-3" id="colours"></div>
+        </div>
+        <div class="mt-3 grid grid-cols-[auto_auto_1fr] gap-3">
+          <button id="foul" class="bg-panel px-4 py-3.5 text-sm font-semibold hover:bg-line">
+            Foul
+          </button>
+          <button
+            id="undo"
+            class="bg-panel px-4 py-3.5 text-sm font-semibold hover:bg-line disabled:text-mist/40 disabled:hover:bg-panel"
+          >
+            Undo
+          </button>
+          <button
+            id="miss"
+            class="bg-ice text-ink py-3.5 text-sm font-bold transition-transform active:scale-[.98]"
+          >
+            Missed. Sam to play
+          </button>
+        </div>
+      </section>
+
+      <!-- Foul: who gets how many -->
+      <div
+        id="foul-sheet"
+        class="sheet fixed bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 translate-y-full bg-ink ring-1 ring-line px-5 pt-4 pb-8"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="foul-title"
+      >
+        <div class="flex items-baseline justify-between">
+          <h2 id="foul-title" class="text-xl font-bold tracking-tight">
+            Foul. Points to <span data-other>Sam</span>
+          </h2>
+          <button data-close class="text-sm text-mist">Cancel</button>
+        </div>
+        <div class="mt-4 grid grid-cols-4 gap-2" id="foul-points"></div>
+      </div>
+
+      <!-- Fix score -->
+      <div
+        id="fix-sheet"
+        class="sheet fixed bottom-0 left-1/2 w-full max-w-md -translate-x-1/2 translate-y-full bg-ink ring-1 ring-line px-5 pt-4 pb-8"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="fix-title"
+      >
+        <div class="flex items-baseline justify-between">
+          <h2 id="fix-title" class="text-xl font-bold tracking-tight">Fix the score</h2>
+          <button data-close class="text-sm text-mist">Cancel</button>
+        </div>
+        <p class="mt-1 text-sm text-mist">
+          For anything missed. Everyone watching sees the change.
+        </p>
+        <div class="mt-5 space-y-3" id="fix-rows"></div>
+        <button id="fix-save" class="mt-6 w-full bg-red py-4 font-bold">Save score</button>
+      </div>
+      <div
+        id="scrim"
+        class="fixed inset-0 bg-black/60 opacity-0 pointer-events-none transition-opacity"
+      ></div>
+    </div>
+
+    <script>
+      const BALLS = {
+        red: ['Red', 1, '#C8102E'],
+        yellow: ['Yellow', 2, '#E9C33B'],
+        green: ['Green', 3, '#2F8F4E'],
+        brown: ['Brown', 4, '#7A4A26'],
+        blue: ['Blue', 5, '#1F5FB8'],
+        pink: ['Pink', 6, '#E58BA8'],
+        black: ['Black', 7, '#1B1F2A'],
+      };
+      const COLOURS = ['yellow', 'green', 'brown', 'blue', 'pink', 'black'];
+      const names = ['Zafar', 'Sam'];
+      let s = { scores: [47, 23], turn: 0, reds: 7, due: 'red', clear: 0, brk: [] };
+      const history = [];
+
+      const $ = (id) => document.getElementById(id);
+      const scoreEls = [...document.querySelectorAll('[data-score]')];
+      const colourBox = $('colours');
+      for (const c of COLOURS) {
+        const [label, value, colour] = BALLS[c];
+        const b = document.createElement('button');
+        b.dataset.ball = c;
+        b.className =
+          'ball-btn flex flex-col items-center justify-center gap-1.5 bg-panel py-4 disabled:opacity-25 transition-[opacity,transform] active:scale-95 focus-visible:outline-2 focus-visible:outline-gold';
+        b.innerHTML = `<span class="ball size-14" style="--c:${colour}"></span><span class="text-xs"><span class="font-semibold">${label}</span> <span class="text-mist">${value}</span></span>`;
+        colourBox.append(b);
+      }
+
+      const left = () =>
+        s.reds > 0
+          ? s.reds * 8 + 27 + (s.due === 'colour' ? 7 : 0)
+          : COLOURS.slice(s.clear).reduce((t, c) => t + BALLS[c][1], 0);
+      const bump = (el) => {
+        el.classList.remove('bump');
+        void el.offsetWidth;
+        el.classList.add('bump');
+      };
+      const save = () => {
+        history.push(structuredClone(s));
+      };
+
+      function legal(ball) {
+        if (s.reds > 0 || s.due === 'colour')
+          return s.due === 'red' ? ball === 'red' : ball !== 'red';
+        return ball === COLOURS[s.clear];
+      }
+
+      function pot(ball) {
+        save();
+        s.scores[s.turn] += BALLS[ball][1];
+        s.brk.push(ball);
+        if (ball === 'red') {
+          s.reds--;
+          s.due = 'colour';
+        } else if (s.reds > 0) s.due = 'red';
+        else if (s.due === 'colour') s.due = 'clear';
+        else s.clear++;
+        render([s.turn]);
+      }
+
+      function endTurn() {
+        save();
+        s.turn = 1 - s.turn;
+        s.brk = [];
+        if (s.due === 'colour') s.due = s.reds > 0 ? 'red' : 'clear';
+        render([]);
+      }
+
+      function foul(points) {
+        save();
+        s.scores[1 - s.turn] += points;
+        s.turn = 1 - s.turn;
+        s.brk = [];
+        if (s.due === 'colour') s.due = s.reds > 0 ? 'red' : 'clear';
+        render([s.turn]);
+      }
+
+      function render(changed) {
+        scoreEls.forEach((el, i) => {
+          el.textContent = s.scores[i];
+          if (changed.includes(i)) bump(el);
+        });
+        const brkTotal = s.brk.reduce((t, b) => t + BALLS[b][1], 0);
+        $('break').textContent = brkTotal;
+        if (changed.length && s.brk.length) bump($('break'));
+        const bb = $('break-balls');
+        bb.replaceChildren(
+          ...s.brk.map((b, i) => {
+            const el = document.createElement('span');
+            el.className = 'ball size-4' + (i === s.brk.length - 1 && changed.length ? ' pop' : '');
+            el.style.setProperty('--c', BALLS[b][2]);
+            return el;
+          }),
+        );
+        $('left').textContent = left();
+        $('reds-left').textContent = s.reds;
+        $('turn').style.transform = `translateX(${s.turn ? '138%' : '0'})`;
+        document
+          .querySelectorAll('.ball-btn')
+          .forEach(
+            (b) =>
+              (b.disabled = !legal(b.dataset.ball) || (b.dataset.ball === 'red' && s.reds === 0)),
+          );
+        const other = names[1 - s.turn];
+        $('miss').textContent = `Missed. ${other} to play`;
+        document.querySelector('[data-other]').textContent = other;
+        $('undo').disabled = history.length === 0;
+        // Snookers: only mentioned when it matters.
+        const behind = s.scores[1 - s.turn] - s.scores[s.turn];
+        const trailer = s.scores[0] < s.scores[1] ? 0 : 1;
+        const gap = Math.abs(s.scores[0] - s.scores[1]);
+        const note = $('note');
+        if (gap > left()) {
+          note.textContent = `${names[trailer]} needs snookers.`;
+          note.className = 'mx-4 mt-2 min-h-5 text-sm font-semibold text-red rise';
+        } else {
+          note.textContent = '';
+          note.className = 'mx-4 mt-2 min-h-5 text-sm text-mist';
+        }
+      }
+
+      document
+        .querySelectorAll('.ball-btn')
+        .forEach((b) => (b.onclick = () => pot(b.dataset.ball)));
+      $('miss').onclick = endTurn;
+      $('undo').onclick = () => {
+        if (history.length) {
+          s = history.pop();
+          render([]);
+        }
+      };
+
+      // Sheets
+      const scrim = $('scrim');
+      let openSheet = null;
+      const show = (sheet) => {
+        openSheet?.classList.add('translate-y-full');
+        openSheet = sheet;
+        sheet?.classList.remove('translate-y-full');
+        scrim.classList.toggle('opacity-0', !sheet);
+        scrim.classList.toggle('pointer-events-none', !sheet);
+      };
+      document.querySelectorAll('[data-close]').forEach((b) => (b.onclick = () => show(null)));
+      scrim.onclick = () => show(null);
+      addEventListener('keydown', (e) => e.key === 'Escape' && show(null));
+
+      for (const p of [4, 5, 6, 7]) {
+        const b = document.createElement('button');
+        b.className = 'bg-panel py-4 text-2xl font-extrabold tracking-tight hover:bg-line';
+        b.textContent = p;
+        b.onclick = () => {
+          foul(p);
+          show(null);
+        };
+        $('foul-points').append(b);
+      }
+      $('foul').onclick = () => show($('foul-sheet'));
+
+      let draft;
+      function renderFix() {
+        $('fix-rows').replaceChildren(
+          ...names.map((n, i) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-3 bg-panel px-4 py-3';
+            row.innerHTML = `<span class="flex-1 font-semibold">${n}</span><button class="size-10 bg-ink text-xl" aria-label="Take a point from ${n}">−</button><span class="headline w-14 text-center text-3xl">${draft[i]}</span><button class="size-10 bg-ink text-xl" aria-label="Give ${n} a point">+</button>`;
+            const [minus, plus] = row.querySelectorAll('button');
+            minus.onclick = () => {
+              draft[i] = Math.max(0, draft[i] - 1);
+              renderFix();
+            };
+            plus.onclick = () => {
+              draft[i]++;
+              renderFix();
+            };
+            return row;
+          }),
+        );
+      }
+      $('open-fix').onclick = () => {
+        draft = [...s.scores];
+        renderFix();
+        show($('fix-sheet'));
+      };
+      $('fix-save').onclick = () => {
+        save();
+        const changed = [0, 1].filter((i) => draft[i] !== s.scores[i]);
+        s.scores = draft;
+        show(null);
+        render(changed);
+      };
+
+      render([]);
+    </script>
+  </body>
+</html>

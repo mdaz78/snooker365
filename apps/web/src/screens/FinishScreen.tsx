@@ -5,8 +5,13 @@ import {
   sessionKey,
   type Difficulty,
 } from '@snooker365/shared';
-import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useState, type CSSProperties, type FormEvent } from 'react';
+import { useNavigate } from 'react-router';
+import { BackHeader } from '../components/ui/BackHeader.tsx';
+import { Button } from '../components/ui/Button.tsx';
+import { cx } from '../components/ui/cx.ts';
+import { IconButton } from '../components/ui/IconButton.tsx';
+import { Icon } from '../components/ui/icons.tsx';
 import { drillPath, weekPath } from '../paths.ts';
 import { useProgress } from '../state/progress.tsx';
 import { SessionRoute, type SessionContext } from './SessionRoute.tsx';
@@ -41,29 +46,34 @@ function FinishView({ week, session, sessionNumber }: SessionContext) {
   }
 
   return (
-    <>
-      <header className="row">
-        <Link className="button" to={weekPath(week.number)}>
-          Home
-        </Link>
-        <span className="muted">
-          Week {week.number} · Session {sessionNumber}
-        </span>
-      </header>
-      <h1>How was it?</h1>
-      <section className="card">
-        {results.map(({ drill, value }) => (
-          <div className="row" key={drill.id}>
-            <span>{drill.name}</span>
-            <span className="muted">{formatScore(drill, value)}</span>
-          </div>
-        ))}
-        {missing > 0 && <div className="label">{missing} NOT LOGGED. TAP BACK TO ADD.</div>}
+    <div className="flex flex-col pb-12">
+      <BackHeader to={weekPath(week.number)} backLabel={`Back to week ${week.number}`}>
+        Session {sessionNumber}
+      </BackHeader>
+      <h1 className="entrance headline mt-6 text-[2.5rem]">How was it?</h1>
+
+      <section className="entrance mt-6" style={{ '--i': 1 } as CSSProperties} aria-label="Scores">
+        <dl className="divide-y divide-ink/10 bg-ice text-ink">
+          {results.map(({ drill, value }) => (
+            <div key={drill.id} className="flex items-center justify-between gap-4 px-4 py-3">
+              <dt>{drill.name}</dt>
+              <dd className={cx('font-bold', value === undefined && 'font-normal text-ink/50')}>
+                {formatScore(drill, value)}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {missing > 0 && (
+          <p className="mt-2 text-sm text-mist">
+            {missing} not logged. Tap Back to add {missing === 1 ? 'it' : 'them'}.
+          </p>
+        )}
       </section>
-      <form onSubmit={save}>
-        <div className="card">
-          <label className="label" htmlFor="minutes">
-            MINUTES IT REALLY TOOK
+
+      <form onSubmit={save} className="mt-8 space-y-6">
+        <div>
+          <label className="text-sm text-mist" htmlFor="minutes">
+            Minutes taken
           </label>
           <input
             id="minutes"
@@ -73,24 +83,28 @@ function FinishView({ week, session, sessionNumber }: SessionContext) {
             max={600}
             value={minutes}
             onChange={(event) => setMinutes(event.target.value)}
+            className={field}
           />
-          <fieldset>
-            <legend className="label">DIFFICULTY</legend>
-            <div className="choices three">
-              {DIFFICULTIES.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={difficulty === option}
-                  onClick={() => setDifficulty(option)}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <label className="label" htmlFor="notes">
-            WHAT WAS UNCLEAR OR MISSING?
+        </div>
+        <fieldset>
+          <legend className="text-sm text-mist">Difficulty</legend>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {DIFFICULTIES.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={difficulty === option}
+                onClick={() => setDifficulty(option)}
+                className="min-h-12 px-2 text-sm font-semibold ring-1 ring-line transition-colors aria-pressed:bg-ice aria-pressed:text-ink aria-pressed:ring-ice focus-visible:outline-2 focus-visible:outline-gold"
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <div>
+          <label className="text-sm text-mist" htmlFor="notes">
+            What was unclear or missing?
           </label>
           <textarea
             id="notes"
@@ -98,20 +112,24 @@ function FinishView({ week, session, sessionNumber }: SessionContext) {
             maxLength={2000}
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
+            className={field}
           />
         </div>
-        <div className="actions">
-          <button
-            type="button"
+        <div className="grid grid-cols-[auto_1fr] gap-3">
+          <IconButton
+            icon="back"
+            label="Back"
             onClick={() => navigate(drillPath(week.number, session.id, session.drills.length))}
-          >
-            Back
-          </button>
-          <button type="submit" className="primary">
+          />
+          <Button type="submit" variant="primary" className="text-lg">
             Save session
-          </button>
+            <Icon name="tick" className="size-5" />
+          </Button>
         </div>
       </form>
-    </>
+    </div>
   );
 }
+
+const field =
+  'mt-2 block w-full bg-panel px-4 py-3 text-ice ring-1 ring-line outline-none focus-visible:ring-2 focus-visible:ring-gold';

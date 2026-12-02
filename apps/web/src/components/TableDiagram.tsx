@@ -118,7 +118,12 @@ function DrillShape({ shape, pocketRingWidth }: { shape: Shape; pocketRingWidth:
 export function TableDiagram({ diagram }: { diagram: TableDiagramData }) {
   const { viewBox, pocketRingWidth } = VIEWS[diagram.view];
   return (
-    <svg className="diagram" viewBox={viewBox} role="img" aria-label={diagram.description}>
+    <svg
+      className="mx-auto block h-auto w-full max-w-[280px]"
+      viewBox={viewBox}
+      role="img"
+      aria-label={diagram.description}
+    >
       <Table />
       {/* The shapes never reorder, so their position is a stable key. */}
       {diagram.shapes.map((shape, index) => (

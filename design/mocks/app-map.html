@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snooker 365: app map</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Saira+Extra+Condensed:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        --color-ink: #0a1630;
+        --color-panel: #13234a;
+        --color-line: #2a3d6b;
+        --color-gold: #e8b64c;
+        --color-red: #c8102e;
+        --color-ice: #eef2fa;
+        --color-mist: #93a0bf;
+        --font-score: 'Saira Extra Condensed', sans-serif;
+        --font-body: 'Barlow', sans-serif;
+      }
+      @layer components {
+        .flow {
+          @apply flex items-stretch gap-0 overflow-x-auto p-1 -m-1 pb-2;
+        }
+        .screen {
+          @apply shrink-0 w-48 bg-panel px-3 py-2.5;
+        }
+        .screen h4 {
+          @apply font-score text-xl font-semibold leading-tight;
+        }
+        .screen p {
+          @apply mt-1 text-sm text-mist leading-snug;
+        }
+        .screen .act {
+          @apply mt-2 text-sm text-gold;
+        }
+        .screen.key {
+          @apply ring-2 ring-gold;
+        }
+        .to {
+          @apply shrink-0 w-6 self-center h-px bg-line relative;
+        }
+        .to::after {
+          content: '';
+          @apply absolute -right-px -top-[3px] size-[7px] border-t border-r border-line rotate-45;
+        }
+        .tab {
+          @apply font-score text-3xl font-extrabold;
+        }
+        .row-label {
+          @apply text-sm text-mist mb-2;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-ink text-ice font-body antialiased">
+    <main class="mx-auto max-w-6xl px-6 py-10">
+      <h1 class="font-score text-5xl font-extrabold">App map</h1>
+      <p class="mt-2 max-w-2xl text-mist">
+        Every screen and how they connect. There is no bottom navigation bar. Each screen has one
+        main action, shown in gold. Screens with a gold outline set the design system, so they're
+        designed first.
+      </p>
+
+      <!-- Navigation -->
+      <section class="mt-10 flex flex-wrap items-center gap-8">
+        <div>
+          <div class="row-label">Top of Practice and Play. No bottom bar.</div>
+          <div class="flex w-80 items-center justify-between bg-panel px-4 py-3">
+            <span class="flex gap-5 text-lg font-extrabold"
+              ><span class="border-b-2 border-gold">Practice</span
+              ><span class="text-mist">Play</span></span
+            >
+            <span class="grid size-8 place-items-center bg-gold text-ink font-extrabold">Z</span>
+          </div>
+        </div>
+        <ul class="max-w-md space-y-1 text-sm text-mist">
+          <li>Tap Practice or Play to switch. Your initial opens Profile and stats.</li>
+          <li>Every other screen has a back button. The app opens where you left off.</li>
+          <li>While a match is live, a slim bar at the top takes you back to it.</li>
+        </ul>
+      </section>
+
+      <!-- First run -->
+      <section class="mt-14">
+        <h2 class="tab">First time</h2>
+        <div class="flow mt-4">
+          <div class="screen">
+            <h4>Sign in</h4>
+            <p>App name and one button.</p>
+            <div class="act">Continue with Google</div>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>How it works</h4>
+            <p>Three short cards: the programme, playing friends, your stats.</p>
+            <div class="act">Next</div>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Your highest break</h4>
+            <p>One number. Sets your pass marks.</p>
+            <div class="act">Start week 1</div>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Practice</h4>
+            <p>Lands on your week.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Practice -->
+      <section class="mt-14">
+        <h2 class="tab">Practice</h2>
+        <div class="row-label mt-4">Doing a session</div>
+        <div class="flow">
+          <div class="screen key">
+            <h4>This week</h4>
+            <p>Week title, sessions done, the next session.</p>
+            <div class="act">Start session 2</div>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Drill</h4>
+            <p>Diagram, timer, how-to behind a tap.</p>
+            <div class="act">Enter score</div>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Next drill</h4>
+            <p>Repeats until the session's drills are done.</p>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Session done</h4>
+            <p>Scores at a glance, a note.</p>
+            <div class="act">Back to week</div>
+          </div>
+        </div>
+        <div class="row-label mt-6">From This week</div>
+        <div class="flex flex-wrap gap-3">
+          <div class="screen">
+            <h4>All weeks</h4>
+            <p>A sheet: 4 phases, 52 weeks, where you are.</p>
+            <div class="act">Open a week</div>
+          </div>
+          <div class="screen">
+            <h4>Results</h4>
+            <p>Test scores and notes by week.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Play -->
+      <section class="mt-14">
+        <h2 class="tab">Play</h2>
+        <div class="row-label mt-4">The Play tab</div>
+        <div class="screen key w-80">
+          <h4>Play</h4>
+          <p>A live match if there is one. Otherwise one button to start, and your recent games.</p>
+          <div class="act">New game</div>
+        </div>
+
+        <div class="row-label mt-6">Starting a game: one sheet for all types</div>
+        <div class="flow">
+          <div class="screen">
+            <h4>Who's playing</h4>
+            <p>Pick friends.</p>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Format and best of</h4>
+            <p>
+              You choose both. The app works out games, rounds, byes and roughly how long it takes.
+            </p>
+            <div class="act">Start</div>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Waiting for players</h4>
+            <p>Only if someone hasn't accepted yet. Link and QR code.</p>
+            <div class="act">Share invite</div>
+          </div>
+        </div>
+
+        <div class="row-label mt-6">Playing a frame</div>
+        <div class="flow">
+          <div class="screen key">
+            <h4>Scoreboard</h4>
+            <p>Score, break, points left. Big ball buttons.</p>
+            <div class="act">Tap the ball potted</div>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Frame won</h4>
+            <p>Who won, the highest break.</p>
+            <div class="act">Next frame</div>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Match won</h4>
+            <p>The result, frames, best breaks.</p>
+            <div class="act">Done</div>
+          </div>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-3">
+          <div class="screen">
+            <h4>Fix a score</h4>
+            <p>From the scoreboard or a result: edit points or undo the last shot.</p>
+            <div class="act">Save</div>
+          </div>
+          <div class="screen">
+            <h4>Watching live</h4>
+            <p>The same scoreboard, without buttons, for the other players.</p>
+          </div>
+          <div class="screen">
+            <h4>Tonight</h4>
+            <p>Frames won per person across the evening's quick frames.</p>
+            <div class="act">Play another frame</div>
+          </div>
+        </div>
+
+        <div class="row-label mt-6">Tournaments</div>
+        <div class="flow">
+          <div class="screen key">
+            <h4>Tournament</h4>
+            <p>League table or bracket, and the next game.</p>
+            <div class="act">Play next game</div>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Scoreboard</h4>
+            <p>Same as above.</p>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Back to the table</h4>
+            <p>Standings update. Repeat until there's a winner.</p>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Champion</h4>
+            <p>The winner, and the final table or bracket.</p>
+          </div>
+        </div>
+
+        <div class="row-label mt-6">Joining from an invite</div>
+        <div class="flow">
+          <div class="screen">
+            <h4>Invite link</h4>
+            <p>Opened from a message or QR code.</p>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Sign in</h4>
+            <p>If needed. Then straight back.</p>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Join the game</h4>
+            <p>Who invited you and to what.</p>
+            <div class="act">Join</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section class="mt-14">
+        <h2 class="tab">Profile</h2>
+        <div class="flow mt-4">
+          <div class="screen key">
+            <h4>You and your stats</h4>
+            <p>Highest break in matches and practice, trend, then Matches or Practice stats.</p>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Friends</h4>
+            <p>Your friends and your record against each one.</p>
+          </div>
+          <div class="to"></div>
+          <div class="screen">
+            <h4>Head to head</h4>
+            <p>All games against one friend.</p>
+          </div>
+        </div>
+        <div class="mt-3 flex flex-wrap gap-3">
+          <div class="screen">
+            <h4>Game history</h4>
+            <p>Every game, newest first.</p>
+          </div>
+          <div class="screen">
+            <h4>Settings</h4>
+            <p>Highest break, sign out.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Every screen -->
+      <section class="mt-14 mb-6 border-t border-line pt-6">
+        <h2 class="font-score text-2xl font-semibold">On every screen</h2>
+        <ul class="mt-2 space-y-1 text-mist max-w-2xl">
+          <li>Loading, offline and "you were signed out" states, so nothing is lost silently.</li>
+          <li>
+            Empty states that say what to do next, such as "No games yet. Start one with a friend."
+          </li>
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>

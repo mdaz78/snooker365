@@ -14,7 +14,12 @@ function Foot({ x, y, angle, colour }: { x: number; y: number; angle: number; co
 /** Where the feet go for a right-handed player, seen from above. */
 export function StancePicture({ description }: { description: string }) {
   return (
-    <svg className="diagram wide" viewBox="0 0 600 640" role="img" aria-label={description}>
+    <svg
+      className="mx-auto block h-auto w-full max-w-[340px]"
+      viewBox="0 0 600 640"
+      role="img"
+      aria-label={description}
+    >
       <rect width={600} height={640} rx={24} fill="#172b24" />
       <line
         x1={330}

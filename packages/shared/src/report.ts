@@ -10,17 +10,20 @@ export function formatScore(drill: Drill, value: number | undefined): string {
   return String(value);
 }
 
+/** What each test drill needs to pass, for example "Up and down the table: 4 of 10". */
+export function passMarks(week: Week): string[] {
+  return testDrills(week).map((drill) => {
+    const name = drill.name.replace(/^Test( \d)?: /, '');
+    if (drill.pass.type === 'weekTotal') return `${name}: ${drill.pass.min} in the week`;
+    if (drill.score.type === 'yesNo') return `${name}: yes`;
+    if (drill.score.type === 'break') return `${name}: ${drill.pass.min}`;
+    return `${name}: ${drill.pass.min} of ${drill.score.max}`;
+  });
+}
+
 /** For example "Up and down the table: 4 of 10 · Film your stance: yes". */
 export function describePassMarks(week: Week): string {
-  return testDrills(week)
-    .map((drill) => {
-      const name = drill.name.replace(/^Test( \d)?: /, '');
-      if (drill.pass.type === 'weekTotal') return `${name}: ${drill.pass.min} in the week`;
-      if (drill.score.type === 'yesNo') return `${name}: yes`;
-      if (drill.score.type === 'break') return `${name}: ${drill.pass.min}`;
-      return `${name}: ${drill.pass.min} of ${drill.score.max}`;
-    })
-    .join(' · ');
+  return passMarks(week).join(' · ');
 }
 
 /** Numbers of the weeks in which the player has recorded anything. */

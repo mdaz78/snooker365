@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Direction A: Broadcast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Saira+Extra+Condensed:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        --color-ink: #0a1630;
+        --color-panel: #13234a;
+        --color-line: #2a3d6b;
+        --color-gold: #e8b64c;
+        --color-red: #c8102e;
+        --color-ice: #eef2fa;
+        --color-mist: #93a0bf;
+        --font-score: 'Saira Extra Condensed', sans-serif;
+        --font-body: 'Barlow', sans-serif;
+      }
+      @keyframes wipe {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+        to {
+          clip-path: inset(0 0 0 0);
+        }
+      }
+      @keyframes roll {
+        from {
+          transform: translateY(100%);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      @keyframes fill {
+        from {
+          transform: scaleX(0);
+        }
+      }
+      .on-air {
+        animation: wipe 0.55s cubic-bezier(0.7, 0, 0.2, 1) both;
+        animation-delay: calc(var(--i) * 110ms + 150ms);
+      }
+      .digit {
+        display: inline-block;
+        animation: roll 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation-delay: calc(var(--i) * 80ms + 700ms);
+      }
+      .bar {
+        transform-origin: left;
+        animation: fill 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.9s;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .on-air,
+        .digit,
+        .bar {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-ink text-ice font-body antialiased min-h-dvh">
+    <div class="mx-auto max-w-md px-4 pb-10">
+      <header class="flex items-center justify-between py-4">
+        <div class="font-score text-2xl font-extrabold tracking-wide">
+          Snooker<span class="bg-gold text-ink px-1.5 ml-1">365</span>
+        </div>
+        <button
+          class="size-9 rounded-full bg-panel ring-1 ring-line font-semibold text-sm focus-visible:outline-2 focus-visible:outline-gold"
+          aria-label="Account: Zafar"
+        >
+          Z
+        </button>
+      </header>
+
+      <!-- Phase strip -->
+      <nav
+        aria-label="Phases"
+        class="on-air flex gap-1 overflow-x-auto -mx-4 px-4 pb-1 font-score text-lg"
+        style="--i: 0"
+      >
+        <a aria-current="true" class="shrink-0 bg-ice text-ink px-3 py-1 font-bold">Foundations</a>
+        <a class="shrink-0 bg-panel text-mist px-3 py-1 hover:text-ice">Cue ball control</a>
+        <a class="shrink-0 bg-panel text-mist px-3 py-1 hover:text-ice">Break building</a>
+        <a class="shrink-0 bg-panel text-mist px-3 py-1 hover:text-ice">Century</a>
+      </nav>
+
+      <!-- Week timeline -->
+      <nav aria-label="Weeks" class="on-air mt-2 grid grid-cols-13 gap-0.5" style="--i: 1">
+        <a
+          class="h-9 grid place-items-center bg-gold/90 text-ink font-score font-bold"
+          aria-label="Week 1, done"
+          >1</a
+        >
+        <a
+          class="h-9 grid place-items-center bg-gold/90 text-ink font-score font-bold"
+          aria-label="Week 2, done"
+          >2</a
+        >
+        <a
+          class="h-9 grid place-items-center bg-ice text-ink font-score font-extrabold ring-2 ring-gold ring-offset-2 ring-offset-ink"
+          aria-current="page"
+          >3</a
+        >
+        <a class="h-9 grid place-items-center bg-panel text-mist font-score">4</a>
+        <a class="h-9 grid place-items-center bg-panel text-mist font-score">5</a>
+        <a class="h-9 grid place-items-center bg-panel text-mist font-score">6</a>
+        <a class="h-9 grid place-items-center bg-panel text-mist font-score">7</a>
+        <a class="h-9 grid place-items-center bg-panel text-mist font-score">8</a>
+        <a class="h-9 grid place-items-center bg-panel text-mist font-score">9</a>
+        <a class="h-9 grid place-items-center bg-panel text-mist font-score">10</a>
+        <a class="h-9 grid place-items-center bg-panel text-mist font-score">11</a>
+        <a class="h-9 grid place-items-center bg-panel text-mist font-score">12</a>
+        <a
+          class="h-9 grid place-items-center bg-red text-ice font-score font-bold"
+          aria-label="Week 13, gate test"
+          >13</a
+        >
+      </nav>
+
+      <!-- Lower third: the week -->
+      <section class="mt-6">
+        <div
+          class="on-air inline-block bg-gold text-ink font-score font-bold text-lg px-3 py-0.5"
+          style="--i: 2"
+        >
+          Week 3 of 52
+        </div>
+        <div class="on-air bg-panel border-l-4 border-gold px-4 pt-3 pb-4" style="--i: 3">
+          <h1 class="font-score text-[2.6rem] leading-[.95] font-extrabold">
+            Backswing, pause and delivery
+          </h1>
+          <div class="mt-4 flex gap-1" role="img" aria-label="1 of 3 sessions done">
+            <span class="bar h-1.5 flex-1 bg-gold"></span>
+            <span class="h-1.5 flex-1 bg-line"></span>
+            <span class="h-1.5 flex-1 bg-line"></span>
+          </div>
+          <p class="mt-2 text-mist text-sm">1 of 3 sessions done. Each takes under an hour.</p>
+        </div>
+      </section>
+
+      <!-- Scoreboard -->
+      <dl class="on-air mt-3 grid grid-cols-3 divide-x divide-line bg-ice text-ink" style="--i: 4">
+        <div class="px-3 py-2">
+          <dt class="text-xs font-semibold text-ink/60">Best break</dt>
+          <dd class="font-score text-4xl font-extrabold overflow-hidden">
+            <span class="digit" style="--i: 0">1</span><span class="digit" style="--i: 1">8</span>
+          </dd>
+        </div>
+        <div class="px-3 py-2">
+          <dt class="text-xs font-semibold text-ink/60">Week 13 goal</dt>
+          <dd class="font-score text-4xl font-extrabold overflow-hidden">
+            <span class="digit" style="--i: 2">3</span><span class="digit" style="--i: 3">0</span>
+          </dd>
+        </div>
+        <div class="px-3 py-2 bg-red text-ice">
+          <dt class="text-xs font-semibold text-ice/75">Final target</dt>
+          <dd class="font-score text-4xl font-extrabold overflow-hidden">
+            <span class="digit" style="--i: 4">1</span><span class="digit" style="--i: 5">0</span
+            ><span class="digit" style="--i: 6">0</span>
+          </dd>
+        </div>
+      </dl>
+
+      <!-- Order of play -->
+      <h2 class="mt-8 mb-2 font-score text-2xl font-bold">This week's sessions</h2>
+      <ol class="space-y-1">
+        <li class="on-air" style="--i: 5">
+          <a class="group flex items-stretch bg-panel/60 text-mist">
+            <span
+              class="w-11 grid place-items-center bg-gold/90 text-ink font-score text-2xl font-bold"
+              aria-hidden="true"
+              >✓</span
+            >
+            <span class="flex-1 px-3 py-2.5">
+              <span class="block font-semibold text-ice/80 line-through decoration-gold/70"
+                >Learn</span
+              >
+              <span class="text-sm">New skill, plus safety. 55 min</span>
+            </span>
+            <span class="self-center pr-3 text-sm text-gold">Done</span>
+          </a>
+        </li>
+        <li class="on-air" style="--i: 6">
+          <a
+            class="group flex items-stretch bg-ice text-ink transition-transform active:scale-[.98] focus-visible:outline-2 focus-visible:outline-gold"
+          >
+            <span class="w-11 grid place-items-center bg-red text-ice font-score text-2xl font-bold"
+              >2</span
+            >
+            <span class="flex-1 px-3 py-2.5">
+              <span class="block font-semibold">Drill</span>
+              <span class="text-sm text-ink/65">Scored practice, plus safety. 55 min</span>
+            </span>
+            <span
+              class="self-center mr-3 bg-red text-ice font-score font-bold px-2 py-0.5 group-hover:translate-x-0.5 transition-transform"
+              >Start</span
+            >
+          </a>
+        </li>
+        <li class="on-air" style="--i: 7">
+          <a class="flex items-stretch bg-panel">
+            <span class="w-11 grid place-items-center bg-line font-score text-2xl font-bold"
+              >3</span
+            >
+            <span class="flex-1 px-3 py-2.5">
+              <span class="block font-semibold">Play and test</span>
+              <span class="text-sm text-mist">Breaks, then the weekly test. 55 min</span>
+            </span>
+          </a>
+        </li>
+      </ol>
+
+      <!-- Weekly test -->
+      <section class="on-air mt-6 border border-line p-4" style="--i: 8">
+        <div class="flex items-baseline justify-between">
+          <h2 class="font-score text-2xl font-bold">Weekly test</h2>
+          <span class="text-sm text-mist">Not taken yet</span>
+        </div>
+        <ul class="mt-2 space-y-1 text-sm">
+          <li class="flex justify-between">
+            <span>Pause cueing up and down</span
+            ><span class="font-score text-lg text-gold">8 of 10</span>
+          </li>
+          <li class="flex justify-between">
+            <span>Straight pot with a pause</span
+            ><span class="font-score text-lg text-gold">7 of 10</span>
+          </li>
+        </ul>
+      </section>
+
+      <a
+        class="on-air mt-4 block text-center font-score text-xl font-bold py-3 bg-panel hover:bg-line transition-colors"
+        style="--i: 9"
+        >My results and test notes</a
+      >
+    </div>
+  </body>
+</html>

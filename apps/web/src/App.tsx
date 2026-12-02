@@ -6,6 +6,7 @@ import { SaveBanner } from './components/SaveBanner.tsx';
 import { DrillScreen } from './screens/DrillScreen.tsx';
 import { FinishScreen } from './screens/FinishScreen.tsx';
 import { CurrentWeekRedirect, HomeScreen } from './screens/HomeScreen.tsx';
+import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { ResultsScreen } from './screens/ResultsScreen.tsx';
 import { SignInScreen } from './screens/SignInScreen.tsx';
 import { ApiProvider } from './state/api.tsx';
@@ -22,7 +23,8 @@ export function App({ api, auth }: { api: ApiClient; auth: AuthClient }) {
   return (
     <AuthProvider auth={auth}>
       <ApiProvider api={api}>
-        <main>
+        {/* Phone first: one narrow column on every screen size. */}
+        <main className="mx-auto flex max-w-[440px] flex-col px-4 pt-5 pb-10">
           <SignedIn>
             <ProgressProvider>
               <SaveBanner />
@@ -30,6 +32,7 @@ export function App({ api, auth }: { api: ApiClient; auth: AuthClient }) {
                 <Route path="/" element={<CurrentWeekRedirect />} />
                 <Route path="/weeks/:week" element={<HomeScreen />} />
                 <Route path="/weeks/:week/results" element={<ResultsScreen />} />
+                <Route path="/profile" element={<ProfileScreen />} />
                 <Route
                   path="/weeks/:week/sessions/:sessionId/drills/:step"
                   element={<DrillScreen />}

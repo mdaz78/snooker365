@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Snooker 365: fonts</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&family=Saira+Extra+Condensed:wght@600;800&family=Big+Shoulders+Display:wght@700;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme static {
+        --color-ink: #0a1630;
+        --color-panel: #13234a;
+        --color-line: #2a3d6b;
+        --color-gold: #e8b64c;
+        --color-red: #c8102e;
+        --color-ice: #eef2fa;
+        --color-mist: #93a0bf;
+        --font-sans: 'Inter', sans-serif;
+      }
+      .opt-a {
+        --display: 'Inter', sans-serif;
+        --display-weight: 800;
+        --display-track: -0.03em;
+      }
+      .opt-b {
+        --display: 'Saira Extra Condensed', sans-serif;
+        --display-weight: 800;
+        --display-track: 0;
+      }
+      .opt-c {
+        --display: 'Big Shoulders Display', sans-serif;
+        --display-weight: 900;
+        --display-track: 0;
+      }
+      .display {
+        font-family: var(--display);
+        font-weight: var(--display-weight);
+        letter-spacing: var(--display-track);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Motion: one orchestrated entrance, then motion only in answer to the player. */
+      @keyframes wipe {
+        from {
+          clip-path: inset(0 100% 0 0);
+        }
+      }
+      @keyframes roll {
+        from {
+          transform: translateY(105%);
+        }
+      }
+      @keyframes bump {
+        40% {
+          transform: translateY(-12%) scale(1.06);
+          color: var(--color-gold);
+        }
+      }
+      @keyframes break-in {
+        from {
+          transform: translateX(-12px);
+          opacity: 0;
+        }
+      }
+      .wipe {
+        animation: wipe 0.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+        animation-delay: calc(var(--i) * 90ms + 100ms);
+      }
+      .roll {
+        display: inline-block;
+        animation: roll 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        animation-delay: calc(var(--i) * 70ms + 500ms);
+      }
+      .bump {
+        animation: bump 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .break-in {
+        animation: break-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .wipe,
+        .roll,
+        .bump,
+        .break-in {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-ink text-ice font-sans antialiased">
+    <main class="mx-auto max-w-6xl px-6 py-10">
+      <h1 class="text-3xl font-bold tracking-tight">Fonts, with motion</h1>
+      <p class="mt-2 max-w-2xl text-mist">
+        The same two moments in three type pairings. Inter sets all the reading text in every
+        option; only the big numbers and headlines change. Tap a ball to score and see how each one
+        answers.
+      </p>
+      <button
+        id="replay"
+        class="mt-4 bg-panel px-4 py-2 text-sm font-semibold hover:bg-line focus-visible:outline-2 focus-visible:outline-gold"
+      >
+        Replay the entrance
+      </button>
+
+      <div id="options" class="mt-8 grid gap-8 md:grid-cols-3"></div>
+
+      <section class="mt-14 max-w-2xl border-t border-line pt-6">
+        <h2 class="text-xl font-bold">Motion rules for every screen</h2>
+        <ul class="mt-3 space-y-2 text-mist">
+          <li>
+            <span class="text-ice font-semibold">One entrance per screen.</span> Panels wipe in
+            once, like graphics going on air, and numbers roll into place. Under a second, then
+            still.
+          </li>
+          <li>
+            <span class="text-ice font-semibold">Then motion only answers you.</span> A score bumps
+            when it changes, a break grows shot by shot, a finished session ticks off. Nothing moves
+            on its own.
+          </li>
+          <li>
+            <span class="text-ice font-semibold">Big moments get one beat.</span> Frame won,
+            century, test passed: one short celebration, never confetti on every tap.
+          </li>
+          <li>
+            <span class="text-ice font-semibold">Reduced motion is respected.</span> If your phone
+            asks for less motion, everything appears in place.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <template id="tpl">
+      <section>
+        <h2 class="text-sm text-mist" data-name></h2>
+        <div class="mt-3 bg-ink ring-1 ring-line p-4 space-y-5">
+          <!-- Practice: week header -->
+          <div>
+            <div
+              class="wipe inline-block bg-gold text-ink text-sm font-semibold px-2 py-0.5"
+              style="--i: 0"
+            >
+              Week 3 of 52
+            </div>
+            <div class="wipe bg-panel border-l-4 border-gold px-3 py-3" style="--i: 1">
+              <div class="display text-[2.1rem] leading-[1] uppercase-none">
+                Backswing, pause and delivery
+              </div>
+              <p class="mt-2 text-sm text-mist">1 of 3 sessions done</p>
+            </div>
+          </div>
+          <!-- Play: live scoreboard -->
+          <div class="wipe" style="--i: 2">
+            <div class="grid grid-cols-[1fr_auto_1fr] items-stretch bg-ice text-ink">
+              <div class="px-3 py-2">
+                <div class="text-sm font-semibold">Zafar</div>
+                <div class="display text-5xl leading-none overflow-hidden" data-score="a">
+                  <span class="roll" style="--i: 0">4</span
+                  ><span class="roll" style="--i: 1">7</span>
+                </div>
+              </div>
+              <div class="bg-red text-ice px-2 grid place-items-center">
+                <div class="text-center">
+                  <div class="display text-2xl leading-none">2–1</div>
+                  <div class="text-[11px] opacity-80">frames</div>
+                </div>
+              </div>
+              <div class="px-3 py-2 text-right">
+                <div class="text-sm font-semibold">Sam</div>
+                <div class="display text-5xl leading-none overflow-hidden" data-score="b">
+                  <span class="roll" style="--i: 2">2</span
+                  ><span class="roll" style="--i: 3">3</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between bg-panel px-3 py-2 text-sm">
+              <span>Break <span class="display text-xl text-gold" data-break>12</span></span>
+              <span class="text-mist">51 left on the table</span>
+            </div>
+            <div class="mt-3 flex gap-2" data-balls></div>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <script>
+      const options = [
+        ['opt-a', 'A: Inter only, heavy and tight'],
+        ['opt-b', 'B: Inter + Saira Extra Condensed (current mock)'],
+        ['opt-c', 'C: Inter + Big Shoulders Display'],
+      ];
+      const balls = [
+        ['Red', 1, '#C8102E'],
+        ['Yellow', 2, '#E9C33B'],
+        ['Green', 3, '#2F8F4E'],
+        ['Brown', 4, '#7A4A26'],
+        ['Blue', 5, '#1F5FB8'],
+        ['Pink', 6, '#E58BA8'],
+        ['Black', 7, '#111827'],
+      ];
+      const root = document.getElementById('options');
+      const tpl = document.getElementById('tpl');
+
+      function render() {
+        root.replaceChildren();
+        for (const [cls, name] of options) {
+          const node = tpl.content.cloneNode(true);
+          const section = node.querySelector('section');
+          section.classList.add(cls);
+          node.querySelector('[data-name]').textContent = name;
+          const score = node.querySelector('[data-score="a"]');
+          const brk = node.querySelector('[data-break]');
+          const ballRow = node.querySelector('[data-balls]');
+          let points = 47,
+            run = 12;
+          for (const [label, value, colour] of balls) {
+            const b = document.createElement('button');
+            b.className =
+              'size-9 rounded-full ring-1 ring-white/20 shadow-[inset_-3px_-4px_6px_rgb(0_0_0/.35)] transition-transform active:scale-90 focus-visible:outline-2 focus-visible:outline-gold';
+            b.style.background = `radial-gradient(circle at 32% 28%, rgb(255 255 255 / .8) 0 8%, transparent 22%), ${colour}`;
+            b.setAttribute('aria-label', `${label}, ${value}`);
+            b.addEventListener('click', () => {
+              points += value;
+              run += value;
+              score.textContent = points;
+              brk.textContent = run;
+              for (const el of [score, brk]) {
+                el.classList.remove('bump');
+                void el.offsetWidth;
+                el.classList.add('bump');
+              }
+            });
+            ballRow.append(b);
+          }
+          root.append(node);
+        }
+      }
+      render();
+      document.getElementById('replay').addEventListener('click', render);
+    </script>
+  </body>
+</html>

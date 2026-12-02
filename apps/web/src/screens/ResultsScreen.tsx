@@ -6,8 +6,11 @@ import {
   type WeekSummary,
 } from '@snooker365/shared';
 import { useCallback, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Navigate, useNavigate, useParams } from 'react-router';
 import { LoadState } from '../components/LoadState.tsx';
+import { BackHeader } from '../components/ui/BackHeader.tsx';
+import { Button } from '../components/ui/Button.tsx';
+import { Icon } from '../components/ui/icons.tsx';
 import { weekPath } from '../paths.ts';
 import { useApi } from '../state/api.tsx';
 import { useProgress } from '../state/progress.tsx';
@@ -30,20 +33,18 @@ export function ResultsScreen() {
   if (!isWeekNumber(week)) return <Navigate to="/" replace />;
 
   return (
-    <>
-      <header className="row">
-        <Link className="button" to={weekPath(week)}>
-          Home
-        </Link>
-      </header>
-      <h1>Results and notes</h1>
+    <div className="flex flex-col pb-12">
+      <BackHeader to={weekPath(week)} backLabel="Back" returnToPrevious />
+      <h1 className="entrance headline mt-6 text-[2.5rem]">Results and notes</h1>
       {data ? (
         <Report summaries={data[0]} weeks={data[1]} />
       ) : (
         <LoadState failed={failed} onRetry={retry} />
       )}
-      <ResetWeek week={week} />
-    </>
+      <div className="mt-10 border-t border-line pt-6">
+        <ResetWeek week={week} />
+      </div>
+    </div>
   );
 }
 
@@ -66,12 +67,20 @@ function Report({ summaries, weeks }: { summaries: WeekSummary[]; weeks: Week[] 
 
   return (
     <>
-      <p className="muted">Copy this to share your results with your coach.</p>
-      <textarea ref={textarea} rows={20} readOnly aria-label="Results report" value={report} />
-      <button type="button" className="primary" onClick={copy}>
+      <p className="mt-2 text-mist">Share them with your coach.</p>
+      <textarea
+        ref={textarea}
+        rows={18}
+        readOnly
+        aria-label="Results report"
+        value={report}
+        className="mt-5 block w-full bg-panel px-4 py-3 font-mono text-sm leading-relaxed text-ice ring-1 ring-line outline-none focus-visible:ring-2 focus-visible:ring-gold"
+      />
+      <Button variant="primary" className="mt-4 text-lg" onClick={copy}>
+        <Icon name="copy" className="size-5" />
         Copy results
-      </button>
-      <p className="muted" role="status">
+      </Button>
+      <p className="mt-2 min-h-5 text-sm text-mist" role="status">
         {message}
       </p>
     </>
@@ -92,8 +101,9 @@ function ResetWeek({ week }: { week: number }) {
   }
 
   return (
-    <button type="button" onClick={reset}>
+    <Button variant={confirming ? 'primary' : 'secondary'} className="w-full" onClick={reset}>
+      <Icon name={confirming ? 'erase' : 'reset'} className="size-5" />
       {confirming ? `Tap again to erase week ${week}` : `Reset week ${week} only`}
-    </button>
+    </Button>
   );
 }

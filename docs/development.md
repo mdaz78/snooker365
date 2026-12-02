@@ -79,6 +79,14 @@ Open `http://<your computer's address>:3000` on the phone. Anyone on that networ
 do this only on a network you trust. Over plain HTTP the "Copy results" button selects the text
 instead of copying it.
 
+## Changing the look
+
+The agreed look is in `design/mocks/`; open `design/mocks/index.html` in a browser. Its rules are
+in `design/README.md` and [decision 0019](decisions/0019-design-system.md). Style with Tailwind
+classes, and use the theme colours (`ink`, `panel`, `line`, `gold`, `red`, `ice`, `mist`) rather
+than new ones. When a pattern repeats, make a component in `apps/web/src/components/ui/`. Check
+a change on a phone-sized screen, and with reduced motion turned on.
+
 ## Changing the programme
 
 | To change                | Edit, in `apps/api/src/programme/` |

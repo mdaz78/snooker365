@@ -20,7 +20,12 @@ export function StrikePicture({ strike }: { strike: NonNullable<HowTo['strike']>
 
   return (
     <figure>
-      <svg className="strike" viewBox="0 0 200 200" role="img" aria-label={`Strike: ${words}`}>
+      <svg
+        className="mx-auto block h-auto w-full max-w-[150px]"
+        viewBox="0 0 200 200"
+        role="img"
+        aria-label={`Strike: ${words}`}
+      >
         <circle cx={100} cy={100} r={80} fill="#fff" />
         <path d="M20 100H180M100 20V180" stroke="#9aa8a2" strokeWidth={2} strokeDasharray="5 5" />
         {/* When either side will do, outline the mirror position too. */}
@@ -36,7 +41,7 @@ export function StrikePicture({ strike }: { strike: NonNullable<HowTo['strike']>
         )}
         <circle cx={x} cy={y} r={14} fill="#e0a100" stroke="#14201b" strokeWidth={3} />
       </svg>
-      <figcaption className="muted">{words}</figcaption>
+      <figcaption className="mt-2 text-center text-sm text-mist">{words}</figcaption>
     </figure>
   );
 }

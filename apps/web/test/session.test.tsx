@@ -21,7 +21,7 @@ describe('a session', () => {
     press('Add one');
     press('Add one');
     press('Next drill');
-    fireEvent.change(await screen.findByLabelText('POTS MADE (OUT OF 10)'), {
+    fireEvent.change(await screen.findByLabelText('Pots made, out of 10'), {
       target: { value: '99' },
     });
     press('Finish session');
@@ -29,10 +29,10 @@ describe('a session', () => {
     expect(await screen.findByText('2 of 10')).toBeTruthy();
     expect(screen.getByText('10 of 10')).toBeTruthy();
     press('Just right');
-    fireEvent.change(screen.getByLabelText('MINUTES IT REALLY TOOK'), { target: { value: '48' } });
+    fireEvent.change(screen.getByLabelText('Minutes taken'), { target: { value: '48' } });
     press('Save session');
 
-    expect(await screen.findByText('1 of 3 sessions done. Each is under 1 hour.')).toBeTruthy();
+    expect(await screen.findByRole('img', { name: '1 of 3 sessions done' })).toBeTruthy();
     await vi.waitFor(() =>
       expect(api.saveSessionLog).toHaveBeenCalledWith(2, 's1', {
         completed: true,
@@ -80,6 +80,14 @@ describe('a session', () => {
     press('Back');
     await screen.findByRole('heading', { name: 'Warm-up' });
     expect(screen.getByRole('timer').textContent).toBe('8:59');
+  });
+
+  it('goes back to the week from the first drill', async () => {
+    renderApp(createFakeApi(), FIRST_DRILL);
+    await screen.findByRole('heading', { name: 'Warm-up' });
+
+    press('Back');
+    expect(await screen.findByText('Title of week 2')).toBeTruthy();
   });
 
   it('returns to the week for a drill that does not exist', async () => {

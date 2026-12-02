@@ -6,7 +6,12 @@ const { result: PHONE, objectBall: PLAYER, cueStick: CUE } = TONE_COLOURS;
 /** Where to put a phone to film your own cue action, seen from above. */
 export function CameraPicture({ description }: { description: string }) {
   return (
-    <svg className="diagram wide" viewBox="0 0 600 520" role="img" aria-label={description}>
+    <svg
+      className="mx-auto block h-auto w-full max-w-[340px]"
+      viewBox="0 0 600 520"
+      role="img"
+      aria-label={description}
+    >
       <rect width={600} height={520} rx={24} fill="#172b24" />
       <rect x={272} y={30} width={56} height={96} rx={10} fill={PHONE} />
       <line
