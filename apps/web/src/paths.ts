@@ -17,3 +17,4 @@ export const finishPath = (week: number, sessionId: SessionId) =>
 
 export const playPath = '/play';
 export const friendsPath = '/play/friends';
+export const gamePath = (id: string) => `/play/games/${id}`;

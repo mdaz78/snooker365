@@ -2,7 +2,7 @@
 import { createContext, useContext, type ReactNode } from 'react';
 
 export interface Session {
-  user: { name: string };
+  user: { id: string; name: string };
 }
 
 export interface AuthClient {

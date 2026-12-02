@@ -31,15 +31,16 @@ describe('play and friends', () => {
     expect(screen.queryByText('Bob Baker')).toBeNull();
   });
 
-  it('accepts an invite and shows the new friend on Play', async () => {
+  it('accepts an invite, and the new friend can be picked for a game', async () => {
     const api = createFakeApi();
     renderApp(api, '/invite/xyz');
     expect(await screen.findByRole('heading', { name: 'Bob Baker wants to play' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Add Bob Baker' }));
 
-    const friends = await screen.findByRole('list', { name: 'Friends' });
-    expect(within(friends).getByText('Bob')).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'New game' }));
+    const sheet = screen.getByRole('dialog', { name: 'New game' });
+    expect(within(sheet).getByRole('button', { name: 'Bob' })).toBeTruthy();
     expect(api.acceptInvite).toHaveBeenCalledWith('xyz');
   });
 
