@@ -19,7 +19,6 @@ import {
 } from '@snooker365/shared';
 import { useCallback, useState, type CSSProperties } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
-import { AccountBar } from '../components/AccountBar.tsx';
 import { LoadState } from '../components/LoadState.tsx';
 import { cx } from '../components/ui/cx.ts';
 import { Header } from '../components/ui/Header.tsx';
@@ -123,10 +122,6 @@ function WeekOverview({ weeks, week }: { weeks: WeekSummary[]; week: Week }) {
       <List>
         <LinkRow to={resultsPath(week.number)}>Results and test notes</LinkRow>
       </List>
-
-      <div className="mt-10">
-        <AccountBar />
-      </div>
 
       <Sheet open={showWeeks} onClose={() => setShowWeeks(false)} title="All weeks">
         <AllWeeks weeks={weeks} selected={week.number} onPick={() => setShowWeeks(false)} />

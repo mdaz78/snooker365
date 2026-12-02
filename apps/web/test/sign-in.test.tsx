@@ -16,11 +16,12 @@ describe('signing in', () => {
     expect(api.getProgress).not.toHaveBeenCalled();
   });
 
-  it('shows who is signed in, and signs out', async () => {
+  it('shows who is signed in on the profile, and signs out', async () => {
     const auth = createFakeAuth();
     renderApp(createFakeApi(), '/', auth);
 
-    expect(await screen.findByText('Signed in as Alice Archer')).toBeTruthy();
+    fireEvent.click(await screen.findByRole('link', { name: 'Your profile and stats' }));
+    expect(await screen.findByRole('heading', { name: 'Alice Archer' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
 
     expect(await screen.findByRole('button', { name: 'Continue with Google' })).toBeTruthy();

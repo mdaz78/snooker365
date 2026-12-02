@@ -1,0 +1,178 @@
+import {
+  TOTAL_WEEKS,
+  WEEKS_PER_PHASE,
+  currentWeek,
+  phaseOfWeek,
+  practiceStats,
+  weeksWithResults,
+  type Week,
+  type WeekSummary,
+} from '@snooker365/shared';
+import { useCallback, type CSSProperties } from 'react';
+import { BreakChart } from '../components/BreakChart.tsx';
+import { LoadState } from '../components/LoadState.tsx';
+import { BackHeader } from '../components/ui/BackHeader.tsx';
+import { Button } from '../components/ui/Button.tsx';
+import { cx } from '../components/ui/cx.ts';
+import { LinkRow, List } from '../components/ui/List.tsx';
+import { Stat, StatRow } from '../components/ui/Stat.tsx';
+import { Tag } from '../components/ui/Tag.tsx';
+import { resultsPath, weekPath } from '../paths.ts';
+import { useApi } from '../state/api.tsx';
+import { useAuth } from '../state/auth.tsx';
+import { useProgress } from '../state/progress.tsx';
+import { useLoad } from '../state/use-load.ts';
+
+/** Who you are, how your practice is going, and the way out. */
+export function ProfileScreen() {
+  const api = useApi();
+  const { progress } = useProgress();
+  // A string, so the loader only changes when the list of weeks does.
+  const numbers = weeksWithResults(progress).join();
+  const load = useCallback(() => {
+    const withResults = numbers.split(',').filter(Boolean).map(Number);
+    return Promise.all([api.listWeeks(), Promise.all(withResults.map((n) => api.getWeek(n)))]);
+  }, [api, numbers]);
+  const { data, failed, retry } = useLoad(load);
+  const week = currentWeek(progress);
+
+  return (
+    <div className="flex flex-col pb-12">
+      <BackHeader to={weekPath(week)} backLabel="Back to practice" />
+      <Identity />
+      {data ? (
+        <Stats summaries={data[0]} weeks={data[1]} week={week} />
+      ) : (
+        <LoadState failed={failed} onRetry={retry} />
+      )}
+    </div>
+  );
+}
+
+function Identity() {
+  const auth = useAuth();
+  const name = auth.useSession().data?.user.name ?? '';
+  return (
+    <header className="mt-3 flex items-center gap-3">
+      <span
+        className="grid size-12 shrink-0 place-items-center bg-gold text-xl font-extrabold text-ink"
+        aria-hidden="true"
+      >
+        {name.trim().charAt(0).toUpperCase() || '?'}
+      </span>
+      <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight">{name}</h1>
+      <Button variant="quiet" onClick={() => void auth.signOut()}>
+        Sign out
+      </Button>
+    </header>
+  );
+}
+
+function Stats({
+  summaries,
+  weeks,
+  week,
+}: {
+  summaries: WeekSummary[];
+  weeks: Week[];
+  week: number;
+}) {
+  const { progress } = useProgress();
+  const stats = practiceStats(summaries, weeks, progress);
+  const bestWeek = stats.breaksByWeek.find((w) => w.best === stats.bestBreak)?.week;
+  const gateWeek = (phaseOfWeek(week) + 1) * WEEKS_PER_PHASE;
+  const goal = summaries.find((w) => w.number === gateWeek)?.breakTarget;
+  const hours = Math.round((stats.minutesPractised / 60) * 10) / 10;
+
+  return (
+    <>
+      <section className="mt-7" aria-label="Highest break">
+        <div className="entrance">
+          <Tag>Highest break</Tag>
+        </div>
+        <dl
+          className="entrance grid grid-cols-2 bg-ice text-ink"
+          style={{ '--i': 1 } as CSSProperties}
+        >
+          <div className="px-4 py-3">
+            <dt className="text-sm font-semibold text-ink/60">In practice</dt>
+            <dd className="headline mt-1 text-6xl">{stats.bestBreak ?? '–'}</dd>
+            <dd className="mt-1 text-xs text-ink/60">
+              {bestWeek ? `Week ${bestWeek}` : 'Log a break in session 3'}
+            </dd>
+          </div>
+          <div className="border-l border-ink/10 px-4 py-3">
+            <dt className="text-sm font-semibold text-ink/60">Goal by week {gateWeek}</dt>
+            <dd className="headline mt-1 text-6xl text-ink/70">{goal ?? '–'}</dd>
+          </div>
+        </dl>
+      </section>
+
+      {stats.breaksByWeek.length > 1 && (
+        <div className="entrance mt-7" style={{ '--i': 2 } as CSSProperties}>
+          <BreakChart points={stats.breaksByWeek} />
+        </div>
+      )}
+
+      <section className="mt-8" aria-labelledby="programme">
+        <div className="flex items-baseline justify-between">
+          <h2 id="programme" className="text-sm text-mist">
+            Programme
+          </h2>
+          <span className="text-sm">
+            Week {week} of {TOTAL_WEEKS}
+          </span>
+        </div>
+        <div className="mt-2 h-1.5 bg-line">
+          <div
+            className="h-full origin-left animate-fill bg-gold"
+            style={{ width: `${(stats.weeksDone / TOTAL_WEEKS) * 100}%` }}
+          />
+        </div>
+        <StatRow className="mt-5">
+          <Stat label="Sessions" value={stats.sessionsDone} />
+          <Stat label="Hours" value={hours} />
+          <Stat label="Tests passed" value={`${stats.testsPassed}/${stats.testsTaken}`} accent />
+        </StatRow>
+      </section>
+
+      <section className="mt-8" aria-labelledby="milestones">
+        <h2 id="milestones" className="text-sm text-mist">
+          Breaks in practice
+        </h2>
+        <dl className="mt-2 grid grid-cols-5 gap-1 text-center">
+          {stats.breakMilestones.map(({ min, count }) => (
+            <div key={min} className="bg-panel py-2">
+              <dt className="text-xs text-mist">{min}+</dt>
+              <dd className={cx('text-xl font-extrabold', count === 0 && 'text-mist')}>{count}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {stats.bestDrills.length > 0 && (
+        <section className="mt-8" aria-labelledby="best-drills">
+          <h2 id="best-drills" className="mb-2 text-sm text-mist">
+            Best drill scores
+          </h2>
+          <ul className="divide-y divide-line border-y border-line">
+            {stats.bestDrills.map((drill) => (
+              <li key={drill.name} className="flex justify-between gap-4 py-3">
+                <span>{drill.name}</span>
+                <span className="shrink-0 font-extrabold">
+                  {drill.value} of {drill.max}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="mt-10">
+        <List>
+          <LinkRow to={resultsPath(week)}>Results and test notes</LinkRow>
+        </List>
+      </div>
+    </>
+  );
+}
