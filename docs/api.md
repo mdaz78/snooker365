@@ -90,3 +90,19 @@ on; if the game has moved on, the answer is `409`.
 
 Only the scorer may change a game (`403` otherwise). Players and their friends may read it; anyone
 else gets `404`.
+
+### Tournaments and tallies
+
+See [0022](decisions/0022-tournaments-and-tallies.md). Fixtures, tables and the bracket are not sent;
+`viewCompetition` works them out from the competition and its games.
+
+| Method and path                             | Body                            | Returns                                      |
+| ------------------------------------------- | ------------------------------- | -------------------------------------------- |
+| `GET /play/competitions`                    |                                 | `CompetitionSummary[]`, newest first         |
+| `POST /play/competitions`                   | `{ format, playerIds, bestOf }` | `201` and `{ competition, games }`           |
+| `GET /play/competitions/:id`                |                                 | `{ competition, games }`                     |
+| `POST /play/competitions/:id/fixtures/:key` |                                 | `201` and the new `Game`; `400` if not ready |
+| `POST /play/competitions/:id/frames`        | `{ playerIds }`                 | `201` and the new `Game`; tallies only       |
+
+Players must be the organiser's friends. Players and the organiser start games; their friends may
+follow. Anyone else gets `404`.
