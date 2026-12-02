@@ -1,6 +1,8 @@
 /** The only place that knows the API's URLs. Used by every client. */
 import type { SessionId, Week, WeekSummary } from './programme.ts';
+import type { Game, GameLists, NewGame } from './play/games.ts';
 import type { Invite, Me, Player } from './play/players.ts';
+import type { Shot } from './play/scoring.ts';
 import type { Progress, SessionLog } from './progress.ts';
 
 /** The part of the standard `fetch` that is used here. The caller supplies it. */
@@ -47,6 +49,8 @@ export function createApiClient({ baseUrl, fetch }: ApiClientOptions) {
   }
 
   const get = async <T>(path: string) => (await request('GET', path)).json() as Promise<T>;
+  const send = async <T>(method: string, path: string, body?: unknown) =>
+    (await request(method, path, body)).json() as Promise<T>;
 
   return {
     listWeeks: () => get<WeekSummary[]>('/weeks'),
@@ -78,5 +82,22 @@ export function createApiClient({ baseUrl, fetch }: ApiClientOptions) {
     async removeFriend(id: string) {
       await request('DELETE', `/play/friends/${encodeURIComponent(id)}`);
     },
+
+    listGames: () => get<GameLists>('/play/games'),
+    createGame: (game: NewGame) => send<Game>('POST', '/play/games', game),
+
+    /** `null` when the game has not changed since `version`. */
+    async getGame(id: string, version?: number): Promise<Game | null> {
+      const since = version === undefined ? '' : `?since=${version}`;
+      const response = await request('GET', `/play/games/${id}${since}`);
+      return response.status === 204 ? null : ((await response.json()) as Game);
+    },
+
+    addShot: (id: string, shot: Shot, version: number) =>
+      send<Game>('POST', `/play/games/${id}/shots`, { shot, version }),
+    undoShot: (id: string, version: number) =>
+      send<Game>('POST', `/play/games/${id}/undo`, { version }),
+    handOver: (id: string, scorerId: string, version: number) =>
+      send<Game>('PUT', `/play/games/${id}/scorer`, { scorerId, version }),
   };
 }

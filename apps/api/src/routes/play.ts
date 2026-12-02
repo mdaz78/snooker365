@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type { AppAuth } from '../auth.ts';
 import { HttpError } from '../errors.ts';
 import type { PlayStore } from '../play/store.ts';
+import { gamesRouter } from './games.ts';
 import { requirePlayer } from './player.ts';
 
 export function playRouter(store: PlayStore, auth: AppAuth) {
@@ -45,6 +46,8 @@ export function playRouter(store: PlayStore, auth: AppAuth) {
     await store.addFriends(res.locals.playerId, from.id);
     res.sendStatus(204);
   });
+
+  router.use('/games', gamesRouter(store));
 
   return router;
 }
