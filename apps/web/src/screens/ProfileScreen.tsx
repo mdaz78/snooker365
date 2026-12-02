@@ -8,13 +8,15 @@ import {
   type Week,
   type WeekSummary,
 } from '@snooker365/shared';
-import { useCallback, type CSSProperties } from 'react';
+import { useCallback, useState, type CSSProperties } from 'react';
 import { BreakChart } from '../components/BreakChart.tsx';
 import { LoadState } from '../components/LoadState.tsx';
+import { MatchStatsPanel } from '../components/play/MatchStatsPanel.tsx';
 import { BackHeader } from '../components/ui/BackHeader.tsx';
 import { IconButton } from '../components/ui/IconButton.tsx';
 import { cx } from '../components/ui/cx.ts';
 import { LinkRow, List } from '../components/ui/List.tsx';
+import { Segmented } from '../components/ui/Segmented.tsx';
 import { Stat, StatRow } from '../components/ui/Stat.tsx';
 import { Tag } from '../components/ui/Tag.tsx';
 import { resultsPath, weekPath } from '../paths.ts';
@@ -35,16 +37,33 @@ export function ProfileScreen() {
   }, [api, numbers]);
   const { data, failed, retry } = useLoad(load);
   const week = currentWeek(progress);
+  const [tab, setTab] = useState<'practice' | 'matches'>('practice');
+  const me = useAuth().useSession().data?.user.id ?? '';
 
   return (
     <div className="flex flex-col pb-12">
       <BackHeader to={weekPath(week)} backLabel="Back" returnToPrevious />
       <Identity />
-      {data ? (
-        <Stats summaries={data[0]} weeks={data[1]} week={week} />
-      ) : (
-        <LoadState failed={failed} onRetry={retry} />
-      )}
+      <div className="mt-6">
+        <Segmented
+          label="Stats"
+          options={[
+            { value: 'practice', label: 'Practice' },
+            { value: 'matches', label: 'Matches' },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      </div>
+      <div role="tabpanel" aria-label={tab === 'practice' ? 'Practice' : 'Matches'}>
+        {tab === 'matches' ? (
+          <MatchStatsPanel me={me} />
+        ) : data ? (
+          <Stats summaries={data[0]} weeks={data[1]} week={week} />
+        ) : (
+          <LoadState failed={failed} onRetry={retry} />
+        )}
+      </div>
     </div>
   );
 }
