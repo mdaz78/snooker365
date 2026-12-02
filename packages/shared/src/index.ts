@@ -9,3 +9,4 @@ export * from './stats.ts';
 export * from './play/index.ts';
 export * from './diagram-colours.ts';
 export * from './paths.ts';
+export * from './strike.ts';

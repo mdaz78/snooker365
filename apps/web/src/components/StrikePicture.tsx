@@ -1,22 +1,10 @@
-import type { HowTo } from '@snooker365/shared';
-
-function describe({ height, side, eitherSide }: NonNullable<HowTo['strike']>): string {
-  if (eitherSide) return 'Left or right of centre';
-  if (side !== 0) {
-    const across = side > 0 ? 'Right of centre' : 'Left of centre';
-    return height < -0.1 ? `${across}, below` : across;
-  }
-  if (height > 0.1) return 'Above centre';
-  if (height < -0.38) return 'Low';
-  if (height < -0.2) return 'Below centre';
-  return height < 0 ? 'Just below centre' : 'Centre';
-}
+import { describeStrike, type HowTo } from '@snooker365/shared';
 
 /** Where the tip meets the cue ball, as the player sees it. */
 export function StrikePicture({ strike }: { strike: NonNullable<HowTo['strike']> }) {
   const x = 100 + strike.side * 80;
   const y = 100 - strike.height * 80;
-  const words = describe(strike);
+  const words = describeStrike(strike);
 
   return (
     <figure>
