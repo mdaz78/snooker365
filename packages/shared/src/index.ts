@@ -6,3 +6,4 @@ export * from './report.ts';
 export * from './rules.ts';
 export * from './save-queue.ts';
 export * from './stats.ts';
+export * from './play/index.ts';

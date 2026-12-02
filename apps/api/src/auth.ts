@@ -36,12 +36,18 @@ export async function migrateAuth(auth: Auth) {
   await runMigrations();
 }
 
+export interface SignedInUser {
+  id: string;
+  name: string;
+  image: string | null;
+}
+
 /** What the app needs from authentication. Tests supply a stand-in. */
 export interface AppAuth {
   /** Answers everything under `/api/auth`, such as the Google sign-in and its callback. */
   handler: RequestHandler;
-  /** The signed-in user's id, or `null` without a valid session. */
-  getUserId(req: Pick<Request, 'headers' | 'header'>): Promise<string | null>;
+  /** The signed-in user, or `null` without a valid session. */
+  getUser(req: Pick<Request, 'headers' | 'header'>): Promise<SignedInUser | null>;
 }
 
 export function appAuth(auth: Auth): AppAuth {
@@ -51,9 +57,11 @@ export function appAuth(auth: Auth): AppAuth {
     handler: (req, res, next) => {
       handler(req, res).catch(next);
     },
-    async getUserId(req) {
+    async getUser(req) {
       const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
-      return session?.user.id ?? null;
+      if (!session) return null;
+      const { id, name, image } = session.user;
+      return { id, name, image: image ?? null };
     },
   };
 }

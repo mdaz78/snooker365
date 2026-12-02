@@ -7,9 +7,12 @@ import { createAuth, type Auth } from './auth.ts';
 import { createPostgresProgressStore } from './progress/postgres-store.ts';
 import { createSqliteProgressStore } from './progress/sqlite-store.ts';
 import type { ProgressStore } from './progress/store.ts';
+import { createPlayStore, type PlayStore } from './play/store.ts';
+import { postgresSql, sqliteSql } from './sql.ts';
 
 export interface Storage {
   progressStore: ProgressStore;
+  playStore: PlayStore;
   auth: Auth;
 }
 
@@ -26,6 +29,7 @@ export function openStorage(env = process.env): Storage {
     attachDatabasePool(pool);
     return {
       progressStore: createPostgresProgressStore(pool, () => pool.end()),
+      playStore: createPlayStore(postgresSql(pool)),
       auth: createAuth(pool, env),
     };
   }
@@ -35,6 +39,7 @@ export function openStorage(env = process.env): Storage {
   const db = new DatabaseSync(databasePath);
   return {
     progressStore: createSqliteProgressStore(db),
+    playStore: createPlayStore(sqliteSql(db)),
     auth: createAuth(db, env),
   };
 }
