@@ -1,4 +1,4 @@
-import { scoreKey, type Drill } from '@snooker365/shared';
+import { scoreKey, type Drill, drillPath, finishPath, weekPath } from '@snooker365/shared';
 import type { CSSProperties } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { DrillDiagram } from '../components/DrillDiagram.tsx';
@@ -10,7 +10,6 @@ import { Button } from '../components/ui/Button.tsx';
 import { IconButton } from '../components/ui/IconButton.tsx';
 import { Icon } from '../components/ui/icons.tsx';
 import { cx } from '../components/ui/cx.ts';
-import { drillPath, finishPath, weekPath } from '../paths.ts';
 import { useProgress } from '@snooker365/client';
 import { SessionRoute, type SessionContext } from './SessionRoute.tsx';
 

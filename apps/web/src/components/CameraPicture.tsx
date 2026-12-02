@@ -1,4 +1,4 @@
-import { TONE_COLOURS } from './diagram-colours.ts';
+import { TONE_COLOURS } from '@snooker365/shared';
 import { Ball, Label } from './svg.tsx';
 
 const { result: PHONE, objectBall: PLAYER, cueStick: CUE } = TONE_COLOURS;

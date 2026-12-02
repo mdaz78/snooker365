@@ -1,6 +1,5 @@
-import { firstName, type GameSummary } from '@snooker365/shared';
+import { firstName, type GameSummary, gamePath } from '@snooker365/shared';
 import { Link } from 'react-router';
-import { gamePath } from '../../paths.ts';
 import { cx } from '../ui/cx.ts';
 
 /** Finished games, each leading to its scoreboard, told from `me`'s side. */
