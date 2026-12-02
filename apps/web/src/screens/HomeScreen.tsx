@@ -119,9 +119,12 @@ function WeekOverview({ weeks, week }: { weeks: WeekSummary[]; week: Week }) {
       <SessionList week={week} isDone={isDone} />
 
       <WeeklyTest week={week} />
-      <List>
-        <LinkRow to={resultsPath(week.number)}>Results and test notes</LinkRow>
-      </List>
+      {/* Overlap the fold's bottom rule, so the two share one line. */}
+      <div className="-mt-px">
+        <List>
+          <LinkRow to={resultsPath(week.number)}>Results and test notes</LinkRow>
+        </List>
+      </div>
 
       <Sheet open={showWeeks} onClose={() => setShowWeeks(false)} title="All weeks">
         <AllWeeks weeks={weeks} selected={week.number} onPick={() => setShowWeeks(false)} />

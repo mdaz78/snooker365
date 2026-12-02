@@ -23,7 +23,8 @@ export function App({ api, auth }: { api: ApiClient; auth: AuthClient }) {
   return (
     <AuthProvider auth={auth}>
       <ApiProvider api={api}>
-        <main>
+        {/* Phone first: one narrow column on every screen size. */}
+        <main className="mx-auto flex max-w-[440px] flex-col px-4 pt-5 pb-10">
           <SignedIn>
             <ProgressProvider>
               <SaveBanner />
