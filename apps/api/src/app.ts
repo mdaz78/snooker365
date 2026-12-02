@@ -1,4 +1,5 @@
 import express, { Router } from 'express';
+import type { AppAuth } from './auth.ts';
 import { HttpError, errorHandler } from './errors.ts';
 import type { Programme } from './programme/index.ts';
 import type { ProgressStore } from './progress/store.ts';
@@ -8,14 +9,18 @@ import { weeksRouter } from './routes/weeks.ts';
 export interface AppDependencies {
   programme: Programme;
   progressStore: ProgressStore;
+  auth: AppAuth;
   /** Folder holding the built web app. Leave out to serve only the API. */
   webRoot?: string | undefined;
 }
 
 /** Builds the app without starting it, so tests can drive it directly. */
-export function createApp({ programme, progressStore, webRoot }: AppDependencies) {
+export function createApp({ programme, progressStore, auth, webRoot }: AppDependencies) {
   const app = express();
   app.disable('x-powered-by');
+
+  // Before the JSON parser below: Better Auth reads request bodies itself.
+  app.all('/api/auth/*splat', auth.handler);
 
   const api = Router();
   api.use(express.json({ limit: '16kb' }));
@@ -23,7 +28,7 @@ export function createApp({ programme, progressStore, webRoot }: AppDependencies
     res.json({ status: 'ok' });
   });
   api.use('/weeks', weeksRouter(programme));
-  api.use('/progress', progressRouter(programme, progressStore));
+  api.use('/progress', progressRouter(programme, progressStore, auth));
   api.use(() => {
     throw new HttpError(404, 'Not found');
   });

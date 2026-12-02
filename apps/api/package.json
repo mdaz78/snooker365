@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.ts",
-    "start": "node --disable-warning=ExperimentalWarning src/server.ts",
+    "dev": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env --watch src/server.ts",
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/server.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "@snooker365/shared": "*",
     "@vercel/functions": "^3.12.0",
+    "better-auth": "^1.7.29",
     "express": "^5.3.0",
     "pg": "^8.23.1",
     "zod": "^4.6.7"

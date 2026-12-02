@@ -1,7 +1,6 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { PLAYER_ID_HEADER } from '@snooker365/shared';
 import { PGlite } from '@electric-sql/pglite';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -10,9 +9,10 @@ import { programme } from '../src/programme/index.ts';
 import { createPostgresProgressStore } from '../src/progress/postgres-store.ts';
 import { createSqliteProgressStore } from '../src/progress/sqlite-store.ts';
 import type { ProgressStore } from '../src/progress/store.ts';
+import { TEST_USER_HEADER, fakeAuth } from './fake-auth.ts';
 
-const ALICE = '6f1c1a52-9a4e-4a57-9f0e-2d7a2b8f0c11';
-const BOB = '0b8e8a34-1f55-4f0a-8c0b-91f6f6a1d222';
+const ALICE = 'alice-account-id';
+const BOB = 'bob-account-id';
 const SCORE_URL = '/api/progress/weeks/2/sessions/s2/drills/a';
 const LOG = { completed: true, minutes: 52, difficulty: 'Just right', notes: 'Felt good' };
 
@@ -32,16 +32,16 @@ let app: ReturnType<typeof createApp>;
 let store: ProgressStore;
 
 const as = (player: string) => ({
-  get: () => request(app).get('/api/progress').set(PLAYER_ID_HEADER, player),
+  get: () => request(app).get('/api/progress').set(TEST_USER_HEADER, player),
   put: (url: string, body: object) =>
-    request(app).put(url).set(PLAYER_ID_HEADER, player).send(body),
-  delete: (url: string) => request(app).delete(url).set(PLAYER_ID_HEADER, player),
+    request(app).put(url).set(TEST_USER_HEADER, player).send(body),
+  delete: (url: string) => request(app).delete(url).set(TEST_USER_HEADER, player),
 });
 
 describe.each(stores)('progress API with %s', (_name, openStore) => {
   beforeEach(() => {
     store = openStore();
-    app = createApp({ programme, progressStore: store });
+    app = createApp({ programme, progressStore: store, auth: fakeAuth });
   });
 
   afterEach(() => store.close());
@@ -85,9 +85,11 @@ describe.each(stores)('progress API with %s', (_name, openStore) => {
     expect((await as(BOB).get()).body.scores).toEqual({ 'w2.s2.a': 7 });
   });
 
-  it('requires a valid player id', async () => {
-    await request(app).get('/api/progress').expect(400);
-    await as('alice').get().expect(400);
+  it('requires a signed-in player', async () => {
+    await request(app)
+      .get('/api/progress')
+      .expect(401, { error: 'Sign in to see and save progress' });
+    await request(app).put(SCORE_URL).send({ value: 1 }).expect(401);
   });
 
   it.each([
@@ -107,7 +109,7 @@ describe.each(stores)('progress API with %s', (_name, openStore) => {
   it('rejects malformed JSON', async () => {
     await request(app)
       .put(SCORE_URL)
-      .set(PLAYER_ID_HEADER, ALICE)
+      .set(TEST_USER_HEADER, ALICE)
       .set('content-type', 'application/json')
       .send('{')
       .expect(400);
