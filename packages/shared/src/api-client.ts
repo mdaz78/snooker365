@@ -2,8 +2,6 @@
 import type { SessionId, Week, WeekSummary } from './programme.ts';
 import type { Progress, SessionLog } from './progress.ts';
 
-export const PLAYER_ID_HEADER = 'x-player-id';
-
 /** The part of the standard `fetch` that is used here. The caller supplies it. */
 export type FetchLike = (
   url: string,
@@ -23,15 +21,18 @@ export class ApiError extends Error {
 export interface ApiClientOptions {
   /** Empty when the API shares the web app's origin. A mobile app passes a full URL. */
   baseUrl: string;
-  playerId: string;
+  /**
+   * Must send the session cookie. A browser does this by itself when the API shares the web app's
+   * origin.
+   */
   fetch: FetchLike;
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
 
-export function createApiClient({ baseUrl, playerId, fetch }: ApiClientOptions) {
+export function createApiClient({ baseUrl, fetch }: ApiClientOptions) {
   async function request(method: string, path: string, body?: unknown) {
-    const headers: Record<string, string> = { [PLAYER_ID_HEADER]: playerId };
+    const headers: Record<string, string> = {};
     if (body !== undefined) headers['content-type'] = 'application/json';
     const response = await fetch(`${baseUrl}/api${path}`, {
       method,

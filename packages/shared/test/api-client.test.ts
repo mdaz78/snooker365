@@ -8,16 +8,15 @@ const respond = (status: number, body: unknown = {}) =>
     json: () => Promise.resolve(body),
   });
 
-const client = (fetch: FetchLike) =>
-  createApiClient({ baseUrl: 'http://api.test', playerId: 'player-1', fetch });
+const client = (fetch: FetchLike) => createApiClient({ baseUrl: 'http://api.test', fetch });
 
 describe('createApiClient', () => {
-  it('identifies the player on every request', async () => {
+  it('sends no player id: the session cookie identifies the player', async () => {
     const fetch = respond(200, []);
     await client(fetch).listWeeks();
     expect(fetch).toHaveBeenCalledWith('http://api.test/api/weeks', {
       method: 'GET',
-      headers: { 'x-player-id': 'player-1' },
+      headers: {},
     });
   });
 
@@ -28,7 +27,7 @@ describe('createApiClient', () => {
       'http://api.test/api/progress/weeks/3/sessions/s2/drills/a',
       {
         method: 'PUT',
-        headers: { 'x-player-id': 'player-1', 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json' },
         body: '{"value":8}',
       },
     );
