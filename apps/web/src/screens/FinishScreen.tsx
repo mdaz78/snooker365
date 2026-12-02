@@ -10,6 +10,8 @@ import { useNavigate } from 'react-router';
 import { BackHeader } from '../components/ui/BackHeader.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { cx } from '../components/ui/cx.ts';
+import { IconButton } from '../components/ui/IconButton.tsx';
+import { Icon } from '../components/ui/icons.tsx';
 import { drillPath, weekPath } from '../paths.ts';
 import { useProgress } from '../state/progress.tsx';
 import { SessionRoute, type SessionContext } from './SessionRoute.tsx';
@@ -46,7 +48,7 @@ function FinishView({ week, session, sessionNumber }: SessionContext) {
   return (
     <div className="flex flex-col pb-12">
       <BackHeader to={weekPath(week.number)} backLabel={`Back to week ${week.number}`}>
-        Week {week.number}, session {sessionNumber}
+        Session {sessionNumber}
       </BackHeader>
       <h1 className="entrance headline mt-6 text-[2.5rem]">How was it?</h1>
 
@@ -71,7 +73,7 @@ function FinishView({ week, session, sessionNumber }: SessionContext) {
       <form onSubmit={save} className="mt-8 space-y-6">
         <div>
           <label className="text-sm text-mist" htmlFor="minutes">
-            Minutes it really took
+            Minutes taken
           </label>
           <input
             id="minutes"
@@ -114,13 +116,14 @@ function FinishView({ week, session, sessionNumber }: SessionContext) {
           />
         </div>
         <div className="grid grid-cols-[auto_1fr] gap-3">
-          <Button
+          <IconButton
+            icon="back"
+            label="Back"
             onClick={() => navigate(drillPath(week.number, session.id, session.drills.length))}
-          >
-            Back
-          </Button>
+          />
           <Button type="submit" variant="primary" className="text-lg">
             Save session
+            <Icon name="tick" className="size-5" />
           </Button>
         </div>
       </form>

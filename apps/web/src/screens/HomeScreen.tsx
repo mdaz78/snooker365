@@ -122,7 +122,9 @@ function WeekOverview({ weeks, week }: { weeks: WeekSummary[]; week: Week }) {
       {/* Overlap the fold's bottom rule, so the two share one line. */}
       <div className="-mt-px">
         <List>
-          <LinkRow to={resultsPath(week.number)}>Results and test notes</LinkRow>
+          <LinkRow to={resultsPath(week.number)} icon="results">
+            Results
+          </LinkRow>
         </List>
       </div>
 
@@ -160,9 +162,15 @@ function NextUp({
     return (
       <PrimaryAction
         to={weekPath(next.number)}
-        detail={`Week ${week.number} done`}
+        detail={
+          <span className="flex items-center gap-1.5">
+            <Icon name="tick" className="size-4" />
+            Week {week.number} done
+          </span>
+        }
         label={next.title}
-        cta={`Go to week ${next.number}`}
+        cta={`Week ${next.number}`}
+        ctaIcon="arrow"
       />
     );
   }
@@ -172,7 +180,13 @@ function NextUp({
     <PrimaryAction
       to={drillPath(week.number, session.id, step)}
       number={week.sessions.indexOf(session) + 1}
-      detail={`Next session, ${minutesOf(session)} min`}
+      detail={
+        <span className="flex items-center gap-1.5">
+          <span className="sr-only">Next session, </span>
+          <Icon name="hours" className="size-4" />
+          {minutesOf(session)} min
+        </span>
+      }
       label={session.title}
       cta={step > 1 ? 'Continue' : 'Start'}
     />
@@ -186,8 +200,8 @@ function Targets({ weeks, week }: { weeks: WeekSummary[]; week: number }) {
 
   return (
     <StatRow>
-      <Stat label="Best break" value={bestBreak(weeks, progress) ?? '–'} />
-      <Stat label={`Goal by week ${gateWeek}`} value={target ?? '–'} accent />
+      <Stat icon="trophy" label="Best break" value={bestBreak(weeks, progress) ?? '–'} />
+      <Stat icon="goal" label={`Week ${gateWeek} goal`} value={target ?? '–'} accent />
     </StatRow>
   );
 }
@@ -215,9 +229,12 @@ function SessionList({ week, isDone }: { week: Week; isDone: (session: Session) 
                 </span>
               )}
               <span className={cx('flex-1', done && 'text-mist')}>{session.title}</span>
-              <span className="text-sm text-mist">
-                {done ? 'Done' : `${minutesOf(session)} min`}
-              </span>
+              {!done && (
+                <span className="flex items-center gap-1 text-sm text-mist">
+                  <Icon name="hours" className="size-3.5" />
+                  {minutesOf(session)}m
+                </span>
+              )}
             </Link>
           </li>
         );
@@ -241,7 +258,8 @@ function WeeklyTest({ week }: { week: Week }) {
       <Disclosure
         defaultOpen={result !== 'Not taken'}
         summary={
-          <span className="flex gap-3">
+          <span className="flex items-center gap-3">
+            <Icon name="test" className="size-5 text-mist" />
             {week.isTestWeek ? 'Gate test' : 'Weekly test'}
             <span className={cx('font-semibold', resultStyle[result])}>{result}</span>
           </span>
@@ -284,7 +302,11 @@ function AllWeeks({
             <div className="flex items-baseline justify-between gap-3">
               <h3 className="font-bold">{name}</h3>
               {gate?.breakTarget && (
-                <span className="text-sm text-mist">Gate goal: break of {gate.breakTarget}</span>
+                <span className="flex items-center gap-1.5 text-sm text-mist">
+                  <Icon name="goal" className="size-4" />
+                  <span className="sr-only">Gate goal: break of</span>
+                  {gate.breakTarget}
+                </span>
               )}
             </div>
             <nav aria-label={`${name} weeks`} className="mt-2 grid grid-cols-7 gap-1">

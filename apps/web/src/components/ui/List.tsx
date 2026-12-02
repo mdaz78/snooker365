@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Icon } from './icons.tsx';
+import { Icon, type IconName } from './icons.tsx';
 
 /** A quiet list between rules. */
 export function List({ children, label }: { children: ReactNode; label?: string }) {
@@ -12,14 +12,25 @@ export function List({ children, label }: { children: ReactNode; label?: string 
 }
 
 /** A row that opens another screen. */
-export function LinkRow({ to, children }: { to: string; children: ReactNode }) {
+export function LinkRow({
+  to,
+  icon,
+  children,
+}: {
+  to: string;
+  icon?: IconName;
+  children: ReactNode;
+}) {
   return (
     <li>
       <Link
         to={to}
         className="flex min-h-12 items-center justify-between gap-3 py-3 hover:text-gold focus-visible:outline-2 focus-visible:outline-gold"
       >
-        <span>{children}</span>
+        <span className="flex items-center gap-3">
+          {icon && <Icon name={icon} className="size-5 text-mist" />}
+          {children}
+        </span>
         <Icon name="next" className="size-4 text-mist" />
       </Link>
     </li>

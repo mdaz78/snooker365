@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { cx } from './cx.ts';
+import { Icon } from './icons.tsx';
 
 /**
  * A panel that slides up from the bottom over the screen. Focus moves into it and back out
@@ -55,12 +56,18 @@ export function Sheet({
         )}
       >
         <div className="mx-auto h-1 w-10 rounded-full bg-line" aria-hidden="true" />
-        <div className="mt-4 flex items-baseline justify-between gap-4">
+        <div className="mt-3 flex items-center justify-between gap-4">
           <h2 id={titleId} className="headline text-2xl">
             {title}
           </h2>
-          <button type="button" onClick={onClose} className="text-sm text-mist hover:text-ice">
-            Close
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            title="Close"
+            className="-mr-2 grid size-11 place-items-center text-mist hover:text-ice focus-visible:outline-2 focus-visible:outline-gold"
+          >
+            <Icon name="close" className="size-6" />
           </button>
         </div>
         <div className="mt-4">{open && children}</div>

@@ -10,6 +10,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { LoadState } from '../components/LoadState.tsx';
 import { BackHeader } from '../components/ui/BackHeader.tsx';
 import { Button } from '../components/ui/Button.tsx';
+import { Icon } from '../components/ui/icons.tsx';
 import { weekPath } from '../paths.ts';
 import { useApi } from '../state/api.tsx';
 import { useProgress } from '../state/progress.tsx';
@@ -66,7 +67,7 @@ function Report({ summaries, weeks }: { summaries: WeekSummary[]; weeks: Week[] 
 
   return (
     <>
-      <p className="mt-2 text-mist">Copy this to share your results with your coach.</p>
+      <p className="mt-2 text-mist">Share them with your coach.</p>
       <textarea
         ref={textarea}
         rows={18}
@@ -76,6 +77,7 @@ function Report({ summaries, weeks }: { summaries: WeekSummary[]; weeks: Week[] 
         className="mt-5 block w-full bg-panel px-4 py-3 font-mono text-sm leading-relaxed text-ice ring-1 ring-line outline-none focus-visible:ring-2 focus-visible:ring-gold"
       />
       <Button variant="primary" className="mt-4 text-lg" onClick={copy}>
+        <Icon name="copy" className="size-5" />
         Copy results
       </Button>
       <p className="mt-2 min-h-5 text-sm text-mist" role="status">
@@ -100,6 +102,7 @@ function ResetWeek({ week }: { week: number }) {
 
   return (
     <Button variant={confirming ? 'primary' : 'secondary'} className="w-full" onClick={reset}>
+      <Icon name={confirming ? 'erase' : 'reset'} className="size-5" />
       {confirming ? `Tap again to erase week ${week}` : `Reset week ${week} only`}
     </Button>
   );

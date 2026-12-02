@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
+import { Icon, type IconName } from './icons.tsx';
 
 /** The one thing to do next on a screen, as a light strip with a red number block. */
 export function PrimaryAction({
@@ -8,8 +9,10 @@ export function PrimaryAction({
   detail,
   label,
   cta,
+  ctaIcon = 'play',
   index = 2,
 }: {
+  ctaIcon?: IconName;
   to: string;
   number?: ReactNode;
   detail?: ReactNode;
@@ -37,7 +40,8 @@ export function PrimaryAction({
         <span className="block truncate text-xl font-bold tracking-tight">{label}</span>
       </span>
       <span className="grid place-items-center pr-4">
-        <span className="bg-red px-3 py-1.5 text-sm font-bold text-ice transition-transform group-hover:translate-x-0.5">
+        <span className="flex items-center gap-1.5 bg-red py-1.5 pr-3 pl-2.5 text-sm font-bold text-ice transition-transform group-hover:translate-x-0.5">
+          <Icon name={ctaIcon} className="size-4 fill-current" />
           {cta}
         </span>
       </span>

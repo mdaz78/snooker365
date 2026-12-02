@@ -12,7 +12,7 @@ import { useCallback, type CSSProperties } from 'react';
 import { BreakChart } from '../components/BreakChart.tsx';
 import { LoadState } from '../components/LoadState.tsx';
 import { BackHeader } from '../components/ui/BackHeader.tsx';
-import { Button } from '../components/ui/Button.tsx';
+import { IconButton } from '../components/ui/IconButton.tsx';
 import { cx } from '../components/ui/cx.ts';
 import { LinkRow, List } from '../components/ui/List.tsx';
 import { Stat, StatRow } from '../components/ui/Stat.tsx';
@@ -61,9 +61,12 @@ function Identity() {
         {name.trim().charAt(0).toUpperCase() || '?'}
       </span>
       <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight">{name}</h1>
-      <Button variant="quiet" onClick={() => void auth.signOut()}>
-        Sign out
-      </Button>
+      <IconButton
+        icon="signOut"
+        label="Sign out"
+        variant="quiet"
+        onClick={() => void auth.signOut()}
+      />
     </header>
   );
 }
@@ -130,9 +133,14 @@ function Stats({
           />
         </div>
         <StatRow className="mt-5">
-          <Stat label="Sessions" value={stats.sessionsDone} />
-          <Stat label="Hours" value={hours} />
-          <Stat label="Tests passed" value={`${stats.testsPassed}/${stats.testsTaken}`} accent />
+          <Stat icon="sessions" label="Sessions" value={stats.sessionsDone} />
+          <Stat icon="hours" label="Hours" value={hours} />
+          <Stat
+            icon="test"
+            label="Tests"
+            value={`${stats.testsPassed}/${stats.testsTaken}`}
+            accent
+          />
         </StatRow>
       </section>
 
@@ -170,7 +178,9 @@ function Stats({
 
       <div className="mt-10">
         <List>
-          <LinkRow to={resultsPath(week)}>Results and test notes</LinkRow>
+          <LinkRow to={resultsPath(week)} icon="results">
+            Results
+          </LinkRow>
         </List>
       </div>
     </>

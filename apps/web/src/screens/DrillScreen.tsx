@@ -7,6 +7,8 @@ import { HowToGuide } from '../components/HowToGuide.tsx';
 import { ScoreInput } from '../components/ScoreInput.tsx';
 import { BackHeader } from '../components/ui/BackHeader.tsx';
 import { Button } from '../components/ui/Button.tsx';
+import { IconButton } from '../components/ui/IconButton.tsx';
+import { Icon } from '../components/ui/icons.tsx';
 import { cx } from '../components/ui/cx.ts';
 import { drillPath, finishPath, weekPath } from '../paths.ts';
 import { useProgress } from '../state/progress.tsx';
@@ -37,8 +39,16 @@ function DrillView({ week, session, sessionNumber, drill, step, timerKey }: Dril
 
   return (
     <div className="flex flex-col pb-12">
-      <BackHeader to={weekPath(week.number)} backLabel={`Back to week ${week.number}`}>
-        Session {sessionNumber}, drill {step} of {total}
+      <BackHeader
+        to={weekPath(week.number)}
+        backLabel={`Back to week ${week.number}`}
+        action={
+          <span className="text-sm font-semibold">
+            {step}/{total}
+          </span>
+        }
+      >
+        Session {sessionNumber}
       </BackHeader>
       <div className="mt-2 flex gap-1" role="img" aria-label={`Drill ${step} of ${total}`}>
         {session.drills.map((d, index) => (
@@ -56,8 +66,9 @@ function DrillView({ week, session, sessionNumber, drill, step, timerKey }: Dril
 
       {drill.coachingPoints && (
         <section className="mt-6" aria-labelledby="coaching">
-          <h2 id="coaching" className="text-sm text-mist">
-            Coaching points
+          <h2 id="coaching" className="flex items-center gap-1.5 text-sm text-mist">
+            <Icon name="tip" className="size-4" />
+            Tips
           </h2>
           <ul className="mt-2 space-y-1.5">
             {drill.coachingPoints.map((point) => (
@@ -88,15 +99,15 @@ function DrillView({ week, session, sessionNumber, drill, step, timerKey }: Dril
 
       <div className="mt-6 grid grid-cols-[auto_1fr] gap-3">
         {/* On the first drill, back leaves the session for the week. */}
-        <Button
+        <IconButton
+          icon="back"
+          label="Back"
           onClick={() =>
             navigate(
               step === 1 ? weekPath(week.number) : drillPath(week.number, session.id, step - 1),
             )
           }
-        >
-          Back
-        </Button>
+        />
         <Button
           variant="primary"
           className="text-lg"
@@ -109,6 +120,7 @@ function DrillView({ week, session, sessionNumber, drill, step, timerKey }: Dril
           }
         >
           {isLast ? 'Finish session' : 'Next drill'}
+          <Icon name={isLast ? 'tick' : 'arrow'} className="size-5" />
         </Button>
       </div>
     </div>
@@ -123,13 +135,17 @@ function Instructions({ drill }: { drill: Drill }) {
   return (
     <section className="mt-6 space-y-5">
       <div>
-        <h2 className="text-sm text-mist">
-          {diagram.kind === 'table' ? 'Place the balls' : 'Set up'}
+        <h2 className="flex items-center gap-1.5 text-sm text-mist">
+          <Icon name="setup" className="size-4" />
+          Set up
         </h2>
         <p className="mt-1">{drill.setup}</p>
       </div>
       <div>
-        <h2 className="text-sm text-mist">What to do</h2>
+        <h2 className="flex items-center gap-1.5 text-sm text-mist">
+          <Icon name="steps" className="size-4" />
+          Steps
+        </h2>
         <ol className="mt-2 space-y-2">
           {drill.steps.map((text, index) => (
             <li key={text} className="flex gap-3">
@@ -142,8 +158,9 @@ function Instructions({ drill }: { drill: Drill }) {
         </ol>
       </div>
       {showsPaths && (
-        <p className="text-sm text-mist">
-          Cue ball paths and zones are a guide; adjust slightly for your table.
+        <p className="flex items-center gap-1.5 text-sm text-mist">
+          <Icon name="info" className="size-4 shrink-0" />
+          Paths and zones are a guide.
         </p>
       )}
     </section>
