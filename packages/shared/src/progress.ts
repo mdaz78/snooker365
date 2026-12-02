@@ -19,8 +19,6 @@ export const sessionLogSchema = z.strictObject({
 });
 export type SessionLog = z.infer<typeof sessionLogSchema>;
 
-export const playerIdSchema = z.uuid();
-
 export interface Progress {
   /** Keyed by {@link scoreKey}. */
   scores: Record<string, number>;

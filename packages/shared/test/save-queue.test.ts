@@ -39,6 +39,25 @@ describe('createSaveQueue', () => {
     expect(task).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps changes made after the session ended and sends them on retry', async () => {
+    const { queue, settled } = setUp();
+    const task = vi
+      .fn<() => Promise<void>>()
+      .mockRejectedValueOnce(new ApiError(401, 'signed out'));
+    task.mockResolvedValue();
+    const next = vi.fn(async () => {});
+
+    queue.push(task);
+    queue.push(next);
+    await settled('signed-out');
+    expect(next).not.toHaveBeenCalled();
+
+    queue.retry();
+    await settled('saved');
+    expect(task).toHaveBeenCalledTimes(2);
+    expect(next).toHaveBeenCalledOnce();
+  });
+
   it('drops a change the server refuses and carries on', async () => {
     const { queue, settled } = setUp();
     const next = vi.fn(async () => {});
