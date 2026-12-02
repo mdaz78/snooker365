@@ -1,3 +1,82 @@
+/* Tailwind, the design tokens and the motion. See design/README.md for the rules. */
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@theme {
+  --color-ink: #0a1630;
+  --color-panel: #13234a;
+  --color-line: #2a3d6b;
+  --color-gold: #e8b64c;
+  --color-red: #c8102e;
+  --color-ice: #eef2fa;
+  --color-mist: #93a0bf;
+  /* Chart series, checked for colour blindness and contrast on ink. */
+  --color-series-match: #c98e28;
+  --color-series-practice: #5b9bff;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+
+  --animate-wipe: wipe 0.5s cubic-bezier(0.7, 0, 0.2, 1) both;
+  --animate-bump: bump 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fill: fill 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both 0.6s;
+  --animate-pop: pop 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  --animate-show: show 0.25s ease-out both;
+
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+  @keyframes bump {
+    35% {
+      transform: translateY(-10%) scale(1.08);
+    }
+  }
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0);
+    }
+  }
+  @keyframes show {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  body {
+    font-feature-settings: 'cv11', 'tnum';
+  }
+}
+
+/* A screen's panels wipe in once, one after another. Set --i on each. */
+@utility entrance {
+  animation: var(--animate-wipe);
+  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+}
+
+/* Big numbers and headlines: heavy and tight. */
+@utility headline {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
 :root {
   --background: #0d1b16;
   --card: #172b24;
@@ -8,7 +87,7 @@
   --info: #7cc4ff;
   --muted: #a9bdb3;
   --text: #f2f5f0;
-  --heading-font: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --heading-font: 'Inter Variable', system-ui, sans-serif;
   color-scheme: dark;
 }
 
@@ -21,7 +100,7 @@ body {
   background: var(--background);
   color: var(--text);
   font:
-    15px/1.45 Inter,
+    15px/1.45 'Inter Variable',
     system-ui,
     sans-serif;
 }
