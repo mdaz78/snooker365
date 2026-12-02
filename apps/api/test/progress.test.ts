@@ -2,22 +2,34 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { PLAYER_ID_HEADER } from '@snooker365/shared';
+import { PGlite } from '@electric-sql/pglite';
 import request from 'supertest';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
 import { programme } from '../src/programme/index.ts';
+import { createPostgresProgressStore } from '../src/progress/postgres-store.ts';
 import { createSqliteProgressStore } from '../src/progress/sqlite-store.ts';
+import type { ProgressStore } from '../src/progress/store.ts';
 
 const ALICE = '6f1c1a52-9a4e-4a57-9f0e-2d7a2b8f0c11';
 const BOB = '0b8e8a34-1f55-4f0a-8c0b-91f6f6a1d222';
 const SCORE_URL = '/api/progress/weeks/2/sessions/s2/drills/a';
 const LOG = { completed: true, minutes: 52, difficulty: 'Just right', notes: 'Felt good' };
 
-let app: ReturnType<typeof createApp>;
+// PGlite is PostgreSQL compiled to WebAssembly, so the Postgres store's SQL runs for real.
+const stores: [string, () => ProgressStore][] = [
+  ['SQLite', () => createSqliteProgressStore(':memory:')],
+  [
+    'PostgreSQL',
+    () => {
+      const db = new PGlite();
+      return createPostgresProgressStore(db, () => db.close());
+    },
+  ],
+];
 
-beforeEach(() => {
-  app = createApp({ programme, progressStore: createSqliteProgressStore(':memory:') });
-});
+let app: ReturnType<typeof createApp>;
+let store: ProgressStore;
 
 const as = (player: string) => ({
   get: () => request(app).get('/api/progress').set(PLAYER_ID_HEADER, player),
@@ -26,7 +38,14 @@ const as = (player: string) => ({
   delete: (url: string) => request(app).delete(url).set(PLAYER_ID_HEADER, player),
 });
 
-describe('progress API', () => {
+describe.each(stores)('progress API with %s', (_name, openStore) => {
+  beforeEach(() => {
+    store = openStore();
+    app = createApp({ programme, progressStore: store });
+  });
+
+  afterEach(() => store.close());
+
   it('starts empty', async () => {
     await as(ALICE).get().expect(200, { scores: {}, sessions: {} });
   });
@@ -104,17 +123,17 @@ describe('progress API', () => {
 });
 
 describe('SQLite store', () => {
-  it('keeps progress after a restart', () => {
+  it('keeps progress after a restart', async () => {
     const directory = mkdtempSync(path.join(tmpdir(), 'snooker365-'));
     const file = path.join(directory, 'progress.db');
     try {
       const first = createSqliteProgressStore(file);
-      first.saveScore(ALICE, { week: 1, sessionId: 's1', drillId: 'break' }, 19);
-      first.close();
+      await first.saveScore(ALICE, { week: 1, sessionId: 's1', drillId: 'break' }, 19);
+      await first.close();
 
       const second = createSqliteProgressStore(file);
-      expect(second.getProgress(ALICE).scores).toEqual({ 'w1.s1.break': 19 });
-      second.close();
+      expect((await second.getProgress(ALICE)).scores).toEqual({ 'w1.s1.break': 19 });
+      await second.close();
     } finally {
       rmSync(directory, { recursive: true, force: true });
     }

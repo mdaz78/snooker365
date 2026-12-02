@@ -57,7 +57,7 @@ export function createSqliteProgressStore(filename: string): ProgressStore {
   const deleteWeekLogs = db.prepare('DELETE FROM session_logs WHERE player_id = ? AND week = ?');
 
   return {
-    getProgress(playerId) {
+    async getProgress(playerId) {
       const progress = emptyProgress();
       for (const row of selectScores.all(playerId) as unknown as ScoreRow[]) {
         progress.scores[scoreKey(row.week, row.session_id, row.drill_id)] = row.value;
@@ -74,12 +74,12 @@ export function createSqliteProgressStore(filename: string): ProgressStore {
       return progress;
     },
 
-    saveScore(playerId, { week, sessionId, drillId }, value) {
+    async saveScore(playerId, { week, sessionId, drillId }, value) {
       if (value === null) deleteScore.run(playerId, week, sessionId, drillId);
       else upsertScore.run(playerId, week, sessionId, drillId, value);
     },
 
-    saveSessionLog(playerId, { week, sessionId }, log) {
+    async saveSessionLog(playerId, { week, sessionId }, log) {
       upsertLog.run(
         playerId,
         week,
@@ -91,7 +91,7 @@ export function createSqliteProgressStore(filename: string): ProgressStore {
       );
     },
 
-    resetWeek(playerId, week) {
+    async resetWeek(playerId, week) {
       db.exec('BEGIN');
       try {
         deleteWeekScores.run(playerId, week);
@@ -103,6 +103,8 @@ export function createSqliteProgressStore(filename: string): ProgressStore {
       }
     },
 
-    close: () => db.close(),
+    async close() {
+      db.close();
+    },
   };
 }

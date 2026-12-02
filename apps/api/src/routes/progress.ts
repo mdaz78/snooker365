@@ -15,18 +15,18 @@ export function progressRouter(programme: Programme, store: ProgressStore) {
     next();
   });
 
-  router.get('/', (_req, res) => {
-    res.json(store.getProgress(res.locals.playerId));
+  router.get('/', async (_req, res) => {
+    res.json(await store.getProgress(res.locals.playerId));
   });
 
-  router.put('/weeks/:week/sessions/:sessionId/drills/:drillId', (req, res) => {
+  router.put('/weeks/:week/sessions/:sessionId/drills/:drillId', async (req, res) => {
     const { week: number, sessionId, drillId } = req.params;
     const { week, session, drill } = findDrill(programme, number, sessionId, drillId);
     const { value } = scoreInputSchema.parse(req.body);
     if (value !== null && value > drill.score.max) {
       throw new HttpError(400, `The highest score for this drill is ${drill.score.max}`);
     }
-    store.saveScore(
+    await store.saveScore(
       res.locals.playerId,
       { week: week.number, sessionId: session.id, drillId: drill.id },
       value,
@@ -34,16 +34,20 @@ export function progressRouter(programme: Programme, store: ProgressStore) {
     res.sendStatus(204);
   });
 
-  router.put('/weeks/:week/sessions/:sessionId', (req, res) => {
+  router.put('/weeks/:week/sessions/:sessionId', async (req, res) => {
     const { week, session } = findSession(programme, req.params.week, req.params.sessionId);
     const log = sessionLogSchema.parse(req.body);
-    store.saveSessionLog(res.locals.playerId, { week: week.number, sessionId: session.id }, log);
+    await store.saveSessionLog(
+      res.locals.playerId,
+      { week: week.number, sessionId: session.id },
+      log,
+    );
     res.sendStatus(204);
   });
 
-  router.delete('/weeks/:week', (req, res) => {
+  router.delete('/weeks/:week', async (req, res) => {
     const week = findWeek(programme, req.params.week);
-    store.resetWeek(res.locals.playerId, week.number);
+    await store.resetWeek(res.locals.playerId, week.number);
     res.sendStatus(204);
   });
 
