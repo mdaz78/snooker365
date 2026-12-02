@@ -72,3 +72,21 @@ player's current name and picture, so friends see them as the account shows them
 | `DELETE /play/friends/:id`        | Ends the friendship for both players. `204`            |
 | `GET /play/invites/:code`         | `Invite`: who sent it, and whether you are friends     |
 | `POST /play/invites/:code/accept` | Makes you friends both ways. `204`; `400` for your own |
+
+### Games
+
+Shots are defined in `packages/shared/src/play/scoring.ts` and checked with `shotSchema`
+([0021](decisions/0021-scoring-and-live-games.md)). Every change sends the `version` it was made
+on; if the game has moved on, the answer is `409`.
+
+| Method and path                | Body                    | Returns                             |
+| ------------------------------ | ----------------------- | ----------------------------------- |
+| `GET /play/games`              |                         | `GameLists`: `live` and `recent`    |
+| `POST /play/games`             | `{ playerIds, bestOf }` | `201` and the `Game`                |
+| `GET /play/games/:id?since=:v` |                         | The `Game`, or `204` if still `v`   |
+| `POST /play/games/:id/shots`   | `{ shot, version }`     | The `Game`; `400` for a shot not on |
+| `POST /play/games/:id/undo`    | `{ version }`           | The `Game`                          |
+| `PUT /play/games/:id/scorer`   | `{ scorerId, version }` | The `Game`; only to a player        |
+
+Only the scorer may change a game (`403` otherwise). Players and their friends may read it; anyone
+else gets `404`.

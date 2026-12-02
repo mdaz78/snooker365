@@ -6,7 +6,9 @@ import { SaveBanner } from './components/SaveBanner.tsx';
 import { DrillScreen } from './screens/DrillScreen.tsx';
 import { FinishScreen } from './screens/FinishScreen.tsx';
 import { CurrentWeekRedirect, HomeScreen } from './screens/HomeScreen.tsx';
+import { LiveGameBar } from './components/play/LiveGameBar.tsx';
 import { FriendsScreen } from './screens/play/FriendsScreen.tsx';
+import { GameScreen } from './screens/play/GameScreen.tsx';
 import { InviteScreen } from './screens/play/InviteScreen.tsx';
 import { PlayScreen } from './screens/play/PlayScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
@@ -38,6 +40,7 @@ export function App({ api, auth }: { api: ApiClient; auth: AuthClient }) {
                 <Route path="/profile" element={<ProfileScreen />} />
                 <Route path="/play" element={<PlayScreen />} />
                 <Route path="/play/friends" element={<FriendsScreen />} />
+                <Route path="/play/games/:id" element={<GameScreen />} />
                 <Route path="/invite/:code" element={<InviteScreen />} />
                 <Route
                   path="/weeks/:week/sessions/:sessionId/drills/:step"
@@ -46,6 +49,7 @@ export function App({ api, auth }: { api: ApiClient; auth: AuthClient }) {
                 <Route path="/weeks/:week/sessions/:sessionId/finish" element={<FinishScreen />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              <LiveGameBar />
             </ProgressProvider>
           </SignedIn>
         </main>

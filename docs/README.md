@@ -32,3 +32,4 @@ record and mark the old one as replaced.
 | [0018](decisions/0018-google-sign-in.md)                               | Players sign in with Google, through Better Auth     |
 | [0019](decisions/0019-design-system.md)                                | A broadcast look, styled with Tailwind               |
 | [0020](decisions/0020-friends-by-invite-link.md)                       | Friends join by invite link; one SQL store for Play  |
+| [0021](decisions/0021-scoring-and-live-games.md)                       | A game is its list of shots, watched by polling      |

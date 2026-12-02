@@ -4,7 +4,7 @@ import type { AuthClient, Session } from '../src/state/auth.tsx';
 
 /** A stand-in for Better Auth. Signing out really ends the session, so screens update. */
 export function createFakeAuth({ signedIn = true } = {}) {
-  let session: Session | null = signedIn ? { user: { name: 'Alice Archer' } } : null;
+  let session: Session | null = signedIn ? { user: { id: 'alice', name: 'Alice Archer' } } : null;
   const listeners = new Set<() => void>();
   const subscribe = (listener: () => void) => {
     listeners.add(listener);
