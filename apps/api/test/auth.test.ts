@@ -2,7 +2,7 @@ import { getMigrations } from 'better-auth/db/migration';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
-import { appAuth, migrateAuth } from '../src/auth.ts';
+import { appAuth, appOrigins, migrateAuth } from '../src/auth.ts';
 import { programme } from '../src/programme/index.ts';
 import { openStorage } from '../src/storage.ts';
 
@@ -83,5 +83,25 @@ describe('the sign-in return address on preview deployments', () => {
   it('refuses any other host', async () => {
     const response = await startSignIn('evil.example.com');
     expect(response.status).toBeGreaterThanOrEqual(400);
+  });
+});
+
+describe('signing in from the phone app', () => {
+  const startSignIn = (callbackURL: string) =>
+    request(app).post('/api/auth/sign-in/social').send({ provider: 'google', callbackURL });
+
+  it('returns to the app', async () => {
+    const response = await startSignIn('snooker365:///').expect(200);
+    expect(new URL(response.body.url).hostname).toBe('accounts.google.com');
+  });
+
+  // Better Auth turns away other return addresses itself, but not while tests run, so the list of
+  // trusted addresses is what is checked here.
+  it('trusts Expo Go only while developing', () => {
+    expect(appOrigins({ NODE_ENV: 'development' })).toContain('exp://**');
+    expect(appOrigins({ NODE_ENV: 'production', VERCEL_ENV: 'preview' })).toContain('exp://**');
+    expect(appOrigins({ NODE_ENV: 'production', VERCEL_ENV: 'production' })).toEqual([
+      'snooker365://',
+    ]);
   });
 });

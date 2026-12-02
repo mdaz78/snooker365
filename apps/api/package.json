@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@better-auth/expo": "^1.7.29",
     "@snooker365/shared": "*",
     "@vercel/functions": "^3.12.0",
     "better-auth": "^1.7.29",
