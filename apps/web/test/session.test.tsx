@@ -32,7 +32,7 @@ describe('a session', () => {
     fireEvent.change(screen.getByLabelText('MINUTES IT REALLY TOOK'), { target: { value: '48' } });
     press('Save session');
 
-    expect(await screen.findByText('1 of 3 sessions done. Each is under 1 hour.')).toBeTruthy();
+    expect(await screen.findByRole('img', { name: '1 of 3 sessions done' })).toBeTruthy();
     await vi.waitFor(() =>
       expect(api.saveSessionLog).toHaveBeenCalledWith(2, 's1', {
         completed: true,

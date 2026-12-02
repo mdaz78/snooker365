@@ -41,7 +41,7 @@ function FinishView({ week, session, sessionNumber }: SessionContext) {
   }
 
   return (
-    <>
+    <div className="legacy flex flex-col gap-3.5">
       <header className="row">
         <Link className="button" to={weekPath(week.number)}>
           Home
@@ -112,6 +112,6 @@ function FinishView({ week, session, sessionNumber }: SessionContext) {
           </button>
         </div>
       </form>
-    </>
+    </div>
   );
 }

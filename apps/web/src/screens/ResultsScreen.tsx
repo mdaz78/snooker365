@@ -30,7 +30,7 @@ export function ResultsScreen() {
   if (!isWeekNumber(week)) return <Navigate to="/" replace />;
 
   return (
-    <>
+    <div className="legacy flex flex-col gap-3.5">
       <header className="row">
         <Link className="button" to={weekPath(week)}>
           Home
@@ -43,7 +43,7 @@ export function ResultsScreen() {
         <LoadState failed={failed} onRetry={retry} />
       )}
       <ResetWeek week={week} />
-    </>
+    </div>
   );
 }
 

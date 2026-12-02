@@ -26,6 +26,6 @@ describe('results screen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Tap again to erase week 2' }));
     await vi.waitFor(() => expect(api.resetWeek).toHaveBeenCalledWith(2));
-    expect(await screen.findByText('NOT TAKEN')).toBeTruthy();
+    expect(await screen.findByText('Not taken')).toBeTruthy();
   });
 });

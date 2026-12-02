@@ -32,7 +32,7 @@ function DrillView({ week, session, sessionNumber, drill, step, timerKey }: Dril
   const isLast = step === total;
 
   return (
-    <>
+    <div className="legacy flex flex-col gap-3.5">
       <header className="row">
         <Link className="button" to={weekPath(week.number)}>
           Home
@@ -86,7 +86,7 @@ function DrillView({ week, session, sessionNumber, drill, step, timerKey }: Dril
           {isLast ? 'Finish session' : 'Next drill'}
         </button>
       </div>
-    </>
+    </div>
   );
 }
 

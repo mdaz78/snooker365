@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { createFakeApi } from './fake-api.ts';
 import { renderApp } from './render-app.tsx';
@@ -14,13 +14,23 @@ describe('home screen', () => {
     renderApp(api);
 
     expect(await screen.findByText('Title of week 2')).toBeTruthy();
-    expect(screen.getByText('3 of 156 sessions')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Next session.*Learn.*Start/ })).toBeTruthy();
+  });
+
+  it('opens any week from the all-weeks sheet', async () => {
+    renderApp(createFakeApi());
+    fireEvent.click(await screen.findByRole('button', { name: /Week 1 of 52/ }));
+
+    fireEvent.click(screen.getByRole('link', { name: 'Week 13, gate test' }));
+    expect(await screen.findByText('Title of week 13')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Week 13, gate test' })).toBeNull();
   });
 
   it('shows the weekly test result and what to do about it', async () => {
     renderApp(createFakeApi({ scores: { 'w4.s3.tA': 2 }, sessions: {} }), '/weeks/4');
 
-    expect(await screen.findByText('NOT YET')).toBeTruthy();
+    expect(await screen.findByText('Not yet')).toBeTruthy();
     expect(screen.getByText('Long pot: 6 of 10')).toBeTruthy();
     expect(screen.getByText('Repeat this week before moving on.')).toBeTruthy();
   });
