@@ -7,6 +7,7 @@ import {
   minimumFoul,
   pointsRemaining,
   replay,
+  frameLead,
   snookersRequired,
   ShotError,
   type Ball,
@@ -116,6 +117,15 @@ describe('scoring a frame', () => {
     // 122 against 0 with 25 left: 97 more than is on the table, so 25 snookers of 4.
     expect(snookersRequired(frame, 1)).toBe(25);
     expect(snookersRequired(frame, 0)).toBe(0);
+  });
+
+  it('says who is ahead and by how much', () => {
+    expect(frameLead(currentFrame(replay(1, [])))).toBeNull();
+    expect(frameLead(currentFrame(replay(1, [pot('red'), pot('black')])))).toEqual({
+      side: 0,
+      by: 8,
+    });
+    expect(frameLead(currentFrame(replay(1, [miss, pot('red')])))).toEqual({ side: 1, by: 1 });
   });
 
   it('lets the player at the table concede', () => {

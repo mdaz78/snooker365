@@ -121,6 +121,13 @@ export function pointsRemaining(frame: FrameState): number {
   return frame.reds * 8 + 27 + (frame.colourOn ? 7 : 0);
 }
 
+/** Who is ahead in the frame and by how much, as the TV graphics show it; `null` when level. */
+export function frameLead(frame: FrameState): { side: Side; by: number } | null {
+  const [a, b] = frame.scores;
+  if (a === b) return null;
+  return a > b ? { side: 0, by: a - b } : { side: 1, by: b - a };
+}
+
 /** How many snookers a player needs before they can win the frame; 0 when they can still win. */
 export function snookersRequired(frame: FrameState, side: Side): number {
   const deficit = frame.scores[other(side)] - frame.scores[side] - pointsRemaining(frame);

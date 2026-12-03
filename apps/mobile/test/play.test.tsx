@@ -101,6 +101,8 @@ describe('Play on the phone', () => {
     await press('Foul');
     await press('4 points');
     expect(await screen.findByLabelText(/^Bob Baker: 4/)).toBeTruthy();
+    expect(screen.getByLabelText('Bob Baker ahead by 4')).toBeTruthy();
+    expect(screen.getByLabelText('Remaining: 147')).toBeTruthy();
 
     await press('More');
     await press('Fix the score');
