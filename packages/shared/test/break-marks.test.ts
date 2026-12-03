@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { breakFactor, scaleBreakMark } from '../src/break-marks.ts';
+import { breakFactor, breakTargetsLine, scaleBreakMark } from '../src/break-marks.ts';
 
 describe('scaleBreakMark', () => {
   it('keeps the written mark for a player at or below the starting point', () => {
@@ -39,5 +39,14 @@ describe('scaleBreakMark', () => {
   it('scales only the break that must be made after a head start', () => {
     expect(scaleBreakMark(74, 20, { startsAt: 50 })).toBe(74);
     expect(scaleBreakMark(74, 40, { startsAt: 50 })).toBe(100);
+  });
+});
+
+describe('breakTargetsLine', () => {
+  it('says where the targets start', () => {
+    expect(breakTargetsLine(0)).toBe('Your break targets start at 20 and build towards a century.');
+    expect(breakTargetsLine(35)).toBe(
+      'Your break targets start at 35 and build towards a century.',
+    );
   });
 });

@@ -42,3 +42,9 @@ export function scaleBreakMark(
   const scaled = Math.min(most, Math.round((needed * factor) / 5) * 5);
   return startsAt + Math.max(needed, scaled);
 }
+
+/** What a highest break means for the player's targets, for the line under the break input. */
+export function breakTargetsLine(highestBreak: number): string {
+  const first = scaleBreakMark(BASELINE_BREAK, highestBreak, { week: 2 });
+  return `Your break targets start at ${first} and build towards a century.`;
+}

@@ -1,3 +1,4 @@
+import { newPlayer } from '@snooker365/fakes';
 import { emptyProgress, type Progress } from '@snooker365/shared';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
@@ -117,6 +118,38 @@ describe('the phone app', () => {
     const player = await screen.findByTestId('video-player');
     expect(player.props.source.html).toContain('youtube-nocookie.com/embed/abcdefghijk');
     expect(screen.getByRole('link', { name: 'Open on YouTube: A lesson' })).toBeTruthy();
+  });
+
+  it('walks a new player through onboarding, then saves their highest break', async () => {
+    await openApp({ progress: newPlayer() });
+
+    expect(await screen.findByRole('header', { name: '52 weeks to a century' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('header', { name: 'How a session works' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Skip' }));
+
+    expect(screen.getByRole('header', { name: "What's your highest break?" })).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Highest break'), '35');
+    expect(
+      screen.getByText('Your break targets start at 35 and build towards a century.'),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Start week 1' }));
+    await settle();
+
+    expect(await screen.findByText('Title of week 1')).toBeTruthy();
+    await waitFor(() => expect(mockApp.api.saveHighestBreak).toHaveBeenCalledWith(35));
+    expect(mockApp.api.getWeek).toHaveBeenLastCalledWith(1, 35);
+  });
+
+  it('changes the highest break from Profile', async () => {
+    await openApp({ at: '/profile' });
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Change' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'One more' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    await settle();
+
+    await waitFor(() => expect(mockApp.api.saveHighestBreak).toHaveBeenCalledWith(21));
   });
 
   it('copies the results and resets a week only on the second tap', async () => {

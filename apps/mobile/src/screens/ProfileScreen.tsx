@@ -14,7 +14,8 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { BreakChart } from '../components/practice/BreakChart.tsx';
 import { BackHeader } from '../components/ui/BackHeader.tsx';
-import { IconButton } from '../components/ui/Button.tsx';
+import { HighestBreakInput } from '../components/onboarding/HighestBreakInput.tsx';
+import { Button, IconButton } from '../components/ui/Button.tsx';
 import { cn } from '../components/ui/cn.ts';
 import { Entrance } from '../components/ui/Entrance.tsx';
 import { LinkRow, List } from '../components/ui/List.tsx';
@@ -22,6 +23,7 @@ import { Milestones } from '../components/ui/Milestones.tsx';
 import { LoadState } from '../components/ui/LoadState.tsx';
 import { Screen } from '../components/ui/Screen.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
+import { Sheet } from '../components/ui/Sheet.tsx';
 import { Stat, StatRow } from '../components/ui/Stat.tsx';
 import { Tag } from '../components/ui/Tag.tsx';
 import { Text } from '../components/ui/Text.tsx';
@@ -92,6 +94,50 @@ function Identity() {
   );
 }
 
+/** The break the player's targets are set from, and a way to change it. */
+function TargetsFrom() {
+  const { progress, saveHighestBreak } = useProgress();
+  const saved = progress.highestBreak ?? 0;
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState(saved);
+
+  return (
+    <View className="mt-2 flex-row items-center justify-between gap-4 bg-panel px-4 py-3">
+      <Text className="flex-1">
+        Targets set from a break of{' '}
+        <Text className="font-sans-extrabold">{saved || 'not sure'}</Text>
+      </Text>
+      <Button
+        variant="quiet"
+        onPress={() => {
+          setValue(saved);
+          setOpen(true);
+        }}
+      >
+        Change
+      </Button>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Your highest break">
+        <Text className="text-mist">
+          Your break targets follow this number, including weeks you've already played.
+        </Text>
+        <View className="mt-6">
+          <HighestBreakInput value={value} onChange={setValue} />
+        </View>
+        <Button
+          variant="primary"
+          className="mt-8"
+          onPress={() => {
+            saveHighestBreak(value);
+            setOpen(false);
+          }}
+        >
+          Save
+        </Button>
+      </Sheet>
+    </View>
+  );
+}
+
 function Stats({
   summaries,
   weeks,
@@ -131,6 +177,7 @@ function Stats({
             </Text>
           </View>
         </Entrance>
+        <TargetsFrom />
       </View>
 
       {stats.breaksByWeek.length > 1 && (
