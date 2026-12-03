@@ -1,17 +1,8 @@
-import { BASELINE_BREAK, scaleBreakMark } from '@snooker365/shared';
+import { breakTargetsLine } from '@snooker365/shared';
 import { useId } from 'react';
 
 const stepper =
   'grid size-14 place-items-center bg-panel text-3xl font-bold transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-gold';
-
-/** What the break means for the player's targets, worded for the line under the input. */
-export function targetsLine(highestBreak: number): string {
-  if (highestBreak <= BASELINE_BREAK) {
-    return `Your break targets start at ${BASELINE_BREAK} and build towards a century.`;
-  }
-  const first = scaleBreakMark(BASELINE_BREAK, highestBreak, { week: 2 });
-  return `Your break targets start at ${first} and build towards a century.`;
-}
 
 /** The player's highest break, with buttons for one more or one less. */
 export function HighestBreakInput({
@@ -58,7 +49,7 @@ export function HighestBreakInput({
         </button>
       </div>
       <p className="mt-3 text-center text-mist" aria-live="polite">
-        {targetsLine(value)}
+        {breakTargetsLine(value)}
       </p>
     </div>
   );
