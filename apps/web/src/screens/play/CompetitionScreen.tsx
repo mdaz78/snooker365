@@ -2,9 +2,9 @@ import {
   FORMAT_NAMES,
   QUALIFIERS_PER_GROUP,
   firstName,
+  roundName,
   viewCompetition,
   type Competition,
-  type CompetitionDetail,
   type CompetitionView,
   type Fixture,
   type GameSummary,
@@ -13,7 +13,7 @@ import {
   gamePath,
   playPath,
 } from '@snooker365/shared';
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { LoadState } from '../../components/LoadState.tsx';
 import { Avatar } from '../../components/ui/Avatar.tsx';
@@ -22,39 +22,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { cx } from '../../components/ui/cx.ts';
 import { Icon } from '../../components/ui/icons.tsx';
 import { Sheet } from '../../components/ui/Sheet.tsx';
-import { useApi, useAuth } from '@snooker365/client';
-
-/** How often an open table checks for results from other phones. */
-export const REFRESH_MS = 5000;
-
-/** Keeps a competition up to date while it is on screen. */
-function useCompetition(id: string) {
-  const api = useApi();
-  const [detail, setDetail] = useState<CompetitionDetail>();
-  const [failed, setFailed] = useState(false);
-
-  const load = useCallback(
-    () =>
-      api.getCompetition(id).then(
-        (next) => {
-          setDetail(next);
-          setFailed(false);
-        },
-        () => setFailed(true),
-      ),
-    [api, id],
-  );
-
-  useEffect(() => {
-    void load();
-    const timer = setInterval(() => {
-      if (document.visibilityState === 'visible') void load();
-    }, REFRESH_MS);
-    return () => clearInterval(timer);
-  }, [load]);
-
-  return { detail, failed: failed && !detail, retry: () => void load() };
-}
+import { useApi, useAuth, useCompetition } from '@snooker365/client';
 
 /** A tournament or evening tally: the champion, the table, the matches and the bracket. */
 export function CompetitionScreen() {
@@ -73,7 +41,13 @@ export function CompetitionScreen() {
   return <CompetitionBody detail={detail} me={me} />;
 }
 
-function CompetitionBody({ detail, me }: { detail: CompetitionDetail; me: string }) {
+function CompetitionBody({
+  detail,
+  me,
+}: {
+  detail: NonNullable<ReturnType<typeof useCompetition>['detail']>;
+  me: string;
+}) {
   const { competition, games } = detail;
   const view = viewCompetition(competition, games);
   const names = new Map(competition.players.map((p) => [p.id, p]));
@@ -255,18 +229,6 @@ function Rounds({
       ))}
     </div>
   );
-}
-
-/** Knockout rounds are named from the final backwards. */
-export function roundName(round: number, rounds: number) {
-  const fromEnd = rounds - round;
-  return fromEnd === 0
-    ? 'Final'
-    : fromEnd === 1
-      ? 'Semi-finals'
-      : fromEnd === 2
-        ? 'Quarter-finals'
-        : `Round ${round}`;
 }
 
 function Bracket({

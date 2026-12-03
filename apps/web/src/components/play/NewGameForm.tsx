@@ -1,12 +1,11 @@
 import {
   BEST_OF,
-  FORMAT_NAMES,
+  choiceName,
+  describeChoice,
   firstName,
   formatsFor,
-  framesToWin,
-  planCompetition,
   type BestOf,
-  type Format,
+  type GameChoice as Choice,
   type Me,
   type Player,
   competitionPath,
@@ -19,53 +18,6 @@ import { Avatar } from '../ui/Avatar.tsx';
 import { Button } from '../ui/Button.tsx';
 import { cx } from '../ui/cx.ts';
 import { Icon } from '../ui/icons.tsx';
-
-/** A frame takes about this long between club players. */
-export const MINUTES_PER_FRAME = 25;
-
-const hours = (minutes: number) => Math.round((minutes / 60) * 2) / 2;
-
-export const duration = (minutes: number) => {
-  if (minutes < 60) return `${Math.round(minutes / 5) * 5} min`;
-  const h = hours(minutes);
-  return `${h} hour${h === 1 ? '' : 's'}`;
-};
-
-/** Such as "1.5 to 2 hours", or one length when both ends round the same. */
-export const durationRange = (least: number, most: number) => {
-  if (least < 60 || duration(least) === duration(most)) return duration(most);
-  return `${hours(least)} to ${duration(most)}`;
-};
-
-/** A plain game between two, or a competition. */
-type Choice = 'frame' | 'match' | Format;
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
-/** What the chosen format means, worked out for the player. */
-function describe(choice: Choice, players: number, bestOf: BestOf, breaker: string) {
-  if (choice === 'frame') return `${breaker} to break. About ${duration(MINUTES_PER_FRAME)}.`;
-  if (choice === 'match') {
-    const least = framesToWin(bestOf);
-    return `${breaker} to break. First to ${least} frames, about ${durationRange(least * MINUTES_PER_FRAME, bestOf * MINUTES_PER_FRAME)}.`;
-  }
-  if (choice === 'tally') {
-    return 'Play as many frames as you like, against anyone here. The table keeps count.';
-  }
-  const plan = planCompetition(choice, players, bestOf);
-  const time = durationRange(
-    plan.frames[0] * MINUTES_PER_FRAME,
-    plan.frames[1] * MINUTES_PER_FRAME,
-  );
-  const parts = [
-    choice === 'groups'
-      ? `Groups of ${plan.groups.join(' and ')}, top two go through.`
-      : 'The draw is random.',
-    `${plural(plan.matches, 'match', 'matches')} over ${plural(plan.rounds, 'round')}${plan.byes ? `, ${plural(plan.byes, 'bye')}` : ''}.`,
-    `About ${time} on one table.`,
-  ];
-  return parts.join(' ');
-}
 
 const choiceClass =
   'min-h-12 px-3 font-semibold ring-1 ring-line transition-colors aria-pressed:bg-ice aria-pressed:text-ink aria-pressed:ring-ice focus-visible:outline-2 focus-visible:outline-gold';
@@ -185,11 +137,7 @@ export function NewGameForm({ me, friends }: { me: Me; friends: Player[] }) {
                 onClick={() => setChoice(option)}
                 className={choiceClass}
               >
-                {option === 'frame'
-                  ? 'Single frame'
-                  : option === 'match'
-                    ? 'Match'
-                    : FORMAT_NAMES[option]}
+                {choiceName(option)}
               </button>
             ))}
           </div>
@@ -222,7 +170,7 @@ export function NewGameForm({ me, friends }: { me: Me; friends: Player[] }) {
 
       {ready && length !== null && choice !== null && (
         <p className="mt-6 text-sm" role="status">
-          {describe(choice, picked.length, length, nameOf(picked[0]!))}
+          {describeChoice(choice, picked.length, length, nameOf(picked[0]!))}
         </p>
       )}
       {error && (
