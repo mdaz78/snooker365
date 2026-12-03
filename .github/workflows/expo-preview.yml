@@ -22,5 +22,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # Vercel skips a commit it has already deployed, and main's commit was just deployed to
+      # production. An empty commit on top gives the preview something new to build. It carries
+      # the author of main's latest commit, because Vercel builds only commits by its members.
       - name: Copy main to the preview branch
-        run: git push --force origin HEAD:refs/heads/feat-mobile-foundations
+        run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git commit --allow-empty -m "chore: refresh the Expo Go preview from main"
+          git push --force origin HEAD:refs/heads/feat-mobile-foundations
