@@ -16,6 +16,31 @@ export const TECHNIQUES = {
       { youtubeId: '3PJQMCh0f0U', title: 'The Snooker Stance - World Snooker Coach Lessons' },
     ],
   },
+  /** The stance on its own, with no balls on the table. */
+  walkin: {
+    steps: [
+      'Stand behind the line and look along it.',
+      'Right foot on the line, left foot forward and out (mirror if left-handed).',
+      'Go down in one movement, chin on the cue.',
+      'Hold still for two seconds, then stand up and go again.',
+    ],
+    videos: [
+      { youtubeId: '3PJQMCh0f0U', title: 'The Snooker Stance - World Snooker Coach Lessons' },
+    ],
+  },
+  /** Cueing along a line on the cloth, with no balls on the table. */
+  lineCueing: {
+    steps: [
+      'Bridge on the baulk line so the cue lies along it.',
+      'Take two or three smooth feathers, tip just above the line.',
+      'Pause, draw back slowly, then push through.',
+      'Finish with the cue still over the line and hold still.',
+    ],
+    videos: [
+      { youtubeId: 'lDgEBIKQJI8', title: 'Snooker Cue Action - Snooker Coaching Lesson' },
+      { youtubeId: '6HjCB6s0txY', title: 'The "pause": Is it magic?' },
+    ],
+  },
   grip: {
     steps: [
       'Spread the bridge fingers and press the pads into the cloth.',
@@ -486,7 +511,7 @@ export const TECHNIQUES = {
     steps: [
       'Picture the target ball the same distance beyond the cushion.',
       'Aim at that mirror image and note the point where you meet the cushion.',
-      'Play plain ball at medium pace. Hard shots rebound differently.',
+      'Play plain ball at a steady pace. Hard shots rebound differently.',
       'If you miss, move the cushion point by the amount you missed and halve it.',
     ],
     videos: [

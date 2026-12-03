@@ -376,7 +376,7 @@ export const BREAK_BUILDING: TeachingWeek[] = [
       'A good safety leaves distance and cover.',
       'Thin contact sends the cue ball back to baulk.',
     ],
-    techniques: ['safety', 'safety'],
+    techniques: ['safety', 'long'],
     drills: [
       countDrill(
         'Thin safety to baulk',

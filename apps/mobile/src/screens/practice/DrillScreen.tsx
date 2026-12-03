@@ -92,7 +92,7 @@ function DrillView({ week, session, sessionNumber, drill, step, timerKey }: Dril
       )}
 
       <View className="mt-6">
-        <HowToGuide howTo={drill.howTo} defaultOpen={session.id === 's1'} />
+        <HowToGuide key={drill.id} howTo={drill.howTo} defaultOpen={session.id === 's1'} />
       </View>
 
       <View className="mt-6">

@@ -27,7 +27,7 @@ const drill = (
 ): PlannedDrill => ({ id, name, minutes, technique, diagram, ...rest });
 
 const walkIn = (minutes: number) =>
-  drill('walk', 'Walk-in routine', minutes, 'stance', stance, {
+  drill('walk', 'Walk-in routine', minutes, 'walkin', stance, {
     setup: 'No balls needed. Pick a line to a pocket. (Left-handers: mirror the picture.)',
     steps: [
       'Stand behind the line and look along it.',
@@ -39,7 +39,7 @@ const walkIn = (minutes: number) =>
   });
 
 const baulkCueing = () =>
-  drill('baulk', 'Baulk line cueing', 5, 'cueing', baulkLine, {
+  drill('baulk', 'Baulk line cueing', 5, 'lineCueing', baulkLine, {
     setup: 'No balls. Rest the cue over the baulk line.',
     steps: ['3 sets of 20 slow swings.', 'Keep the cue over the line. Grip relaxed, head still.'],
     score: count('Sets completed', 3),
@@ -111,8 +111,8 @@ export const WEEK_1 = {
         }),
         drill('film', 'Film and check', 5, 'stance', camera, {
           setup:
-            'Phone on a stand in front of you, facing along the cue. Keep it clear of the ball path.',
-          steps: ['Film three shots.', 'Check that head and body stay still.'],
+            'Set up the short straight pot again. Phone on a stand in front of you, facing along the cue, clear of the ball path.',
+          steps: ['Film three pots.', 'Check that head and body stay still.'],
           score: yesNo('Did your head and body stay still?'),
         }),
       ],
@@ -141,8 +141,8 @@ export const WEEK_1 = {
           pass: { type: 'score', min: 8 },
         }),
         drill('tFilm', 'Test 3: stillness on film', 5, 'stance', camera, {
-          setup: 'Phone in front of you, clear of the ball path.',
-          steps: ['Film one shot. Pass if head and body stay still until the ball stops.'],
+          setup: 'Set up the short straight pot. Phone in front of you, clear of the ball path.',
+          steps: ['Film one pot. Pass if head and body stay still until the ball stops.'],
           score: yesNo('Pass?'),
           pass: { type: 'score', min: 1 },
         }),

@@ -1,12 +1,12 @@
-import type { HowTo, Video } from '@snooker365/shared';
-import { Linking, Pressable, View } from 'react-native';
+import type { HowTo } from '@snooker365/shared';
+import { useState } from 'react';
+import { View } from 'react-native';
 import { RollPicture } from '../diagrams/RollPicture.tsx';
 import { StrikePicture } from '../diagrams/StrikePicture.tsx';
 import { cn } from '../ui/cn.ts';
-import { colours } from '../ui/colours.ts';
-import { Icon } from '../ui/Icon.tsx';
 import { Disclosure } from '../ui/List.tsx';
 import { Text } from '../ui/Text.tsx';
+import { VideoPlayer } from './VideoPlayer.tsx';
 
 const LEVELS = [1, 2, 3, 4, 5];
 
@@ -25,27 +25,10 @@ function PaceMeter({ pace }: { pace: number }) {
   );
 }
 
-/** A tutorial video. It opens in the YouTube app, or the browser without it. */
-function VideoLink({ video }: { video: Video }) {
-  return (
-    <Pressable
-      accessibilityRole="link"
-      accessibilityLabel={`Play tutorial on YouTube: ${video.title}`}
-      onPress={() => void Linking.openURL(`https://www.youtube.com/watch?v=${video.youtubeId}`)}
-      className="min-h-14 flex-row items-center gap-4 bg-panel px-4 py-3 active:bg-line"
-    >
-      <View className="size-9 items-center justify-center bg-red">
-        <Icon name="play" size={16} filled />
-      </View>
-      <Text className="flex-1 font-sans-semibold">{video.title}</Text>
-      <Icon name="external" size={16} colour={colours.mist} />
-    </Pressable>
-  );
-}
-
 /** How to play the shot, followed by tutorial videos. */
 export function HowToGuide({ howTo, defaultOpen }: { howTo: HowTo; defaultOpen: boolean }) {
   const { strike, pace, straightShotRoll, effect, steps, videos } = howTo;
+  const [playing, setPlaying] = useState<string>();
   return (
     <View>
       <View className="border-t border-line">
@@ -84,7 +67,12 @@ export function HowToGuide({ howTo, defaultOpen }: { howTo: HowTo; defaultOpen: 
       {videos.length > 0 && (
         <View className="mt-3 gap-2">
           {videos.map((video) => (
-            <VideoLink key={video.youtubeId} video={video} />
+            <VideoPlayer
+              key={video.youtubeId}
+              video={video}
+              playing={playing === video.youtubeId}
+              onPlay={() => setPlaying(video.youtubeId)}
+            />
           ))}
         </View>
       )}

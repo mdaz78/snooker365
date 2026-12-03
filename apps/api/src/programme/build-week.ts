@@ -268,10 +268,14 @@ export function buildTestWeek(week: TestWeek): PlannedWeek {
   };
 }
 
-/** A pot that asks for position borrows the strike picture of the cue ball action it needs. */
+/**
+ * A pot that asks for position borrows the strike picture of the cue ball action it needs, unless
+ * its own technique already calls for a particular strike (deep screw, side and so on).
+ */
 function howToFor(technique: TechniqueId, after: CueBallAction | undefined): HowTo {
   const guide: HowTo = TECHNIQUES[technique];
-  const strikeGuide: HowTo = !guide.strike && after ? TECHNIQUES[after] : guide;
+  const plain = !guide.strike || (guide.strike.height === 0 && guide.strike.side === 0);
+  const strikeGuide: HowTo = plain && after ? TECHNIQUES[after] : guide;
   const { strike, pace, straightShotRoll, effect } = strikeGuide;
   return {
     steps: guide.steps,
