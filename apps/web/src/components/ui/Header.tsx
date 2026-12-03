@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router';
-import { useAuth } from '../../state/auth.tsx';
+import { useAuth } from '@snooker365/client';
 import { playPath } from '../../paths.ts';
 import { cx } from './cx.ts';
 

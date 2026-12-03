@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { Button } from '../components/ui/Button.tsx';
 import { Tag } from '../components/ui/Tag.tsx';
-import { useAuth } from '../state/auth.tsx';
+import { useAuth } from '@snooker365/client';
 
 export function SignInScreen() {
   const { signInWithGoogle } = useAuth();

@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 import { App } from './App.tsx';
 import { authClient } from './auth-client.ts';
-import { cacheContent } from './state/cache-content.ts';
+import { cacheContent } from '@snooker365/client';
 import './styles.css';
 
 const api = cacheContent(

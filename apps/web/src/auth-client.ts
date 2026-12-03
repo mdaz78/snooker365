@@ -1,5 +1,5 @@
 import { createAuthClient } from 'better-auth/react';
-import type { AuthClient } from './state/auth.tsx';
+import type { AuthClient } from '@snooker365/client';
 
 // The API shares the web app's origin, so the client needs no address.
 const client = createAuthClient();

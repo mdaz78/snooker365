@@ -5,8 +5,7 @@ import { Avatar } from '../../components/ui/Avatar.tsx';
 import { Button, buttonClass } from '../../components/ui/Button.tsx';
 import { Icon } from '../../components/ui/icons.tsx';
 import { friendsPath, playPath } from '../../paths.ts';
-import { useApi } from '../../state/api.tsx';
-import { useLoad } from '../../state/use-load.ts';
+import { useApi, useLoad } from '@snooker365/client';
 
 /** Someone's invite link, opened after signing in. Accepting makes you friends. */
 export function InviteScreen() {

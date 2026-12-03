@@ -2,9 +2,7 @@ import { firstName, type GameSummary } from '@snooker365/shared';
 import { useCallback } from 'react';
 import { Link, useLocation } from 'react-router';
 import { gamePath } from '../../paths.ts';
-import { useApi } from '../../state/api.tsx';
-import { useAuth } from '../../state/auth.tsx';
-import { useLoad } from '../../state/use-load.ts';
+import { useApi, useAuth, useLoad } from '@snooker365/client';
 import { Icon } from '../ui/icons.tsx';
 
 /**

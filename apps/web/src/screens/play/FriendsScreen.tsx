@@ -8,8 +8,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { IconButton } from '../../components/ui/IconButton.tsx';
 import { Icon } from '../../components/ui/icons.tsx';
 import { playPath } from '../../paths.ts';
-import { useApi } from '../../state/api.tsx';
-import { useLoad } from '../../state/use-load.ts';
+import { useApi, useLoad } from '@snooker365/client';
 
 export function FriendsScreen() {
   const api = useApi();

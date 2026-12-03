@@ -30,8 +30,7 @@ import { IconButton } from '../../components/ui/IconButton.tsx';
 import { Icon } from '../../components/ui/icons.tsx';
 import { Sheet } from '../../components/ui/Sheet.tsx';
 import { competitionPath, playPath } from '../../paths.ts';
-import { useAuth } from '../../state/auth.tsx';
-import { useGame } from '../../state/use-game.ts';
+import { useAuth, useGame } from '@snooker365/client';
 
 /** A game's live scoreboard. The scorer taps balls; everyone else watches it update. */
 export function GameScreen() {

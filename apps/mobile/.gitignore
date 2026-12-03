@@ -1,0 +1,5 @@
+# Made by Expo when it runs, or by a native build.
+.expo/
+expo-env.d.ts
+ios/
+android/

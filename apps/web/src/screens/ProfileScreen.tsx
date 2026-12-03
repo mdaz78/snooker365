@@ -20,10 +20,7 @@ import { Segmented } from '../components/ui/Segmented.tsx';
 import { Stat, StatRow } from '../components/ui/Stat.tsx';
 import { Tag } from '../components/ui/Tag.tsx';
 import { resultsPath, weekPath } from '../paths.ts';
-import { useApi } from '../state/api.tsx';
-import { useAuth } from '../state/auth.tsx';
-import { useProgress } from '../state/progress.tsx';
-import { useLoad } from '../state/use-load.ts';
+import { useApi, useAuth, useProgress, useLoad } from '@snooker365/client';
 
 /** Who you are, how your practice is going, and the way out. */
 export function ProfileScreen() {

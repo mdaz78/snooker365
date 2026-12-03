@@ -11,9 +11,17 @@ import {
   type SessionId,
   type SessionLog,
 } from '@snooker365/shared';
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { LoadState } from '../components/LoadState.tsx';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import { useApi } from './api.tsx';
+import { usePlatform } from './platform.tsx';
 import { useLoad } from './use-load.ts';
 
 interface ProgressContextValue {
@@ -33,33 +41,38 @@ export function useProgress(): ProgressContextValue {
   return value;
 }
 
-export function ProgressProvider({ children }: { children: ReactNode }) {
+/** Shown while progress loads, or when it could not be loaded. Each app draws its own. */
+export type LoadingView = ComponentType<{ failed: boolean; onRetry: () => void }>;
+
+export function ProgressProvider({
+  loading: Loading,
+  children,
+}: {
+  loading: LoadingView;
+  children: ReactNode;
+}) {
   const api = useApi();
   const load = useCallback(() => api.getProgress(), [api]);
   const { data, failed, retry } = useLoad(load);
 
-  if (!data) return <LoadState failed={failed} onRetry={retry} />;
+  if (!data) return <Loading failed={failed} onRetry={retry} />;
   return <LoadedProgress initial={data}>{children}</LoadedProgress>;
 }
 
 function LoadedProgress({ initial, children }: { initial: Progress; children: ReactNode }) {
   const api = useApi();
+  const platform = usePlatform();
   const [progress, setProgress] = useState(initial);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('saved');
   const [queue] = useState(() => createSaveQueue(setSaveStatus));
 
-  useEffect(() => {
-    window.addEventListener('online', queue.retry);
-    return () => window.removeEventListener('online', queue.retry);
-  }, [queue]);
+  useEffect(() => platform.onReconnect(queue.retry), [platform, queue]);
 
-  // Warn before the page is closed with changes that have not reached the server.
+  // Warn before the app is closed with changes that have not reached the server.
   useEffect(() => {
     if (saveStatus !== 'saving' && saveStatus !== 'offline') return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [saveStatus]);
+    return platform.warnBeforeLeaving?.();
+  }, [platform, saveStatus]);
 
   const value: ProgressContextValue = {
     progress,
