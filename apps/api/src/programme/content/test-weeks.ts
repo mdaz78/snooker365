@@ -77,7 +77,7 @@ export const TEST_WEEKS: TestWeek[] = [
     title: 'Gate 3: Break building test',
     breakTarget: 65,
     coachingPoints: [
-      'Five breaks of 30+ are counted across all three sessions.',
+      'The breaks for the test are counted across all three sessions.',
       'Play your normal routine.',
       'Repeat the weakest weeks if you miss.',
     ],
@@ -92,7 +92,7 @@ export const TEST_WEEKS: TestWeek[] = [
     title: 'Final test: Century week',
     breakTarget: 100,
     coachingPoints: [
-      'Three breaks of 50+ are counted across all three sessions.',
+      'The breaks for the test are counted across all three sessions.',
       'The century is the stretch target.',
       'Write down what to work on next year.',
     ],

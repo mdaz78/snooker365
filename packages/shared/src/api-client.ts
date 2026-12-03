@@ -35,6 +35,9 @@ export interface ApiClientOptions {
 
 export type ApiClient = ReturnType<typeof createApiClient>;
 
+const forBreak = (highestBreak: number | undefined) =>
+  highestBreak === undefined ? '' : `?highestBreak=${highestBreak}`;
+
 export function createApiClient({ baseUrl, fetch }: ApiClientOptions) {
   async function request(method: string, path: string, body?: unknown) {
     const headers: Record<string, string> = {};
@@ -55,9 +58,15 @@ export function createApiClient({ baseUrl, fetch }: ApiClientOptions) {
     (await request(method, path, body)).json() as Promise<T>;
 
   return {
-    listWeeks: () => get<WeekSummary[]>('/weeks'),
-    getWeek: (week: number) => get<Week>(`/weeks/${week}`),
+    /** With a highest break, break targets are raised for that player. */
+    listWeeks: (highestBreak?: number) => get<WeekSummary[]>(`/weeks${forBreak(highestBreak)}`),
+    getWeek: (week: number, highestBreak?: number) =>
+      get<Week>(`/weeks/${week}${forBreak(highestBreak)}`),
     getProgress: () => get<Progress>('/progress'),
+
+    async saveHighestBreak(highestBreak: number) {
+      await request('PUT', '/progress/highest-break', { highestBreak });
+    },
 
     async saveScore(week: number, sessionId: SessionId, drillId: string, value: number | null) {
       await request('PUT', `/progress/weeks/${week}/sessions/${sessionId}/drills/${drillId}`, {

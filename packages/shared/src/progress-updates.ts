@@ -19,5 +19,5 @@ export const withSessionLog = (progress: Progress, key: string, log: SessionLog)
 export function withoutWeek(progress: Progress, week: number): Progress {
   const keep = <T>(record: Record<string, T>) =>
     Object.fromEntries(Object.entries(record).filter(([key]) => !key.startsWith(`w${week}.`)));
-  return { scores: keep(progress.scores), sessions: keep(progress.sessions) };
+  return { ...progress, scores: keep(progress.scores), sessions: keep(progress.sessions) };
 }

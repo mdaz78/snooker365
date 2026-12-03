@@ -46,15 +46,21 @@ export const breakDrill = (
   options: { startsAt?: number } = {},
 ): BreakDrillSpec => ({ kind: 'break', name, diagram, setup, steps, pass, ...options });
 
+/** The words of a tally of breaks that reach `threshold`. */
+export const breaksOverWording = (threshold: number) => ({
+  name: `Breaks of ${threshold} or more`,
+  steps: [BREAK_STEP, `Count every break of ${threshold}+ in this block.`],
+  scoreLabel: `Breaks of ${threshold}+`,
+});
+
 /** Counts how many breaks reach `threshold` across the week. */
 export const breaksOver = (threshold: number, pass: number): TallyDrillSpec => ({
   kind: 'tally',
-  name: `Breaks of ${threshold} or more`,
+  ...breaksOverWording(threshold),
+  threshold,
   diagram: lineUp,
   setup: 'Full line-up.',
-  steps: [BREAK_STEP, `Count every break of ${threshold}+ in this block.`],
   pass,
-  scoreLabel: `Breaks of ${threshold}+`,
   max: 20,
 });
 

@@ -35,3 +35,4 @@ record and mark the old one as replaced.
 | [0021](decisions/0021-scoring-and-live-games.md)                       | A game is its list of shots, watched by polling      |
 | [0022](decisions/0022-tournaments-and-tallies.md)                      | Tournaments and tallies are worked out from the draw |
 | [0023](decisions/0023-phone-app-with-expo.md)                          | A phone app with Expo, in the same monorepo          |
+| [0024](decisions/0024-break-targets-follow-highest-break.md)           | Break targets follow the player's highest break      |

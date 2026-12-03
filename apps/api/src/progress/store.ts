@@ -15,5 +15,7 @@ export interface ProgressStore {
   saveScore(playerId: string, drill: DrillRef, value: number | null): Promise<void>;
   saveSessionLog(playerId: string, session: SessionRef, log: SessionLog): Promise<void>;
   resetWeek(playerId: string, week: number): Promise<void>;
+  /** Records the player's highest break, which their break targets follow. */
+  saveHighestBreak(playerId: string, highestBreak: number): Promise<void>;
   close(): Promise<void>;
 }

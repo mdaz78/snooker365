@@ -16,11 +16,12 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ComponentType,
   type ReactNode,
 } from 'react';
-import { useApi } from './api.tsx';
+import { ApiProvider, useApi } from './api.tsx';
 import { usePlatform } from './platform.tsx';
 import { useLoad } from './use-load.ts';
 
@@ -31,6 +32,8 @@ interface ProgressContextValue {
   saveScore: (week: number, sessionId: SessionId, drillId: string, value: number | null) => void;
   saveSessionLog: (week: number, sessionId: SessionId, log: SessionLog) => void;
   resetWeek: (week: number) => void;
+  /** Saves the player's highest break. Break targets in every week follow it. */
+  saveHighestBreak: (highestBreak: number) => void;
 }
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -39,6 +42,11 @@ export function useProgress(): ProgressContextValue {
   const value = useContext(ProgressContext);
   if (!value) throw new Error('useProgress needs a ProgressProvider');
   return value;
+}
+
+/** True until the player has told us their highest break, which onboarding asks for. */
+export function useNeedsOnboarding(): boolean {
+  return useProgress().progress.highestBreak === undefined;
 }
 
 /** Shown while progress loads, or when it could not be loaded. Each app draws its own. */
@@ -91,7 +99,27 @@ function LoadedProgress({ initial, children }: { initial: Progress; children: Re
       setProgress((current) => withoutWeek(current, week));
       queue.push(() => api.resetWeek(week));
     },
+    saveHighestBreak(highestBreak) {
+      setProgress((current) => ({ ...current, highestBreak }));
+      queue.push(() => api.saveHighestBreak(highestBreak));
+    },
   };
 
-  return <ProgressContext value={value}>{children}</ProgressContext>;
+  // Every screen below loads weeks with the player's break targets. A new break gives a new client,
+  // so screens that load with it reload.
+  const { highestBreak } = progress;
+  const personalApi = useMemo(
+    () => ({
+      ...api,
+      listWeeks: () => api.listWeeks(highestBreak),
+      getWeek: (week: number) => api.getWeek(week, highestBreak),
+    }),
+    [api, highestBreak],
+  );
+
+  return (
+    <ApiProvider api={personalApi}>
+      <ProgressContext value={value}>{children}</ProgressContext>
+    </ApiProvider>
+  );
 }

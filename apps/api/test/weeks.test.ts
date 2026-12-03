@@ -31,6 +31,24 @@ describe('weeks API', () => {
     await request(app).get(`/api/weeks/${week}`).expect(404, { error: 'Week not found' });
   });
 
+  it('raises break targets for a higher highest break', async () => {
+    const asWritten = await request(app).get('/api/weeks/13').expect(200);
+    const raised = await request(app).get('/api/weeks/13?highestBreak=35').expect(200);
+    const gate = (week: { sessions: { drills: { name: string; pass?: { min: number } }[] }[] }) =>
+      week.sessions[2]!.drills.find((drill) => drill.name === 'Test: Gate high break')!.pass!.min;
+    expect(gate(asWritten.body)).toBe(30);
+    expect(gate(raised.body)).toBe(45);
+
+    const list = await request(app).get('/api/weeks?highestBreak=35').expect(200);
+    expect(list.body[12]).toMatchObject({ number: 13, breakTarget: 45 });
+  });
+
+  it.each(['-1', '148', '2.5', 'many', ''])('answers 400 for highestBreak "%s"', async (value) => {
+    await request(app)
+      .get(`/api/weeks/13?highestBreak=${value}`)
+      .expect(400, { error: 'highestBreak must be a whole number from 0 to 147' });
+  });
+
   it('answers unknown API paths with JSON', async () => {
     await request(app).get('/api/nothing').expect(404, { error: 'Not found' });
   });

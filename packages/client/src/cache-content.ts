@@ -14,7 +14,9 @@ export function cacheContent(api: ApiClient): ApiClient {
   }
   return {
     ...api,
-    listWeeks: () => remember('weeks', api.listWeeks),
-    getWeek: (week) => remember(`week:${week}`, () => api.getWeek(week)),
+    listWeeks: (highestBreak) =>
+      remember(`weeks:${highestBreak}`, () => api.listWeeks(highestBreak)),
+    getWeek: (week, highestBreak) =>
+      remember(`week:${week}:${highestBreak}`, () => api.getWeek(week, highestBreak)),
   };
 }

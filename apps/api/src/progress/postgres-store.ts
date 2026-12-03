@@ -26,11 +26,16 @@ const SCHEMA = [
     notes      TEXT    NOT NULL,
     PRIMARY KEY (player_id, week, session_id)
   )`,
+  `CREATE TABLE IF NOT EXISTS player_settings (
+    player_id     TEXT    PRIMARY KEY,
+    highest_break INTEGER NOT NULL
+  )`,
 ];
 
 type ScoreRow = SessionRow & { drill_id: string; value: number };
 type SessionRow = { week: number; session_id: SessionRef['sessionId'] };
 type LogRow = SessionRow & SessionLog;
+type SettingsRow = { highest_break: number };
 
 /**
  * @param db a connection pool. The store creates its tables on first use.
@@ -55,11 +60,13 @@ export function createPostgresProgressStore(
 
   return {
     async getProgress(playerId) {
-      const [scores, logs] = await Promise.all([
+      const [scores, logs, settings] = await Promise.all([
         query<ScoreRow>('SELECT * FROM scores WHERE player_id = $1', [playerId]),
         query<LogRow>('SELECT * FROM session_logs WHERE player_id = $1', [playerId]),
+        query<SettingsRow>('SELECT * FROM player_settings WHERE player_id = $1', [playerId]),
       ]);
       const progress = emptyProgress();
+      if (settings[0]) progress.highestBreak = settings[0].highest_break;
       for (const row of scores) {
         progress.scores[scoreKey(row.week, row.session_id, row.drill_id)] = row.value;
       }
@@ -98,6 +105,14 @@ export function createPostgresProgressStore(
            difficulty = excluded.difficulty,
            notes = excluded.notes`,
         [playerId, week, sessionId, log.completed, log.minutes, log.difficulty, log.notes],
+      );
+    },
+
+    async saveHighestBreak(playerId, highestBreak) {
+      await query(
+        `INSERT INTO player_settings (player_id, highest_break) VALUES ($1, $2)
+         ON CONFLICT (player_id) DO UPDATE SET highest_break = excluded.highest_break`,
+        [playerId, highestBreak],
       );
     },
 

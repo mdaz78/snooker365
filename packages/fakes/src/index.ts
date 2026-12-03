@@ -57,6 +57,12 @@ export const fakeWeek = (number: number): Week => ({
   ],
 });
 
+/** The highest break a test player has, unless the test uses {@link newPlayer}. */
+export const FAKE_HIGHEST_BREAK = 20;
+
+/** Progress for a player who has not been through onboarding yet. */
+export const newPlayer = (): Progress => ({ ...emptyProgress(), highestBreak: undefined });
+
 export const ME: Me = { id: 'alice', name: 'Alice Archer', image: null, inviteCode: 'abc234defg' };
 export const BOB: Player = { id: 'bob', name: 'Bob Baker', image: null };
 export const CARA: Player = { id: 'cara', name: 'Cara Cole', image: null };
@@ -73,6 +79,8 @@ export function createFakeServer(
   progress: Progress = emptyProgress(),
   friends: Player[] = [],
 ): FakeServer {
+  // Players have onboarded unless the test says otherwise with `newPlayer()`.
+  if (!('highestBreak' in progress)) progress = { ...progress, highestBreak: FAKE_HIGHEST_BREAK };
   const list = [...friends];
   const games = new Map<string, Game>();
   const everyone = () => [ME, ...list, BOB, CARA, DAN];
@@ -142,9 +150,13 @@ export function createFakeServer(
         ...seed,
       });
     },
+    // Weeks ignore the highest break here; tests check that it is asked for.
     listWeeks: async () => Array.from({ length: 52 }, (_, i) => fakeWeek(i + 1)),
     getWeek: async (number: number) => fakeWeek(number),
     getProgress: async () => progress,
+    saveHighestBreak: async (highestBreak: number) => {
+      progress = { ...progress, highestBreak };
+    },
     saveScore: async () => {},
     saveSessionLog: async () => {},
     resetWeek: async () => {},

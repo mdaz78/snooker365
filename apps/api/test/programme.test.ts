@@ -112,4 +112,42 @@ describe('programme', () => {
     const startAt50 = programme.getWeek(45)!;
     expect(startAt50.breakScoreKeys).toEqual(['w45.s3.break']);
   });
+
+  describe('for a player with a higher highest break', () => {
+    const passOf = (week: number, highestBreak: number | undefined, name: string) =>
+      programme
+        .getWeek(week, highestBreak)!
+        .sessions.flatMap((session) => session.drills)
+        .find((drill) => drill.name === name)!;
+
+    it('raises break targets, and fades the boost by the final week', () => {
+      expect(passOf(13, 35, 'Test: Gate high break').pass?.min).toBe(45);
+      expect(passOf(39, 35, 'Test: Gate high break').pass?.min).toBe(75);
+      expect(passOf(52, 35, 'Test: Gate high break').pass?.min).toBe(100);
+      expect(passOf(2, 35, 'Break practice').steps).toContain('Target this week: 35.');
+    });
+
+    it('rewrites counted breaks to the raised threshold', () => {
+      const drill = passOf(39, 35, 'Test: Breaks of 35 or more');
+      expect(drill.score).toMatchObject({ label: 'Breaks of 35+' });
+      expect(drill.steps).toContain('Count every break of 35+ in this block.');
+    });
+
+    it('never asks for more than the layout can score', () => {
+      // Five reds and the black can score at most 47.
+      expect(passOf(21, 147, 'Test: Five reds and the black').pass?.min).toBe(45);
+    });
+
+    it('leaves count targets and week 1 alone', () => {
+      expect(programme.getWeek(1, 80)).toEqual(programme.getWeek(1));
+      expect(passOf(7, 80, 'Test: Stop on the blue').pass).toEqual(
+        passOf(7, undefined, 'Test: Stop on the blue').pass,
+      );
+    });
+
+    it('serves the weeks as written at or below the starting point', () => {
+      expect(programme.getWeek(13, 20)).toBe(programme.getWeek(13));
+      expect(programme.getWeek(13, 0)).toBe(programme.getWeek(13));
+    });
+  });
 });

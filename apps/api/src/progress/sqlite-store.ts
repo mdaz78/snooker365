@@ -23,6 +23,11 @@ const SCHEMA = `
     notes      TEXT    NOT NULL,
     PRIMARY KEY (player_id, week, session_id)
   ) STRICT;
+
+  CREATE TABLE IF NOT EXISTS player_settings (
+    player_id     TEXT    PRIMARY KEY,
+    highest_break INTEGER NOT NULL
+  ) STRICT;
 `;
 
 type ScoreRow = SessionRow & { drill_id: string; value: number };
@@ -56,12 +61,21 @@ export function createSqliteProgressStore(database: DatabaseSync | string): Prog
       difficulty = excluded.difficulty,
       notes = excluded.notes
   `);
+  const selectSettings = db.prepare(
+    'SELECT highest_break FROM player_settings WHERE player_id = ?',
+  );
+  const upsertSettings = db.prepare(`
+    INSERT INTO player_settings (player_id, highest_break) VALUES (?, ?)
+    ON CONFLICT DO UPDATE SET highest_break = excluded.highest_break
+  `);
   const deleteWeekScores = db.prepare('DELETE FROM scores WHERE player_id = ? AND week = ?');
   const deleteWeekLogs = db.prepare('DELETE FROM session_logs WHERE player_id = ? AND week = ?');
 
   return {
     async getProgress(playerId) {
       const progress = emptyProgress();
+      const settings = selectSettings.get(playerId) as { highest_break: number } | undefined;
+      if (settings) progress.highestBreak = settings.highest_break;
       for (const row of selectScores.all(playerId) as unknown as ScoreRow[]) {
         progress.scores[scoreKey(row.week, row.session_id, row.drill_id)] = row.value;
       }
@@ -92,6 +106,10 @@ export function createSqliteProgressStore(database: DatabaseSync | string): Prog
         log.difficulty,
         log.notes,
       );
+    },
+
+    async saveHighestBreak(playerId, highestBreak) {
+      upsertSettings.run(playerId, highestBreak);
     },
 
     async resetWeek(playerId, week) {
