@@ -45,6 +45,9 @@ describe('scoring a game', () => {
     ).toBe(true);
     press('Black, 7');
     expect(score('Alice Archer')).toBe('8');
+    const frame = screen.getByRole('region', { name: 'Frame' });
+    expect(within(frame).getByText('Alice ahead').nextSibling?.textContent).toBe('8');
+    expect(within(frame).getByText('Remaining').nextSibling?.textContent).toBe('139');
 
     press('Miss. Bob to play');
     press('Foul');

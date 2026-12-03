@@ -13,6 +13,7 @@ import {
   other,
   playPath,
   pointsRemaining,
+  frameLead,
   replay,
   snookersRequired,
   type Ball as BallName,
@@ -165,7 +166,7 @@ function GameView({
         />
       ) : (
         <View className="flex-1">
-          <BreakPanel frame={frame} />
+          <BreakPanel game={game} frame={frame} />
           <Note game={game} state={state} frame={frame} error={error} />
           {isScorer ? (
             <ScorerPad
@@ -214,25 +215,33 @@ function GameView({
   );
 }
 
-function BreakPanel({ frame }: { frame: FrameState }) {
+/** The break, who is ahead, and what is left, as live matches show them. */
+function BreakPanel({ game, frame }: { game: Game; frame: FrameState }) {
+  const lead = frameLead(frame);
+  const number = 'font-sans-extrabold text-3xl tracking-tight';
   return (
-    <Entrance index={1} className="mt-3 flex-row items-center bg-panel px-4 py-3">
-      <View accessible accessibilityLabel={`Break: ${frame.currentBreak}`}>
+    <Entrance index={1} className="mt-3 flex-row items-end bg-panel px-4 py-3">
+      <View accessible accessibilityLabel={`Break: ${frame.currentBreak}`} className="flex-1">
         <Text className="text-xs text-mist">Break</Text>
-        <Text className="font-sans-extrabold text-3xl tracking-tight text-gold">
-          {frame.currentBreak}
-        </Text>
+        <Text className={cn(number, 'text-gold')}>{frame.currentBreak}</Text>
       </View>
-      <View className="flex-1" />
       <View
         accessible
-        accessibilityLabel={`Left on table: ${pointsRemaining(frame)}`}
-        className="items-end"
+        accessibilityLabel={lead ? `${game.players[lead.side].name} ahead by ${lead.by}` : 'Level'}
+        className="flex-1 items-center"
       >
-        <Text className="text-xs text-mist">Left on table</Text>
-        <Text className="font-sans-extrabold text-3xl tracking-tight">
-          {pointsRemaining(frame)}
+        <Text numberOfLines={1} className="text-xs text-mist">
+          {lead ? `${firstName(game.players[lead.side].name)} ahead` : 'Ahead'}
         </Text>
+        <Text className={number}>{lead ? lead.by : 'Level'}</Text>
+      </View>
+      <View
+        accessible
+        accessibilityLabel={`Remaining: ${pointsRemaining(frame)}`}
+        className="flex-1 items-end"
+      >
+        <Text className="text-xs text-mist">Remaining</Text>
+        <Text className={number}>{pointsRemaining(frame)}</Text>
       </View>
     </Entrance>
   );

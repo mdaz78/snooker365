@@ -10,6 +10,7 @@ import {
   minimumFoul,
   other,
   pointsRemaining,
+  frameLead,
   replay,
   snookersRequired,
   type BestOf,
@@ -152,7 +153,7 @@ function GameView({
         />
       ) : (
         <>
-          <BreakPanel frame={frame} />
+          <BreakPanel game={game} frame={frame} />
           <Note game={game} state={state} frame={frame} error={error} />
           {isScorer ? (
             <ScorerPad
@@ -217,11 +218,13 @@ function GameView({
   );
 }
 
-function BreakPanel({ frame }: { frame: FrameState }) {
+/** The break, who is ahead, and what is left, as live matches show them. */
+function BreakPanel({ game, frame }: { game: Game; frame: FrameState }) {
+  const lead = frameLead(frame);
   return (
     <section
-      aria-label="Break"
-      className="entrance mt-3 flex items-center gap-3 bg-panel px-4 py-3"
+      aria-label="Frame"
+      className="entrance mt-3 grid grid-cols-3 items-end bg-panel px-4 py-3"
       style={{ '--i': 1 } as CSSProperties}
     >
       <div>
@@ -230,9 +233,14 @@ function BreakPanel({ frame }: { frame: FrameState }) {
           {frame.currentBreak}
         </div>
       </div>
-      <div className="flex-1" />
+      <div className="min-w-0 text-center">
+        <div className="truncate text-xs text-mist">
+          {lead ? `${firstName(game.players[lead.side].name)} ahead` : 'Ahead'}
+        </div>
+        <div className="headline text-3xl">{lead ? lead.by : 'Level'}</div>
+      </div>
       <div className="text-right">
-        <div className="text-xs text-mist">Left on table</div>
+        <div className="text-xs text-mist">Remaining</div>
         <div className="headline text-3xl">{pointsRemaining(frame)}</div>
       </div>
     </section>
