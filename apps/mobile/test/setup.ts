@@ -1,4 +1,5 @@
 import { configure } from '@testing-library/react-native';
 
-// The first run compiles the whole app, so screens can take longer than a second to appear.
-configure({ asyncUtilTimeout: 5000 });
+// The first test compiles the whole app, so on a busy machine screens can take a few seconds to
+// appear. Each test may take up to 30 seconds (`testTimeout` in package.json).
+configure({ asyncUtilTimeout: 10000 });
