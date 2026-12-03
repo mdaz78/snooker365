@@ -127,7 +127,7 @@ describe('the phone app', () => {
     await openApp();
 
     await fireEvent.press(await screen.findByRole('tab', { name: 'Play' }));
-    expect(await screen.findByText(/Games with friends are coming/)).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Invite a friend' })).toBeTruthy();
     await fireEvent.press(screen.getByRole('tab', { name: 'Practice' }));
     expect(await screen.findByText('Title of week 1')).toBeTruthy();
   });

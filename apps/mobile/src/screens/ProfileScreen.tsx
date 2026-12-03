@@ -18,6 +18,7 @@ import { IconButton } from '../components/ui/Button.tsx';
 import { cn } from '../components/ui/cn.ts';
 import { Entrance } from '../components/ui/Entrance.tsx';
 import { LinkRow, List } from '../components/ui/List.tsx';
+import { Milestones } from '../components/ui/Milestones.tsx';
 import { LoadState } from '../components/ui/LoadState.tsx';
 import { Screen } from '../components/ui/Screen.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
@@ -202,30 +203,5 @@ function Stats({
         </LinkRow>
       </List>
     </>
-  );
-}
-
-/** How many breaks reached 20, 30 and so on. Shared with the Matches tab. */
-export function Milestones({
-  milestones,
-}: {
-  milestones: readonly { min: number; count: number }[];
-}) {
-  return (
-    <View className="mt-2 flex-row gap-1">
-      {milestones.map(({ min, count }) => (
-        <View
-          key={min}
-          accessible
-          accessibilityLabel={`${count} of ${min} or more`}
-          className="flex-1 items-center bg-panel py-2"
-        >
-          <Text className="text-xs text-mist">{min}+</Text>
-          <Text className={cn('font-sans-extrabold text-xl', count === 0 && 'text-mist')}>
-            {count}
-          </Text>
-        </View>
-      ))}
-    </View>
   );
 }

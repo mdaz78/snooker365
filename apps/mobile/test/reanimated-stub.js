@@ -10,5 +10,6 @@ module.exports = {
   FadeIn: builder,
   FadeInLeft: builder,
   SlideInDown: builder,
+  LinearTransition: builder,
   ReduceMotion: { System: 'system', Always: 'always', Never: 'never' },
 };
