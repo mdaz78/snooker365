@@ -1,5 +1,5 @@
 import type { ApiClient } from '@snooker365/shared';
-import { useEffect, type ReactNode } from 'react';
+import { Fragment, useEffect, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { DesktopNotice } from './components/DesktopNotice.tsx';
 import { LoadState } from './components/LoadState.tsx';
@@ -9,6 +9,7 @@ import { OnboardingScreen } from './screens/OnboardingScreen.tsx';
 import { FinishScreen } from './screens/FinishScreen.tsx';
 import { CurrentWeekRedirect, HomeScreen } from './screens/HomeScreen.tsx';
 import { LiveGameBar } from './components/play/LiveGameBar.tsx';
+import { ClaimScreen } from './screens/play/ClaimScreen.tsx';
 import { CompetitionScreen } from './screens/play/CompetitionScreen.tsx';
 import { FriendsScreen } from './screens/play/FriendsScreen.tsx';
 import { GameScreen } from './screens/play/GameScreen.tsx';
@@ -56,6 +57,7 @@ export function App({ api, auth }: { api: ApiClient; auth: AuthClient }) {
                       <Route path="/play/games/:id" element={<GameScreen />} />
                       <Route path="/play/competitions/:id" element={<CompetitionScreen />} />
                       <Route path="/invite/:code" element={<InviteScreen />} />
+                      <Route path="/claim/:code" element={<ClaimScreen />} />
                       <Route
                         path="/weeks/:week/sessions/:sessionId/drills/:step"
                         element={<DrillScreen />}
@@ -83,7 +85,11 @@ function Onboarded({ children }: { children: ReactNode }) {
   return useNeedsOnboarding() ? <OnboardingScreen /> : children;
 }
 
-/** Shows its children to a signed-in player, and the sign-in screen to anyone else. */
+/**
+ * Shows its children to a signed-in player, or a guest, and the sign-in screen to anyone else.
+ * Everything below starts again for a different user, so a guest who signs in sees their account's
+ * progress, merged with what they did as a guest.
+ */
 function SignedIn({ children }: { children: ReactNode }) {
   const { data, isPending, error, refetch } = useAuth().useSession();
 
@@ -91,5 +97,5 @@ function SignedIn({ children }: { children: ReactNode }) {
     return <LoadState failed={!isPending} onRetry={() => void refetch()} />;
   }
   if (!data) return <SignInScreen />;
-  return children;
+  return <Fragment key={data.user.id}>{children}</Fragment>;
 }

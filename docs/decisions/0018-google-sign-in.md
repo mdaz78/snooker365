@@ -1,6 +1,6 @@
 # 0018. Players sign in with Google, through Better Auth
 
-**Status:** accepted. Replaces [0009](0009-anonymous-player-id.md).
+**Status:** accepted. Replaces [0009](0009-anonymous-player-id.md). Trying the app without signing in came later; see [0025](0025-guests.md).
 
 ## Context
 

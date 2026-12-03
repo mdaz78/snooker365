@@ -106,9 +106,9 @@ export function competitionsRouter(store: PlayStore) {
     if (!formatsFor(playerIds.length).includes(format)) {
       throw new HttpError(400, `That format is not for ${playerIds.length} players`);
     }
-    const friends = await friendIds(me);
-    if (!playerIds.every((id) => id === me || friends.has(id))) {
-      throw new HttpError(400, 'You can only add your friends');
+    const playable = await store.playableWith(me);
+    if (!playerIds.every((id) => playable.has(id))) {
+      throw new HttpError(400, 'You can only add your friends and guest players');
     }
     const drawn = format === 'tally' ? playerIds : shuffle(playerIds);
     const competition = await store.createCompetition({

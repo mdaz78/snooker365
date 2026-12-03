@@ -12,6 +12,7 @@ import {
 } from '@snooker365/shared';
 import { useCallback, useState, type CSSProperties } from 'react';
 import { HighestBreakInput } from '../components/HighestBreakInput.tsx';
+import { KeepProgress } from '../components/KeepProgress.tsx';
 import { BreakChart } from '../components/BreakChart.tsx';
 import { LoadState } from '../components/LoadState.tsx';
 import { MatchStatsPanel } from '../components/play/MatchStatsPanel.tsx';
@@ -24,7 +25,7 @@ import { Segmented } from '../components/ui/Segmented.tsx';
 import { Sheet } from '../components/ui/Sheet.tsx';
 import { Stat, StatRow } from '../components/ui/Stat.tsx';
 import { Tag } from '../components/ui/Tag.tsx';
-import { useApi, useAuth, useProgress, useLoad } from '@snooker365/client';
+import { useApi, useAuth, useIsGuest, useProgress, useLoad } from '@snooker365/client';
 
 /** Who you are, how your practice is going, and the way out. */
 export function ProfileScreen() {
@@ -72,22 +73,48 @@ export function ProfileScreen() {
 function Identity() {
   const auth = useAuth();
   const name = auth.useSession().data?.user.name ?? '';
+  const guest = useIsGuest();
+  // A guest who leaves cannot come back to what they did, so leaving takes two taps.
+  const [leaving, setLeaving] = useState(false);
+
   return (
-    <header className="mt-3 flex items-center gap-3">
-      <span
-        className="grid size-12 shrink-0 place-items-center bg-gold text-xl font-extrabold text-ink"
-        aria-hidden="true"
-      >
-        {name.trim().charAt(0).toUpperCase() || '?'}
-      </span>
-      <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight">{name}</h1>
-      <IconButton
-        icon="signOut"
-        label="Sign out"
-        variant="quiet"
-        onClick={() => void auth.signOut()}
-      />
-    </header>
+    <>
+      <header className="mt-3 flex items-center gap-3">
+        <span
+          className="grid size-12 shrink-0 place-items-center bg-gold text-xl font-extrabold text-ink"
+          aria-hidden="true"
+        >
+          {name.trim().charAt(0).toUpperCase() || '?'}
+        </span>
+        <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight">{name}</h1>
+        {guest && leaving ? (
+          <Button
+            variant="primary"
+            className="min-h-10 px-3 text-sm"
+            onClick={() => void auth.signOut()}
+            onBlur={() => setLeaving(false)}
+            autoFocus
+          >
+            Leave and lose progress
+          </Button>
+        ) : (
+          <IconButton
+            icon="signOut"
+            label={guest ? 'Leave guest mode' : 'Sign out'}
+            variant="quiet"
+            onClick={() => (guest ? setLeaving(true) : void auth.signOut())}
+          />
+        )}
+      </header>
+      {guest && (
+        <div className="mt-5">
+          <KeepProgress>
+            Your progress is kept on this device only. Sign in to keep it for good, on any device.
+            Nothing you've done is lost.
+          </KeepProgress>
+        </div>
+      )}
+    </>
   );
 }
 

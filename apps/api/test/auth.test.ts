@@ -1,8 +1,12 @@
+import { DatabaseSync } from 'node:sqlite';
+import { betterAuth } from 'better-auth';
 import { getMigrations } from 'better-auth/db/migration';
+import { toNodeHandler } from 'better-auth/node';
+import express from 'express';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.ts';
-import { appAuth, appOrigins, migrateAuth } from '../src/auth.ts';
+import { appAuth, appOrigins, guestSignIn, migrateAuth, type MoveGuest } from '../src/auth.ts';
 import { programme } from '../src/programme/index.ts';
 import { openStorage } from '../src/storage.ts';
 
@@ -103,5 +107,66 @@ describe('signing in from the phone app', () => {
     expect(appOrigins({ NODE_ENV: 'production', VERCEL_ENV: 'production' })).toEqual([
       'snooker365://',
     ]);
+  });
+});
+
+/** The session cookie from a Better Auth answer, to send with the next request. */
+const cookieFrom = (response: request.Response) =>
+  ([response.headers['set-cookie']].flat() as string[]).map((c) => c.split(';')[0]).join('; ');
+
+describe('trying the app as a guest', () => {
+  it('gives a guest a session that saves progress and plays, but cannot make friends', async () => {
+    const started = await request(app).post('/api/auth/sign-in/anonymous').expect(200);
+    const cookie = cookieFrom(started);
+
+    const session = await request(app).get('/api/auth/get-session').set('cookie', cookie);
+    expect(session.body.user).toMatchObject({ name: 'Guest', isAnonymous: true });
+
+    await request(app)
+      .put('/api/progress/highest-break')
+      .set('cookie', cookie)
+      .send({ highestBreak: 25 })
+      .expect(204);
+    expect((await request(app).get('/api/progress').set('cookie', cookie)).body.highestBreak).toBe(
+      25,
+    );
+    await request(app)
+      .post('/api/play/guests')
+      .set('cookie', cookie)
+      .send({ name: 'Dave' })
+      .expect(201);
+    await request(app)
+      .post('/api/play/invites/nosuchcode/accept')
+      .set('cookie', cookie)
+      .expect(404);
+  });
+
+  it('hands the guest and the new account to the move when the guest signs in', async () => {
+    // The same guest plugin, with email sign-up standing in for Google: both end in a new session,
+    // which is what makes Better Auth link the guest.
+    const moveGuest = vi.fn<MoveGuest>(async () => {});
+    const auth = betterAuth({
+      database: new DatabaseSync(':memory:'),
+      baseURL: 'http://localhost:3000',
+      secret: 'a-test-secret-that-is-at-least-32-characters',
+      emailAndPassword: { enabled: true },
+      plugins: [guestSignIn(moveGuest)],
+    });
+    await migrateAuth(auth as never);
+    const server = express().all('/api/auth/*splat', toNodeHandler(auth));
+
+    const guest = await request(server).post('/api/auth/sign-in/anonymous').expect(200);
+    const signedUp = await request(server)
+      .post('/api/auth/sign-up/email')
+      .set('cookie', cookieFrom(guest))
+      .send({ email: 'alice@example.com', password: 'a-long-password', name: 'Alice' })
+      .expect(200);
+
+    expect(moveGuest).toHaveBeenCalledWith(guest.body.user.id, {
+      id: signedUp.body.user.id,
+      name: 'Alice',
+      image: null,
+      isGuest: false,
+    });
   });
 });

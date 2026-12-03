@@ -1,4 +1,4 @@
-import { ProgressProvider, useNeedsOnboarding } from '@snooker365/client';
+import { ProgressProvider, useAuth, useNeedsOnboarding } from '@snooker365/client';
 import { Stack } from 'expo-router';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,10 +31,15 @@ function SaveBannerOverlay() {
   );
 }
 
-/** Everything behind sign-in shares the player's progress, as on the web. */
+/**
+ * Everything behind sign-in shares the player's progress, as on the web. It loads again for a
+ * different user, so a guest who signs in sees their account's progress, merged with what they did
+ * as a guest.
+ */
 export default function SignedInLayout() {
+  const userId = useAuth().useSession().data?.user.id;
   return (
-    <ProgressProvider loading={Loading}>
+    <ProgressProvider key={userId} loading={Loading}>
       <Onboarded />
     </ProgressProvider>
   );

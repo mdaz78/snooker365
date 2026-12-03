@@ -1,4 +1,4 @@
-import { useAuth, useProgress } from '@snooker365/client';
+import { useAuth, useIsGuest, useProgress } from '@snooker365/client';
 import {
   TOTAL_WEEKS,
   WEEKS_PER_PHASE,
@@ -12,6 +12,7 @@ import {
 } from '@snooker365/shared';
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
+import { KeepProgress } from '../components/KeepProgress.tsx';
 import { BreakChart } from '../components/practice/BreakChart.tsx';
 import { BackHeader } from '../components/ui/BackHeader.tsx';
 import { HighestBreakInput } from '../components/onboarding/HighestBreakInput.tsx';
@@ -70,27 +71,52 @@ export function ProfileScreen({ matches }: { matches?: (me: string) => ReactNode
 function Identity() {
   const auth = useAuth();
   const name = auth.useSession().data?.user.name ?? '';
+  const guest = useIsGuest();
+  // A guest who leaves cannot come back to what they did, so leaving takes two taps.
+  const [leaving, setLeaving] = useState(false);
+
   return (
-    <View className="mt-3 flex-row items-center gap-3">
-      <View className="size-12 items-center justify-center bg-gold">
-        <Text className="font-sans-extrabold text-xl text-ink">
-          {name.trim().charAt(0).toUpperCase() || '?'}
+    <>
+      <View className="mt-3 flex-row items-center gap-3">
+        <View className="size-12 items-center justify-center bg-gold">
+          <Text className="font-sans-extrabold text-xl text-ink">
+            {name.trim().charAt(0).toUpperCase() || '?'}
+          </Text>
+        </View>
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          className="flex-1 font-sans-bold text-xl tracking-tight"
+        >
+          {name}
         </Text>
+        {guest && leaving ? (
+          <Button
+            variant="primary"
+            className="min-h-10 px-3"
+            textClassName="text-sm"
+            onPress={() => void auth.signOut()}
+          >
+            Leave and lose progress
+          </Button>
+        ) : (
+          <IconButton
+            icon="signOut"
+            label={guest ? 'Leave guest mode' : 'Sign out'}
+            variant="quiet"
+            onPress={() => (guest ? setLeaving(true) : void auth.signOut())}
+          />
+        )}
       </View>
-      <Text
-        accessibilityRole="header"
-        numberOfLines={1}
-        className="flex-1 font-sans-bold text-xl tracking-tight"
-      >
-        {name}
-      </Text>
-      <IconButton
-        icon="signOut"
-        label="Sign out"
-        variant="quiet"
-        onPress={() => void auth.signOut()}
-      />
-    </View>
+      {guest && (
+        <View className="mt-5">
+          <KeepProgress>
+            Your progress is kept on this phone only. Sign in to keep it for good, on any device.
+            Nothing you've done is lost.
+          </KeepProgress>
+        </View>
+      )}
+    </>
   );
 }
 

@@ -5,7 +5,7 @@ import { Avatar } from '../../components/ui/Avatar.tsx';
 import { Button, buttonClass } from '../../components/ui/Button.tsx';
 import { Icon } from '../../components/ui/icons.tsx';
 import { friendsPath, playPath } from '@snooker365/shared';
-import { useApi, useLoad } from '@snooker365/client';
+import { useApi, useAuth, useIsGuest, useLoad } from '@snooker365/client';
 
 /** Someone's invite link, opened after signing in. Accepting makes you friends. */
 export function InviteScreen() {
@@ -15,6 +15,8 @@ export function InviteScreen() {
   const load = useCallback(() => api.getInvite(code), [api, code]);
   const { data: invite, failed, retry } = useLoad(load);
   const [joining, setJoining] = useState(false);
+  const isGuest = useIsGuest();
+  const { signInWithGoogle } = useAuth();
 
   if (!invite) {
     return failed ? (
@@ -55,7 +57,9 @@ export function InviteScreen() {
           ? 'Send it to the people you play with.'
           : alreadyFriends
             ? 'You are already friends.'
-            : 'Add them as a friend to score games together.'}
+            : isGuest
+              ? 'Sign in with Google to add them. What you did as a guest comes with you.'
+              : 'Add them as a friend to score games together.'}
       </p>
       {isYours ? (
         <Link to={friendsPath} className={buttonClass('primary', 'mt-10 w-full text-lg')}>
@@ -65,6 +69,19 @@ export function InviteScreen() {
         <Link to={playPath} className={buttonClass('primary', 'mt-10 w-full text-lg')}>
           Go to Play
         </Link>
+      ) : isGuest ? (
+        <Button
+          variant="primary"
+          className="mt-10 w-full text-lg"
+          disabled={joining}
+          onClick={() => {
+            // Sign-in comes back to this page, now with an account.
+            setJoining(true);
+            void signInWithGoogle().catch(() => setJoining(false));
+          }}
+        >
+          Continue with Google
+        </Button>
       ) : (
         <Button
           variant="primary"

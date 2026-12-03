@@ -1,6 +1,16 @@
-/** Everything about playing together: players, friends and, later, games. */
-import { randomBytes } from 'node:crypto';
-import type { BestOf, Competition, Format, Game, Me, Pair, Player, Shot } from '@snooker365/shared';
+/** Everything about playing together: players, friends, guest players, games and competitions. */
+import { randomBytes, randomUUID } from 'node:crypto';
+import type {
+  BestOf,
+  Competition,
+  Format,
+  Game,
+  GuestPlayer,
+  Me,
+  Pair,
+  Player,
+  Shot,
+} from '@snooker365/shared';
 import type { SignedInUser } from '../auth.ts';
 import { withSchema, type Sql } from '../sql.ts';
 
@@ -57,7 +67,18 @@ export const PLAY_SCHEMA = [
     PRIMARY KEY (competition_id, player_id)
   )`,
   'CREATE INDEX IF NOT EXISTS competition_players_by_player ON competition_players (player_id)',
+  // Someone without the app, added by the account in `owner_id`. Their name, and the code for
+  // their claim link, are in `players` like everyone else's.
+  `CREATE TABLE IF NOT EXISTS guest_players (
+    id         TEXT   PRIMARY KEY,
+    owner_id   TEXT   NOT NULL,
+    created_at BIGINT NOT NULL
+  )`,
+  'CREATE INDEX IF NOT EXISTS guest_players_by_owner ON guest_players (owner_id)',
 ];
+
+/** How many guest players one account can have. */
+export const MAX_GUESTS = 50;
 
 type CompetitionRow = {
   id: string;
@@ -102,7 +123,11 @@ export interface NewGameRecord {
   competitionId: string | null;
 }
 
-type PlayerRow = { id: string; name: string; image: string | null };
+type PlayerRow = { id: string; name: string; image: string | null; guest?: unknown };
+
+/** Players with a flag for guests. SQLite answers 1 or 0, PostgreSQL true or false. */
+const PLAYER_COLUMNS = `p.id, p.name, p.image,
+  EXISTS (SELECT 1 FROM guest_players g WHERE g.id = p.id) AS guest`;
 
 /** Unguessable, short enough for a link, and without letters that look alike. */
 const newInviteCode = () => {
@@ -114,16 +139,47 @@ export type PlayStore = ReturnType<typeof createPlayStore>;
 
 export function createPlayStore(db: Sql) {
   const sql = withSchema(db, PLAY_SCHEMA);
-  const player = ({ id, name, image }: PlayerRow): Player => ({ id, name, image });
+  const player = ({ id, name, image, guest }: PlayerRow): Player => ({
+    id,
+    name,
+    image,
+    ...(guest ? { guest: true as const } : {}),
+  });
 
   async function players(ids: readonly string[]): Promise<Player[]> {
     if (ids.length === 0) return [];
     const placeholders = ids.map((_, i) => `$${i + 1}`).join(', ');
     const rows = await sql.query<PlayerRow>(
-      `SELECT id, name, image FROM players WHERE id IN (${placeholders})`,
+      `SELECT ${PLAYER_COLUMNS} FROM players p WHERE p.id IN (${placeholders})`,
       ids,
     );
     return rows.map(player);
+  }
+
+  /**
+   * Rewrites rows that name `from` so they name `to`. `select` finds them; `rewrite` returns the
+   * new values for `update`, which gets them followed by the row's id.
+   */
+  async function rewriteRows<Row extends { id: string }>(
+    select: string,
+    from: string,
+    update: string,
+    rewrite: (row: Row) => unknown[],
+  ) {
+    for (const row of await sql.query<Row>(select, [from])) {
+      await sql.query(update, [...rewrite(row), row.id]);
+    }
+  }
+
+  /** Copies membership rows from one player to another, then removes the first player's. */
+  async function moveMembership(table: string, key: string, from: string, to: string) {
+    await sql.query(
+      `INSERT INTO ${table} (${key}, player_id)
+       SELECT ${key}, CAST($2 AS TEXT) FROM ${table} WHERE player_id = $1
+       ON CONFLICT DO NOTHING`,
+      [from, to],
+    );
+    await sql.query(`DELETE FROM ${table} WHERE player_id = $1`, [from]);
   }
 
   /** Turns rows into games, looking up every player's name in one query. */
@@ -191,12 +247,156 @@ export function createPlayStore(db: Sql) {
       return { ...player(row), inviteCode: row.invite_code };
     },
 
+    /** The account an invite link belongs to. A guest player's claim code is not an invite. */
     async findByInviteCode(code: string): Promise<Player | null> {
       const [row] = await sql.query<PlayerRow>(
-        'SELECT id, name, image FROM players WHERE invite_code = $1',
+        `SELECT id, name, image FROM players
+         WHERE invite_code = $1 AND id NOT IN (SELECT id FROM guest_players)`,
         [code],
       );
       return row ? player(row) : null;
+    },
+
+    /** Guest players this account added, by name. */
+    async guestsOf(ownerId: string): Promise<GuestPlayer[]> {
+      const rows = await sql.query<PlayerRow & { invite_code: string }>(
+        `SELECT p.id, p.name, p.image, p.invite_code FROM guest_players g
+         JOIN players p ON p.id = g.id
+         WHERE g.owner_id = $1
+         ORDER BY p.name`,
+        [ownerId],
+      );
+      return rows.map(({ id, name, image, invite_code }) => ({
+        id,
+        name,
+        image,
+        guest: true,
+        claimCode: invite_code,
+      }));
+    },
+
+    async addGuest(ownerId: string, name: string): Promise<GuestPlayer> {
+      const id = `guest-${randomUUID()}`;
+      const now = Date.now();
+      const claimCode = newInviteCode();
+      // The guest first, so a half-made one is never listed as a player without its owner.
+      await sql.query('INSERT INTO guest_players (id, owner_id, created_at) VALUES ($1, $2, $3)', [
+        id,
+        ownerId,
+        now,
+      ]);
+      await sql.query(
+        `INSERT INTO players (id, name, image, invite_code, updated_at)
+         VALUES ($1, $2, NULL, $3, $4)`,
+        [id, name, claimCode, now],
+      );
+      return { id, name, image: null, guest: true, claimCode };
+    },
+
+    /** A guest player by the code in their claim link, with who added them. */
+    async findGuestByClaimCode(code: string): Promise<{ guest: Player; ownerId: string } | null> {
+      const [row] = await sql.query<PlayerRow & { owner_id: string }>(
+        `SELECT p.id, p.name, p.image, g.owner_id FROM guest_players g
+         JOIN players p ON p.id = g.id
+         WHERE p.invite_code = $1`,
+        [code],
+      );
+      if (!row) return null;
+      return { guest: { ...player(row), guest: true }, ownerId: row.owner_id };
+    },
+
+    /** Who `me` may put in a game: themselves, their friends and their guest players. */
+    async playableWith(me: string): Promise<Set<string>> {
+      const rows = await sql.query<{ id: string }>(
+        `SELECT friend_id AS id FROM friendships WHERE player_id = $1
+         UNION SELECT id FROM guest_players WHERE owner_id = $1`,
+        [me],
+      );
+      return new Set([me, ...rows.map((row) => row.id)]);
+    },
+
+    async hasGames(playerId: string) {
+      const rows = await sql.query(
+        `SELECT 1 FROM game_players WHERE player_id = $1
+         UNION ALL SELECT 1 FROM competition_players WHERE player_id = $1
+         LIMIT 1`,
+        [playerId],
+      );
+      return rows.length > 0;
+    },
+
+    /** True if any game has both players in it. */
+    async playedEachOther(a: string, b: string) {
+      const rows = await sql.query(
+        `SELECT 1 FROM game_players x JOIN game_players y ON x.game_id = y.game_id
+         WHERE x.player_id = $1 AND y.player_id = $2
+         LIMIT 1`,
+        [a, b],
+      );
+      return rows.length > 0;
+    },
+
+    async removeGuest(id: string) {
+      await sql.query('DELETE FROM players WHERE id = $1', [id]);
+      await sql.query('DELETE FROM guest_players WHERE id = $1', [id]);
+    },
+
+    /**
+     * Makes everything about player `from` belong to `to`: games they played or scored,
+     * competitions they ran or played in, friends, and guest players they added. Then `from` is
+     * forgotten. Used when a guest signs in with an account, and when someone claims the guest
+     * player they were scored as.
+     *
+     * There is no transaction across the two databases' adapters, so each step is safe to repeat:
+     * if it stops part way, running it again finishes the job.
+     */
+    async movePlayer(from: string, to: string) {
+      if (from === to) return;
+      const swap = (id: string) => (id === from ? to : id);
+      const swapAll = (json: string) => JSON.stringify((JSON.parse(json) as string[]).map(swap));
+
+      await rewriteRows<GameRow>(
+        `SELECT * FROM games WHERE scorer_id = $1
+         OR id IN (SELECT game_id FROM game_players WHERE player_id = $1)`,
+        from,
+        'UPDATE games SET player_ids = $1, scorer_id = $2 WHERE id = $3',
+        (row) => [swapAll(row.player_ids), swap(row.scorer_id)],
+      );
+      await moveMembership('game_players', 'game_id', from, to);
+
+      await rewriteRows<CompetitionRow>(
+        `SELECT * FROM competitions WHERE owner_id = $1
+         OR id IN (SELECT competition_id FROM competition_players WHERE player_id = $1)`,
+        from,
+        'UPDATE competitions SET owner_id = $1, player_ids = $2, group_ids = $3 WHERE id = $4',
+        (row) => [
+          swap(row.owner_id),
+          swapAll(row.player_ids),
+          JSON.stringify((JSON.parse(row.group_ids) as string[][]).map((g) => g.map(swap))),
+        ],
+      );
+      await moveMembership('competition_players', 'competition_id', from, to);
+
+      // Both directions, never making `to` their own friend.
+      await sql.query(
+        `INSERT INTO friendships (player_id, friend_id, created_at)
+         SELECT CAST($2 AS TEXT), friend_id, created_at FROM friendships
+         WHERE player_id = $1 AND friend_id <> $2
+         ON CONFLICT DO NOTHING`,
+        [from, to],
+      );
+      await sql.query(
+        `INSERT INTO friendships (player_id, friend_id, created_at)
+         SELECT player_id, CAST($2 AS TEXT), created_at FROM friendships
+         WHERE friend_id = $1 AND player_id <> $2
+         ON CONFLICT DO NOTHING`,
+        [from, to],
+      );
+      await sql.query('DELETE FROM friendships WHERE player_id = $1 OR friend_id = $1', [from]);
+
+      await sql.query('UPDATE guest_players SET owner_id = $2 WHERE owner_id = $1', [from, to]);
+      await sql.query('DELETE FROM guest_players WHERE id = $1', [from]);
+      await sql.query('DELETE FROM players WHERE id = $1', [from]);
     },
 
     players,

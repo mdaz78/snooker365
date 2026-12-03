@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { emptyProgress, scoreKey, sessionKey, type SessionLog } from '@snooker365/shared';
+import { MOVE_PROGRESS } from './postgres-store.ts';
 import type { ProgressStore, SessionRef } from './store.ts';
 
 // There is one schema version so far. The first change to it needs a migration step.
@@ -70,6 +71,9 @@ export function createSqliteProgressStore(database: DatabaseSync | string): Prog
   `);
   const deleteWeekScores = db.prepare('DELETE FROM scores WHERE player_id = ? AND week = ?');
   const deleteWeekLogs = db.prepare('DELETE FROM session_logs WHERE player_id = ? AND week = ?');
+  // SQLite reads `$1` as a named parameter; `?1` means the first one, as in PostgreSQL.
+  const sqlite = (sql: string) => db.prepare(sql.replace(/\$(\d)/g, '?$1'));
+  const moveProgress = MOVE_PROGRESS.map(([copy, remove]) => [sqlite(copy), sqlite(remove)]);
 
   return {
     async getProgress(playerId) {
@@ -117,6 +121,21 @@ export function createSqliteProgressStore(database: DatabaseSync | string): Prog
       try {
         deleteWeekScores.run(playerId, week);
         deleteWeekLogs.run(playerId, week);
+        db.exec('COMMIT');
+      } catch (error) {
+        db.exec('ROLLBACK');
+        throw error;
+      }
+    },
+
+    async moveProgress(from, to) {
+      if (from === to) return;
+      db.exec('BEGIN');
+      try {
+        for (const [copy, remove] of moveProgress) {
+          copy!.run(from, to);
+          remove!.run(from);
+        }
         db.exec('COMMIT');
       } catch (error) {
         db.exec('ROLLBACK');

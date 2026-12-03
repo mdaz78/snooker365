@@ -7,7 +7,7 @@ import { Tag } from '../components/ui/Tag.tsx';
 import { Headline, Text } from '../components/ui/Text.tsx';
 
 export default function SignInScreen() {
-  const { signInWithGoogle } = useAuth();
+  const { signInWithGoogle, signInAsGuest } = useAuth();
   const [leaving, setLeaving] = useState(false);
 
   return (
@@ -36,6 +36,20 @@ export default function SignInScreen() {
           }}
         >
           Continue with Google
+        </Button>
+        <Button
+          variant="quiet"
+          className="mt-6 self-center"
+          disabled={leaving}
+          onPress={() => {
+            setLeaving(true);
+            signInAsGuest().then(
+              () => setLeaving(false),
+              () => setLeaving(false),
+            );
+          }}
+        >
+          Try it first, without an account
         </Button>
       </View>
     </Screen>

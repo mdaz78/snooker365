@@ -36,3 +36,4 @@ record and mark the old one as replaced.
 | [0022](decisions/0022-tournaments-and-tallies.md)                      | Tournaments and tallies are worked out from the draw |
 | [0023](decisions/0023-phone-app-with-expo.md)                          | A phone app with Expo, in the same monorepo          |
 | [0024](decisions/0024-break-targets-follow-highest-break.md)           | Break targets follow the player's highest break      |
+| [0025](decisions/0025-guests.md)                                       | Guests: trying the app, and players without the app  |

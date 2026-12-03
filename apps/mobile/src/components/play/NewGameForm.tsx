@@ -9,14 +9,16 @@ import {
   gamePath,
   type BestOf,
   type GameChoice,
+  type GuestPlayer,
   type Me,
   type Player,
 } from '@snooker365/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { TextInput, View } from 'react-native';
 import { Button } from '../ui/Button.tsx';
 import { cn } from '../ui/cn.ts';
+import { colours } from '../ui/colours.ts';
 import { Choice } from '../ui/Segmented.tsx';
 import { Text } from '../ui/Text.tsx';
 import { PlayerPicker } from './PlayerPicker.tsx';
@@ -25,24 +27,29 @@ import { PlayerPicker } from './PlayerPicker.tsx';
  * Who plays, then how. The player chooses the format and length; nothing is chosen for them.
  * Two players can play a frame, a match or a tally; three or more, a tournament or a tally. The
  * app works out the rest and says how long it should take.
+ *
+ * Players are you, your friends, and guest players: people without the app, added here by name.
  */
 export function NewGameForm({
   me,
   friends,
+  guests,
   onStarted,
 }: {
   me: Me;
   friends: Player[];
+  guests: GuestPlayer[];
   onStarted: () => void;
 }) {
   const api = useApi();
+  const [added, setAdded] = useState<GuestPlayer[]>([]);
   const [picked, setPicked] = useState<string[]>([me.id]);
   const [choice, setChoice] = useState<GameChoice | null>(null);
   const [bestOf, setBestOf] = useState<BestOf | null>(null);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
 
-  const everyone: Player[] = [me, ...friends];
+  const everyone: Player[] = [me, ...friends, ...guests, ...added];
   const toggle = (id: string) => {
     setPicked((current) =>
       current.includes(id) ? current.filter((p) => p !== id) : [...current, id],
@@ -101,9 +108,12 @@ export function NewGameForm({
         onToggle={toggle}
         nameOf={(player) => (player.id === me.id ? 'You' : firstName(player.name))}
       />
-      {friends.length === 0 && (
-        <Text className="mt-2 text-sm text-mist">Invite a friend from Friends to play them.</Text>
-      )}
+      <AddGuest
+        onAdded={(guest) => {
+          setAdded((current) => [...current, guest]);
+          toggle(guest.id);
+        }}
+      />
 
       {choices.length > 0 && (
         <>
@@ -170,6 +180,56 @@ export function NewGameForm({
               ? 'Start'
               : 'Make the draw'}
       </Button>
+    </View>
+  );
+}
+
+/** Adds someone without the app by name, so they can be picked. */
+function AddGuest({ onAdded }: { onAdded: (guest: GuestPlayer) => void }) {
+  const api = useApi();
+  const [name, setName] = useState('');
+  const [adding, setAdding] = useState(false);
+  const [error, setError] = useState('');
+
+  async function add() {
+    if (!name.trim()) return;
+    setAdding(true);
+    setError('');
+    try {
+      onAdded(await api.addGuest(name.trim()));
+      setName('');
+    } catch {
+      setError('Could not add them. Check your connection.');
+    }
+    setAdding(false);
+  }
+
+  return (
+    <View className="mt-3">
+      <Text className="text-sm text-mist">Playing someone without the app?</Text>
+      <View className="mt-1.5 flex-row gap-2">
+        <TextInput
+          accessibilityLabel="Playing someone without the app?"
+          placeholder="Their name"
+          placeholderTextColor={colours.mist}
+          value={name}
+          onChangeText={setName}
+          maxLength={40}
+          autoCorrect={false}
+          autoCapitalize="words"
+          returnKeyType="done"
+          onSubmitEditing={() => void add()}
+          className="min-h-12 flex-1 border border-line bg-panel px-4 font-sans text-[15px] text-ice"
+        />
+        <Button disabled={adding || !name.trim()} onPress={() => void add()}>
+          Add
+        </Button>
+      </View>
+      {error !== '' && (
+        <Text accessibilityRole="alert" className="mt-2 text-sm text-red">
+          {error}
+        </Text>
+      )}
     </View>
   );
 }
