@@ -32,6 +32,8 @@ export interface BreakDrillSpec extends BaseDrillSpec {
 /** A count that adds up over all three sessions of a week. */
 export interface TallyDrillSpec extends BaseDrillSpec {
   kind: 'tally';
+  /** The break each counted break must reach. Raised with the player's highest break. */
+  threshold: number;
   scoreLabel: string;
   max: number;
 }

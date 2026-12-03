@@ -3,8 +3,8 @@ import type { Week } from '@snooker365/shared';
 import { HttpError } from '../errors.ts';
 import type { Programme } from '../programme/index.ts';
 
-export function findWeek(programme: Programme, number: string): Week {
-  const week = programme.getWeek(Number(number));
+export function findWeek(programme: Programme, number: string, highestBreak?: number): Week {
+  const week = programme.getWeek(Number(number), highestBreak);
   if (!week) throw new HttpError(404, 'Week not found');
   return week;
 }

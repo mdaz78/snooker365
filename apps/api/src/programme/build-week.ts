@@ -1,7 +1,10 @@
 /** Turns authored content into three sessions of under an hour each. */
 import {
   phaseOfWeek,
+  scaleBreakMark,
   scoreKey,
+  type BallColour,
+  type Diagram,
   type Drill,
   type HowTo,
   type PassRule,
@@ -10,7 +13,7 @@ import {
   type Week,
 } from '@snooker365/shared';
 import { WARM_UPS } from './content/warm-ups.ts';
-import { BREAK_STEP, breakDrill, lineUp } from './drills.ts';
+import { BREAK_STEP, breakDrill, breaksOverWording, lineUp } from './drills.ts';
 import { TECHNIQUES, type TechniqueId } from './techniques.ts';
 import type { CueBallAction } from './table.ts';
 import type {
@@ -46,16 +49,54 @@ const SKILL_NAMES: Record<MatchSkill, string> = {
 /** The break to aim for during break practice, by phase. */
 const PRACTICE_BREAK_TARGETS = [20, 30, 45, 60];
 
+const VALUES: Partial<Record<BallColour, number>> = {
+  yellow: 2,
+  green: 3,
+  brown: 4,
+  blue: 5,
+  pink: 6,
+  black: 7,
+};
+
+/** The most a drill's layout can score: each red with the best colour, then the colours. */
+export function possibleBreak(diagram: Diagram): number {
+  if (diagram.kind !== 'table') return 147;
+  let reds = 0;
+  const colours: number[] = [];
+  for (const shape of diagram.shapes) {
+    if (shape.type !== 'ball') continue;
+    if (shape.colour === 'red') reds += 1;
+    const value = VALUES[shape.colour];
+    if (value) colours.push(value);
+  }
+  if (reds === 0 && colours.length === 0) return 147;
+  const best = Math.max(0, ...colours);
+  return reds * (1 + best) + colours.reduce((sum, value) => sum + value, 0);
+}
+
+/** Raises a break target for the player. The programme as written uses {@link asWritten}. */
+export type BreakScale = (mark: number, diagram: Diagram, startsAt?: number) => number;
+export const asWritten: BreakScale = (mark) => mark;
+export const breakScale =
+  (highestBreak: number, week: number): BreakScale =>
+  (mark, diagram, startsAt) =>
+    scaleBreakMark(mark, highestBreak, { week, startsAt, ceiling: possibleBreak(diagram) });
+
 interface Slot {
   id: string;
   minutes: number;
   mode: Mode;
   technique: PlannedDrill['technique'];
   coachingPoints?: string[] | undefined;
+  scale?: BreakScale;
 }
 
 /** Places a drill in a session, adding the instruction that matches how it is used. */
-function planDrill(spec: DrillSpec, { id, minutes, mode, technique, coachingPoints }: Slot) {
+function planDrill(
+  authored: DrillSpec,
+  { id, minutes, mode, technique, coachingPoints, scale = asWritten }: Slot,
+) {
+  const spec = scaleSpec(authored, scale);
   const isTest = mode === 'test';
   const steps = [...spec.steps];
   let score: Score;
@@ -99,6 +140,18 @@ function planDrill(spec: DrillSpec, { id, minutes, mode, technique, coachingPoin
   return planned;
 }
 
+/** The drill with its break numbers raised for the player, and its words to match. */
+function scaleSpec(spec: DrillSpec, scale: BreakScale): DrillSpec {
+  if (spec.kind === 'break') {
+    return { ...spec, pass: scale(spec.pass, spec.diagram, spec.startsAt) };
+  }
+  if (spec.kind === 'tally') {
+    const threshold = scale(spec.threshold, spec.diagram);
+    return { ...spec, threshold, ...breaksOverWording(threshold) };
+  }
+  return spec;
+}
+
 const lessonName = ({ skill, drill }: Lesson) => `${SKILL_NAMES[skill]}: ${drill.name}`;
 
 /** Places a match-skill lesson in a session. */
@@ -122,7 +175,11 @@ function warmUp(week: number, minutes = WARM_UP_MINUTES): PlannedDrill {
   };
 }
 
-export function buildTeachingWeek(week: TeachingWeek, lesson: Lesson): PlannedWeek {
+export function buildTeachingWeek(
+  week: TeachingWeek,
+  lesson: Lesson,
+  scale: BreakScale = asWritten,
+): PlannedWeek {
   const [first, second] = week.drills;
   const [firstTechnique, secondTechnique] = week.techniques;
   const pair = (mode: Mode, ids: [string, string], minutes: [number, number], tips?: string[]) => [
@@ -132,8 +189,15 @@ export function buildTeachingWeek(week: TeachingWeek, lesson: Lesson): PlannedWe
       mode,
       technique: firstTechnique,
       coachingPoints: tips,
+      scale,
     }),
-    planDrill(second, { id: ids[1], minutes: minutes[1], mode, technique: secondTechnique }),
+    planDrill(second, {
+      id: ids[1],
+      minutes: minutes[1],
+      mode,
+      technique: secondTechnique,
+      scale,
+    }),
   ];
   /** The same lesson twice: learned in the first session, then measured against a target. */
   const matchSkill = (mode: 'practice' | 'scored') => {
@@ -186,6 +250,7 @@ export function buildTeachingWeek(week: TeachingWeek, lesson: Lesson): PlannedWe
             minutes: 25,
             mode: 'practice',
             technique: 'lineup',
+            scale,
           }),
           ...pair('test', ['tA', 'tB'], [12, 8]),
         ],
@@ -197,7 +262,7 @@ export function buildTeachingWeek(week: TeachingWeek, lesson: Lesson): PlannedWe
 /** Minutes for each drill of a gate week, so every session stays under an hour. */
 const GATE_MINUTES = { tests: { 2: [15, 18], 3: [10, 10, 14] }, matchSkill: 9 } as const;
 
-export function buildTestWeek(week: TestWeek): PlannedWeek {
+export function buildTestWeek(week: TestWeek, scale: BreakScale = asWritten): PlannedWeek {
   const minutes = GATE_MINUTES.tests[week.tests.length === 3 ? 3 : 2];
 
   const rehearsal = (withTips: boolean) => [
@@ -208,6 +273,7 @@ export function buildTestWeek(week: TestWeek): PlannedWeek {
         mode: 'practice',
         technique,
         coachingPoints: withTips && i === 0 ? week.coachingPoints : undefined,
+        scale,
       }),
     ),
     ...week.matchTests.map((lesson, i) =>
@@ -221,6 +287,7 @@ export function buildTestWeek(week: TestWeek): PlannedWeek {
       minutes: minutes[i]!,
       mode: 'test',
       technique,
+      scale,
     });
     if (drill.kind !== 'tally') return planned;
     return {
@@ -244,7 +311,7 @@ export function buildTestWeek(week: TestWeek): PlannedWeek {
   return {
     number: week.number,
     title: week.title,
-    breakTarget: week.breakTarget,
+    breakTarget: scale(week.breakTarget, lineUp),
     sessions: [
       {
         id: 's1',

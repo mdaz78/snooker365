@@ -16,4 +16,8 @@ describe('withoutWeek', () => {
     const progress = { scores: { 'w1.s1.a': 1, 'w10.s1.a': 2 }, sessions: {} };
     expect(withoutWeek(progress, 1).scores).toEqual({ 'w10.s1.a': 2 });
   });
+
+  it('keeps the highest break', () => {
+    expect(withoutWeek({ ...emptyProgress(), highestBreak: 35 }, 1).highestBreak).toBe(35);
+  });
 });

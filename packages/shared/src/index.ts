@@ -1,4 +1,5 @@
 export * from './api-client.ts';
+export * from './break-marks.ts';
 export * from './programme.ts';
 export * from './progress-updates.ts';
 export * from './progress.ts';

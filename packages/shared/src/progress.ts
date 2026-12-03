@@ -24,6 +24,8 @@ export interface Progress {
   scores: Record<string, number>;
   /** Keyed by {@link sessionKey}. */
   sessions: Record<string, SessionLog>;
+  /** Set once the player has onboarded. Break targets follow it. */
+  highestBreak?: number;
 }
 
 export const emptyProgress = (): Progress => ({ scores: {}, sessions: {} });

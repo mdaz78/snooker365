@@ -11,6 +11,8 @@
 - Free balls, foul-and-a-miss and other rules of snookered positions are not taught.
 - Match skills get 15 minutes in two sessions a week. That introduces them; frame play against
   opponents is still needed.
+- Break targets are raised from the player's highest break with a guessed baseline of 20 and a
+  boost that fades by week 52 ([0024](decisions/0024-break-targets-follow-highest-break.md)).
 - Tutorial videos were chosen by title and description. A coach should watch each one.
 - A century within 52 weeks at about three hours a week is very unlikely for most beginners. Do not
   promise it.

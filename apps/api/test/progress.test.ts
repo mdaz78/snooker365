@@ -56,6 +56,20 @@ describe.each(stores)('progress API with %s', (_name, openStore) => {
     await as(ALICE).get().expect(200, { scores: {}, sessions: {} });
   });
 
+  it('keeps the highest break, which is missing until it is set', async () => {
+    await as(ALICE).put('/api/progress/highest-break', { highestBreak: 35 }).expect(204);
+    await as(ALICE).put('/api/progress/highest-break', { highestBreak: 42 }).expect(204);
+    await as(ALICE).get().expect(200, { scores: {}, sessions: {}, highestBreak: 42 });
+    await as(BOB).get().expect(200, { scores: {}, sessions: {} });
+  });
+
+  it.each([{ highestBreak: 148 }, { highestBreak: -1 }, { highestBreak: 'lots' }, {}])(
+    'rejects highest break %j',
+    async (body) => {
+      await as(ALICE).put('/api/progress/highest-break', body).expect(400);
+    },
+  );
+
   it('is never cached', async () => {
     await as(ALICE).get().expect('cache-control', 'no-store');
   });
