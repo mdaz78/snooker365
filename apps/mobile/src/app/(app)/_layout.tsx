@@ -2,6 +2,7 @@ import { ProgressProvider } from '@snooker365/client';
 import { Stack } from 'expo-router';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LiveGameBar } from '../../components/play/LiveGameBar.tsx';
 import { SaveBanner } from '../../components/SaveBanner.tsx';
 import { colours } from '../../components/ui/colours.ts';
 import { LoadState } from '../../components/ui/LoadState.tsx';
@@ -41,6 +42,7 @@ export default function SignedInLayout() {
           <Stack.Screen name="weeks/[week]/index" options={{ animation: 'none' }} />
           <Stack.Screen name="play/index" options={{ animation: 'none' }} />
         </Stack>
+        <LiveGameBar />
         <SaveBannerOverlay />
       </View>
     </ProgressProvider>
