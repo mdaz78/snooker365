@@ -15,6 +15,7 @@ const as = (id: string) => ({
     request(app).post(`/api/play${url}`).set(TEST_USER_HEADER, id).send(body),
   put: (url: string, body: object) =>
     request(app).put(`/api/play${url}`).set(TEST_USER_HEADER, id).send(body),
+  delete: (url: string) => request(app).delete(`/api/play${url}`).set(TEST_USER_HEADER, id),
 });
 
 async function befriend(a: string, b: string) {
@@ -146,6 +147,37 @@ describe.each(playStores)('games with %s', (_name, open) => {
     expect(lists.recent).toEqual([expect.objectContaining({ id, framesWon: [0, 1], winner: 1 })]);
     // A friend's finished game is theirs, not Cara's.
     expect((await as('cara').get('/games')).body.recent).toHaveLength(0);
+  });
+
+  it('deletes a game for the scorer or a player, and no one else', async () => {
+    const live = await newGame();
+    // Cara can watch, as Bob's friend, but not delete.
+    await as('cara').delete(`/games/${live.id}`).expect(403);
+    await as('dan').delete(`/games/${live.id}`).expect(404);
+    await as('alice').delete(`/games/${live.id}`).expect(204);
+    await as('alice').get(`/games/${live.id}`).expect(404);
+    expect((await as('bob').get('/games')).body).toEqual({ live: [], recent: [] });
+
+    const finished = await newGame();
+    await as('alice')
+      .post(`/games/${finished.id}/shots`, { shot: { type: 'concede' }, version: 0 })
+      .expect(200);
+    await as('bob').delete(`/games/${finished.id}`).expect(204);
+    expect((await as('alice').get('/stats')).body).toMatchObject({ played: 0 });
+  });
+
+  it('keeps tournament games', async () => {
+    const { competition } = (
+      await as('alice')
+        .post('/competitions', { format: 'tally', playerIds: ['alice', 'bob'], bestOf: 1 })
+        .expect(201)
+    ).body;
+    const game = (
+      await as('alice')
+        .post(`/competitions/${competition.id}/frames`, { playerIds: ['alice', 'bob'] })
+        .expect(201)
+    ).body;
+    await as('alice').delete(`/games/${game.id}`).expect(400);
   });
 });
 

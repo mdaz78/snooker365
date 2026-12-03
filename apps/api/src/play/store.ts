@@ -303,6 +303,11 @@ export function createPlayStore(db: Sql) {
       return (await toGames(rows))[0] ?? null;
     },
 
+    async deleteGame(id: string) {
+      await sql.query('DELETE FROM game_players WHERE game_id = $1', [id]);
+      await sql.query('DELETE FROM games WHERE id = $1', [id]);
+    },
+
     /** Games any of these players are in, or that `scorerId` scores, newest first. */
     async gamesOf(playerIds: readonly string[], scorerId: string, limit = 60): Promise<Game[]> {
       const placeholders = playerIds.map((_, i) => `$${i + 3}`).join(', ');

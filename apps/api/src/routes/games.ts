@@ -129,5 +129,20 @@ export function gamesRouter(store: PlayStore) {
     res.json(await save(game, { shots: game.shots, scorerId }));
   });
 
+  /**
+   * Stops a game started by mistake, or removes a finished one. The scorer or either player can,
+   * but not in a tournament, whose draw points at its games.
+   */
+  router.delete('/:id', async (req, res) => {
+    const me: string = res.locals.playerId;
+    const game = await watchable(req.params.id, me);
+    if (game.scorerId !== me && !game.players.some((p) => p.id === me)) {
+      throw new HttpError(403, 'Only the scorer or the players can delete a game');
+    }
+    if (game.competitionId) throw new HttpError(400, 'Games in a tournament cannot be deleted');
+    await store.deleteGame(game.id);
+    res.sendStatus(204);
+  });
+
   return router;
 }

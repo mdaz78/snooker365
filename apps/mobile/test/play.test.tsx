@@ -109,6 +109,18 @@ describe('Play on the phone', () => {
     expect(await screen.findByRole('button', { name: 'Red, 9 left' })).toBeTruthy();
   });
 
+  it('stops and deletes a game started by mistake, on the second tap', async () => {
+    await openApp({ at: '/play/games/g1', prepare: (api) => api.seedGame({ id: 'g1' }) });
+
+    await press('More');
+    await press('Stop and delete the match');
+    expect(mockApp.api.deleteGame).not.toHaveBeenCalled();
+    await press('Tap again to delete it for both players');
+
+    await waitFor(() => expect(mockApp.api.deleteGame).toHaveBeenCalledWith('g1'));
+    expect((await mockApp.api.listGames()).live).toEqual([]);
+  });
+
   it('shows a watcher the score without the controls', async () => {
     await openApp({
       at: '/play/games/g1',
