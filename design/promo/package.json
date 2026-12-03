@@ -1,0 +1,15 @@
+{
+  "name": "snooker365-promo",
+  "private": true,
+  "description": "Builds the promo video. Separate from the app's workspaces, so the app never installs Playwright.",
+  "type": "module",
+  "scripts": {
+    "seed": "node --disable-warning=ExperimentalWarning seed.mjs",
+    "capture": "node capture.mjs",
+    "render": "node render.mjs",
+    "stills": "node render.mjs --stills"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}
