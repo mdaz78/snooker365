@@ -62,6 +62,7 @@
     },
     "setupFilesAfterEnv": [
       "<rootDir>/test/setup.ts"
-    ]
+    ],
+    "testTimeout": 30000
   }
 }

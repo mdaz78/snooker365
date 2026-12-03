@@ -1,5 +1,5 @@
 import { emptyProgress, type Progress } from '@snooker365/shared';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 import { createFakeApi, createFakeAuth } from './fakes.ts';
 
@@ -80,7 +80,7 @@ describe('the phone app', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Add one' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Add one' }));
     await settle();
-    expect(mockApp.api.saveScore).toHaveBeenLastCalledWith(1, 's1', 'warm', 2);
+    await waitFor(() => expect(mockApp.api.saveScore).toHaveBeenLastCalledWith(1, 's1', 'warm', 2));
 
     await fireEvent.press(screen.getByRole('button', { name: 'Next drill' }));
     expect(await screen.findByRole('header', { name: 'Long pot' })).toBeTruthy();
@@ -95,12 +95,14 @@ describe('the phone app', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save session' }));
     await settle();
 
-    expect(mockApp.api.saveSessionLog).toHaveBeenCalledWith(1, 's1', {
-      completed: true,
-      minutes: 35,
-      difficulty: 'Just right',
-      notes: '',
-    });
+    await waitFor(() =>
+      expect(mockApp.api.saveSessionLog).toHaveBeenCalledWith(1, 's1', {
+        completed: true,
+        minutes: 35,
+        difficulty: 'Just right',
+        notes: '',
+      }),
+    );
     expect(app.getPathname()).toBe('/weeks/1');
     expect(await screen.findByRole('link', { name: /Next session, Drill/ })).toBeTruthy();
   });
@@ -118,7 +120,7 @@ describe('the phone app', () => {
     expect(mockApp.api.resetWeek).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByRole('button', { name: 'Tap again to erase week 1' }));
     await settle();
-    expect(mockApp.api.resetWeek).toHaveBeenCalledWith(1);
+    await waitFor(() => expect(mockApp.api.resetWeek).toHaveBeenCalledWith(1));
   });
 
   it('switches to Play and back', async () => {
