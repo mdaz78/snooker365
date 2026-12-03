@@ -14,7 +14,7 @@ export function LoadState({ failed, onRetry }: { failed: boolean; onRetry: () =>
   return (
     <View accessibilityRole="alert" className="mt-24 border-l-4 border-red bg-panel p-4">
       <Text>Could not load this. Check your connection.</Text>
-      <Button onPress={onRetry} className="mt-3 self-start bg-ice">
+      <Button variant="light" onPress={onRetry} className="mt-3 self-start">
         Try again
       </Button>
     </View>

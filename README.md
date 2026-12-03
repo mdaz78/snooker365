@@ -32,6 +32,7 @@ apps/
 packages/
   shared/     Types, rules and API client
   client/     React state shared by the web and phone apps
+  fakes/      An in-memory API for both apps' tests
 docs/         Architecture, guides and decision records
 ```
 

@@ -1,6 +1,5 @@
 /** A snooker table seen from above, with the shapes of one drill on it. */
-import { TABLE, type Diagram, type Shape } from '@snooker365/shared';
-import { BALL_COLOURS, TONE_COLOURS } from './diagram-colours.ts';
+import { TABLE, type Diagram, type Shape, BALL_COLOURS, TONE_COLOURS } from '@snooker365/shared';
 import { Ball, Label } from './svg.tsx';
 
 type TableDiagramData = Extract<Diagram, { kind: 'table' }>;

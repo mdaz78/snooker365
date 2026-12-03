@@ -1,6 +1,5 @@
 /** Small SVG pieces shared by the drawings. */
-import type { Point } from '@snooker365/shared';
-import { BALL_COLOURS } from './diagram-colours.ts';
+import { type Point, BALL_COLOURS } from '@snooker365/shared';
 
 interface BallProps {
   at: Point;

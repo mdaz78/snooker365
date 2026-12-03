@@ -1,7 +1,6 @@
-import { firstName, type MatchStats } from '@snooker365/shared';
+import { firstName, type MatchStats, playPath } from '@snooker365/shared';
 import { useCallback, type CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { playPath } from '../../paths.ts';
 import { useApi, useLoad } from '@snooker365/client';
 import { LoadState } from '../LoadState.tsx';
 import { Avatar } from '../ui/Avatar.tsx';

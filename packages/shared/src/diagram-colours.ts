@@ -1,5 +1,5 @@
 /** How this client paints the diagrams the API describes. */
-import type { BallColour, Tone } from '@snooker365/shared';
+import type { BallColour, Tone } from './programme.ts';
 
 export const TONE_COLOURS: Record<Tone, string> = {
   cueBall: '#ffffff',

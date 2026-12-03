@@ -3,3 +3,5 @@ dist/
 coverage/
 package-lock.json
 apps/api/data/
+# Written by Uniwind each time Metro starts.
+apps/mobile/src/uniwind-types.d.ts

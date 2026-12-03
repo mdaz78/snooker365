@@ -1,4 +1,4 @@
-import { TONE_COLOURS } from './diagram-colours.ts';
+import { TONE_COLOURS } from '@snooker365/shared';
 import { Label } from './svg.tsx';
 
 const { objectBall, result } = TONE_COLOURS;

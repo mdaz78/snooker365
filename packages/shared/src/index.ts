@@ -7,3 +7,6 @@ export * from './rules.ts';
 export * from './save-queue.ts';
 export * from './stats.ts';
 export * from './play/index.ts';
+export * from './diagram-colours.ts';
+export * from './paths.ts';
+export * from './strike.ts';

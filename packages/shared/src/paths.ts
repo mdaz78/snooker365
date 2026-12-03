@@ -1,5 +1,5 @@
 /** The app's addresses, kept in one place so links and routes cannot drift apart. */
-import type { SessionId } from '@snooker365/shared';
+import type { SessionId } from './programme.ts';
 
 export const weekPath = (week: number) => `/weeks/${week}`;
 
