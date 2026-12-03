@@ -4,15 +4,16 @@ import { useMemo, useState } from 'react';
 import { Share, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { encode } from 'uqr';
-import { API_URL } from '../../lib/config.ts';
+import { SITE_URL } from '../../lib/config.ts';
 import { Button } from '../ui/Button.tsx';
 import { colours } from '../ui/colours.ts';
 import { Text } from '../ui/Text.tsx';
 
 /** Your invite link as a QR code to scan, with ways to send it. */
 export function InviteCard({ me }: { me: Me }) {
-  // The web app and the API share an address, so the link opens the web app's invite page.
-  const link = `${API_URL}${invitePath(me.inviteCode)}`;
+  // Always the public site, even while the app talks to a preview, so friends land on the real
+  // address. Previews share production's database, so the invite works either way.
+  const link = `${SITE_URL}${invitePath(me.inviteCode)}`;
   const qr = useMemo(() => {
     const { size, data } = encode(link, { border: 2 });
     // One path of unit squares, one for each dark module.
