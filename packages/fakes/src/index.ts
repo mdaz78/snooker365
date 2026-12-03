@@ -12,6 +12,7 @@ import {
   type Competition,
   type Drill,
   type Game,
+  type GuestPlayer,
   type Me,
   type Player,
   type Progress,
@@ -82,8 +83,9 @@ export function createFakeServer(
   // Players have onboarded unless the test says otherwise with `newPlayer()`.
   if (!('highestBreak' in progress)) progress = { ...progress, highestBreak: FAKE_HIGHEST_BREAK };
   const list = [...friends];
+  const guests: GuestPlayer[] = [];
   const games = new Map<string, Game>();
-  const everyone = () => [ME, ...list, BOB, CARA, DAN];
+  const everyone = (): Player[] => [ME, ...list, ...guests, BOB, CARA, DAN];
   const find = (id: string) => everyone().find((p) => p.id === id) ?? BOB;
   const change = (game: Game, next: Partial<Game>) => {
     const saved = { ...game, ...next, version: game.version + 1, updatedAt: Date.now() };
@@ -168,6 +170,32 @@ export function createFakeServer(
       alreadyFriends: false,
     }),
     acceptInvite: async () => {
+      list.push(BOB);
+    },
+    listGuests: async () => clone(guests),
+    addGuest: async (name: string) => {
+      const guest: GuestPlayer = {
+        id: `guest-${guests.length + 1}`,
+        name: name.trim(),
+        image: null,
+        guest: true,
+        claimCode: `claim${guests.length + 1}`,
+      };
+      guests.push(guest);
+      return clone(guest);
+    },
+    removeGuest: async (id: string) => {
+      guests.splice(
+        guests.findIndex((guest) => guest.id === id),
+        1,
+      );
+    },
+    getClaim: async () => ({
+      guest: { id: 'guest-dave', name: 'Dave', image: null, guest: true as const },
+      owner: BOB,
+      isYours: false,
+    }),
+    acceptClaim: async () => {
       list.push(BOB);
     },
     listGames: async () => {

@@ -17,5 +17,11 @@ export interface ProgressStore {
   resetWeek(playerId: string, week: number): Promise<void>;
   /** Records the player's highest break, which their break targets follow. */
   saveHighestBreak(playerId: string, highestBreak: number): Promise<void>;
+  /**
+   * Gives everything `from` saved to `to`, then forgets `from`; used when a guest signs in. Where
+   * both have an entry, such as a score for the same drill, `to` keeps its own. Safe to run again
+   * if it stopped part way.
+   */
+  moveProgress(from: string, to: string): Promise<void>;
   close(): Promise<void>;
 }

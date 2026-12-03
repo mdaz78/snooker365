@@ -40,7 +40,8 @@ Week (1 to 52)
     └── Drill: diagram, set-up, steps, score type, pass rule, how-to guide
 ```
 
-**Progress** belongs to one player, the signed-in account.
+**Progress** belongs to one player: the signed-in account, or a guest trying the app, whose
+progress moves to their account when they sign in ([0025](decisions/0025-guests.md)).
 
 - `scores`: one number per drill, keyed `w{week}.{session}.{drill}`
 - `sessions`: whether a session is completed, minutes, difficulty and notes, keyed
@@ -91,19 +92,20 @@ src/
   state/             API and progress contexts, loading and timer hooks
 ```
 
-| Address                                         | Screen                    |
-| ----------------------------------------------- | ------------------------- |
-| `/`                                             | Goes to the current week  |
-| `/weeks/:week`                                  | Week overview             |
-| `/weeks/:week/sessions/:session/drills/:number` | One drill                 |
-| `/weeks/:week/sessions/:session/finish`         | Session summary and notes |
-| `/weeks/:week/results`                          | Report and week reset     |
-| `/profile`                                      | Practice stats, sign out  |
-| `/play`                                         | Play home                 |
-| `/play/friends`                                 | Invite link and friends   |
-| `/invite/:code`                                 | Accept a friend's invite  |
-| `/play/games/:id`                               | Live scoreboard           |
-| `/play/competitions/:id`                        | A tournament or tally     |
+| Address                                         | Screen                           |
+| ----------------------------------------------- | -------------------------------- |
+| `/`                                             | Goes to the current week         |
+| `/weeks/:week`                                  | Week overview                    |
+| `/weeks/:week/sessions/:session/drills/:number` | One drill                        |
+| `/weeks/:week/sessions/:session/finish`         | Session summary and notes        |
+| `/weeks/:week/results`                          | Report and week reset            |
+| `/profile`                                      | Practice stats, sign out         |
+| `/play`                                         | Play home                        |
+| `/play/friends`                                 | Invite link and friends          |
+| `/invite/:code`                                 | Accept a friend's invite         |
+| `/claim/:code`                                  | Take over a guest player's games |
+| `/play/games/:id`                               | Live scoreboard                  |
+| `/play/competitions/:id`                        | A tournament or tally            |
 
 ## Inside the phone app
 

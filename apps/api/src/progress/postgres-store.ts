@@ -32,6 +32,33 @@ const SCHEMA = [
   )`,
 ];
 
+/**
+ * For each table: copy one player's rows to another, keeping the other's where both have one, then
+ * delete the first player's. Each pair is safe to run again. Written once for PostgreSQL and
+ * SQLite: `$1` is the player moved from, `$2` the one moved to.
+ */
+export const MOVE_PROGRESS: [copy: string, remove: string][] = [
+  [
+    `INSERT INTO scores (player_id, week, session_id, drill_id, value)
+     SELECT CAST($2 AS TEXT), week, session_id, drill_id, value FROM scores WHERE player_id = $1
+     ON CONFLICT DO NOTHING`,
+    'DELETE FROM scores WHERE player_id = $1',
+  ],
+  [
+    `INSERT INTO session_logs (player_id, week, session_id, completed, minutes, difficulty, notes)
+     SELECT CAST($2 AS TEXT), week, session_id, completed, minutes, difficulty, notes
+     FROM session_logs WHERE player_id = $1
+     ON CONFLICT DO NOTHING`,
+    'DELETE FROM session_logs WHERE player_id = $1',
+  ],
+  [
+    `INSERT INTO player_settings (player_id, highest_break)
+     SELECT CAST($2 AS TEXT), highest_break FROM player_settings WHERE player_id = $1
+     ON CONFLICT DO NOTHING`,
+    'DELETE FROM player_settings WHERE player_id = $1',
+  ],
+];
+
 type ScoreRow = SessionRow & { drill_id: string; value: number };
 type SessionRow = { week: number; session_id: SessionRef['sessionId'] };
 type LogRow = SessionRow & SessionLog;
@@ -123,6 +150,14 @@ export function createPostgresProgressStore(
          DELETE FROM session_logs WHERE player_id = $1 AND week = $2`,
         [playerId, week],
       );
+    },
+
+    async moveProgress(from, to) {
+      if (from === to) return;
+      for (const [copy, remove] of MOVE_PROGRESS) {
+        await query(copy, [from, to]);
+        await query(remove, [from]);
+      }
     },
 
     close: end,

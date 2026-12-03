@@ -31,7 +31,14 @@ import { useFocusRefresh } from '../../lib/use-focus-refresh.ts';
 export function PlayScreen() {
   const api = useApi();
   const load = useCallback(
-    () => Promise.all([api.getMe(), api.listFriends(), api.listGames(), api.listCompetitions()]),
+    () =>
+      Promise.all([
+        api.getMe(),
+        api.listFriends(),
+        api.listGames(),
+        api.listCompetitions(),
+        api.listGuests(),
+      ]),
     [api],
   );
   const { data, failed, retry } = useLoad(load);
@@ -50,39 +57,42 @@ export function PlayScreen() {
       ) : (
         <>
           <LiveGames games={data[2].live} />
-          {data[1].length === 0 ? (
-            <Entrance index={1} className="mt-6">
-              <Text className="text-mist">
-                Add the people you play with. Everyone signs in with Google.
+          <Entrance index={1} className="mt-5">
+            {data[1].length === 0 && (
+              <Text className="mb-5 text-mist">
+                Score a game with anyone: add players by name. Friends with the app can also watch
+                live.
               </Text>
+            )}
+            <Button
+              variant="primary"
+              icon="play"
+              className="py-4"
+              textClassName="text-lg"
+              onPress={() => setStarting(true)}
+            >
+              New game
+            </Button>
+            {data[1].length === 0 && (
               <Button
-                variant="primary"
-                icon="addFriend"
-                className="mt-5"
-                textClassName="text-lg"
+                variant="quiet"
+                className="mt-5 self-center"
                 onPress={() => router.push(friendsPath)}
               >
                 Invite a friend
               </Button>
-            </Entrance>
-          ) : (
-            <Entrance index={1} className="mt-5">
-              <Button
-                variant="primary"
-                icon="play"
-                className="py-4"
-                textClassName="text-lg"
-                onPress={() => setStarting(true)}
-              >
-                New game
-              </Button>
-            </Entrance>
-          )}
+            )}
+          </Entrance>
           <Competitions competitions={data[3]} />
           <GameList title="Recent" games={data[2].recent} me={data[0].id} />
           <Friends friends={data[1]} />
           <Sheet open={starting} onClose={() => setStarting(false)} title="New game">
-            <NewGameForm me={data[0]} friends={data[1]} onStarted={() => setStarting(false)} />
+            <NewGameForm
+              me={data[0]}
+              friends={data[1]}
+              guests={data[4]}
+              onStarted={() => setStarting(false)}
+            />
           </Sheet>
         </>
       )}

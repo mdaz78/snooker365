@@ -2,7 +2,7 @@
 import type { SessionId, Week, WeekSummary } from './programme.ts';
 import type { CompetitionDetail, CompetitionSummary, NewCompetition } from './play/competitions.ts';
 import type { Game, GameLists, NewGame } from './play/games.ts';
-import type { Invite, Me, Player } from './play/players.ts';
+import type { Claim, GuestPlayer, Invite, Me, Player } from './play/players.ts';
 import type { MatchStats } from './play/stats.ts';
 import type { Shot } from './play/scoring.ts';
 import type { Progress, SessionLog } from './progress.ts';
@@ -92,6 +92,18 @@ export function createApiClient({ baseUrl, fetch }: ApiClientOptions) {
 
     async removeFriend(id: string) {
       await request('DELETE', `/play/friends/${encodeURIComponent(id)}`);
+    },
+
+    /** People without the app whom you score games for. */
+    listGuests: () => get<GuestPlayer[]>('/play/guests'),
+    addGuest: (name: string) => send<GuestPlayer>('POST', '/play/guests', { name }),
+    async removeGuest(id: string) {
+      await request('DELETE', `/play/guests/${encodeURIComponent(id)}`);
+    },
+    getClaim: (code: string) => get<Claim>(`/play/claims/${code}`),
+    /** Takes over a guest player's games as your own, and makes you friends with their scorer. */
+    async acceptClaim(code: string) {
+      await request('POST', `/play/claims/${code}/accept`);
     },
 
     listGames: () => get<GameLists>('/play/games'),

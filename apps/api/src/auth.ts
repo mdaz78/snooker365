@@ -4,6 +4,7 @@ import { expo } from '@better-auth/expo';
 import { betterAuth } from 'better-auth';
 import { getMigrations } from 'better-auth/db/migration';
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
+import { anonymous } from 'better-auth/plugins';
 import type { Request, RequestHandler } from 'express';
 import type pg from 'pg';
 
@@ -32,7 +33,35 @@ export function appOrigins(env: NodeJS.ProcessEnv) {
   return [`${APP_SCHEME}://`, ...(developing ? ['exp://', 'exp://**'] : [])];
 }
 
-export function createAuth(database: pg.Pool | DatabaseSync, env = process.env) {
+/** The name a guest goes by until they sign in. */
+export const GUEST_NAME = 'Guest';
+
+/**
+ * Moves everything a guest saved to the account they signed in with. It must be safe to run again,
+ * because a failed sign-in leaves the guest in place to try again.
+ */
+export type MoveGuest = (guestId: string, account: SignedInUser) => Promise<void>;
+
+/**
+ * Trying the app without an account. A guest is a user with no sign-in method; when they sign in
+ * with Google their progress and games move to that account, and the guest user is deleted. On the
+ * phone the browser does not carry the guest's cookie, so Better Auth keeps the guest's id in the
+ * sign-in's server-side state instead.
+ */
+export const guestSignIn = (moveGuest: MoveGuest) =>
+  anonymous({
+    generateName: () => GUEST_NAME,
+    onLinkAccount: async ({ anonymousUser, newUser }) => {
+      const { id, name, image } = newUser.user;
+      await moveGuest(anonymousUser.user.id, { id, name, image: image ?? null, isGuest: false });
+    },
+  });
+
+export function createAuth(
+  database: pg.Pool | DatabaseSync,
+  env = process.env,
+  moveGuest: MoveGuest = async () => {},
+) {
   const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = env;
   return betterAuth({
     database,
@@ -40,8 +69,11 @@ export function createAuth(database: pg.Pool | DatabaseSync, env = process.env) 
     ...(env.BETTER_AUTH_SECRET && { secret: env.BETTER_AUTH_SECRET }),
     socialProviders: clientId && clientSecret ? { google: { clientId, clientSecret } } : {},
     trustedOrigins: appOrigins(env),
-    // Lets the phone app sign in through the system browser and keep its session.
-    plugins: [expo()],
+    plugins: [
+      // Lets the phone app sign in through the system browser and keep its session.
+      expo(),
+      guestSignIn(moveGuest),
+    ],
   });
 }
 
@@ -57,6 +89,8 @@ export interface SignedInUser {
   id: string;
   name: string;
   image: string | null;
+  /** Trying the app without an account. Their data moves to the account they sign in with. */
+  isGuest: boolean;
 }
 
 /** What the app needs from authentication. Tests supply a stand-in. */
@@ -77,8 +111,8 @@ export function appAuth(auth: Auth): AppAuth {
     async getUser(req) {
       const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
       if (!session) return null;
-      const { id, name, image } = session.user;
-      return { id, name, image: image ?? null };
+      const { id, name, image, isAnonymous } = session.user;
+      return { id, name, image: image ?? null, isGuest: isAnonymous === true };
     },
   };
 }

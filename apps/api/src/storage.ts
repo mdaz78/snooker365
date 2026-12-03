@@ -3,12 +3,24 @@ import { DatabaseSync } from 'node:sqlite';
 import path from 'node:path';
 import { attachDatabasePool } from '@vercel/functions';
 import pg from 'pg';
-import { createAuth, type Auth } from './auth.ts';
+import { createAuth, type Auth, type MoveGuest } from './auth.ts';
 import { createPostgresProgressStore } from './progress/postgres-store.ts';
 import { createSqliteProgressStore } from './progress/sqlite-store.ts';
 import type { ProgressStore } from './progress/store.ts';
 import { createPlayStore, type PlayStore } from './play/store.ts';
 import { postgresSql, sqliteSql } from './sql.ts';
+
+/**
+ * When a guest signs in, their progress and everything in Play becomes the account's. The account
+ * is recorded as a player first, so friends who see it there see its name.
+ */
+export const moveGuestData =
+  (progressStore: ProgressStore, playStore: PlayStore): MoveGuest =>
+  async (guestId, account) => {
+    await progressStore.moveProgress(guestId, account.id);
+    await playStore.rememberPlayer(account);
+    await playStore.movePlayer(guestId, account.id);
+  };
 
 export interface Storage {
   progressStore: ProgressStore;
@@ -27,19 +39,23 @@ export function openStorage(env = process.env): Storage {
     const pool = new pg.Pool({ connectionString, max: 5 });
     // On Vercel, closes idle connections before the instance is suspended. Elsewhere it does nothing.
     attachDatabasePool(pool);
+    const progressStore = createPostgresProgressStore(pool, () => pool.end());
+    const playStore = createPlayStore(postgresSql(pool));
     return {
-      progressStore: createPostgresProgressStore(pool, () => pool.end()),
-      playStore: createPlayStore(postgresSql(pool)),
-      auth: createAuth(pool, env),
+      progressStore,
+      playStore,
+      auth: createAuth(pool, env, moveGuestData(progressStore, playStore)),
     };
   }
 
   const databasePath = env.DATABASE_PATH ?? path.join(import.meta.dirname, '../data/snooker365.db');
   if (databasePath !== ':memory:') mkdirSync(path.dirname(databasePath), { recursive: true });
   const db = new DatabaseSync(databasePath);
+  const progressStore = createSqliteProgressStore(db);
+  const playStore = createPlayStore(sqliteSql(db));
   return {
-    progressStore: createSqliteProgressStore(db),
-    playStore: createPlayStore(sqliteSql(db)),
-    auth: createAuth(db, env),
+    progressStore,
+    playStore,
+    auth: createAuth(db, env, moveGuestData(progressStore, playStore)),
   };
 }

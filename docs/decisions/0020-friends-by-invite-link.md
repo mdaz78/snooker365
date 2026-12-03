@@ -1,6 +1,6 @@
 # 0020. Friends join by invite link, and Play has one SQL store
 
-**Status:** accepted
+**Status:** accepted. Guest players were added later; see [0025](0025-guests.md).
 
 ## Context
 

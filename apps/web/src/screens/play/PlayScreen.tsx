@@ -26,7 +26,14 @@ import { useApi, useLoad } from '@snooker365/client';
 export function PlayScreen() {
   const api = useApi();
   const load = useCallback(
-    () => Promise.all([api.getMe(), api.listFriends(), api.listGames(), api.listCompetitions()]),
+    () =>
+      Promise.all([
+        api.getMe(),
+        api.listFriends(),
+        api.listGames(),
+        api.listCompetitions(),
+        api.listGuests(),
+      ]),
     [api],
   );
   const { data, failed, retry } = useLoad(load);
@@ -41,33 +48,32 @@ export function PlayScreen() {
       ) : (
         <>
           <LiveGames games={data[2].live} />
-          {data[1].length === 0 ? (
-            <section className="entrance mt-6" style={{ '--i': 1 } as CSSProperties}>
-              <p className="text-mist">
-                Add the people you play with. Everyone signs in with Google.
-              </p>
-              <Link to={friendsPath} className={buttonClass('primary', 'mt-5 w-full text-lg')}>
-                <Icon name="addFriend" />
-                Invite a friend
-              </Link>
-            </section>
-          ) : (
-            <Button
-              variant="primary"
-              className="entrance mt-5 w-full py-4 text-lg"
-              style={{ '--i': 1 } as CSSProperties}
-              onClick={() => setStarting(true)}
-              aria-haspopup="dialog"
-            >
-              <Icon name="play" className="size-5 fill-current" />
-              New game
-            </Button>
+          {data[1].length === 0 && (
+            <p className="entrance mt-6 text-mist" style={{ '--i': 1 } as CSSProperties}>
+              Score a game with anyone: add players by name. Friends with the app can also watch
+              live.
+            </p>
+          )}
+          <Button
+            variant="primary"
+            className="entrance mt-5 w-full py-4 text-lg"
+            style={{ '--i': 1 } as CSSProperties}
+            onClick={() => setStarting(true)}
+            aria-haspopup="dialog"
+          >
+            <Icon name="play" className="size-5 fill-current" />
+            New game
+          </Button>
+          {data[1].length === 0 && (
+            <Link to={friendsPath} className={buttonClass('quiet', 'mt-5 self-center')}>
+              Invite a friend
+            </Link>
           )}
           <Competitions competitions={data[3]} />
           <GameList title="Recent" games={data[2].recent} me={data[0].id} />
           <Friends friends={data[1]} />
           <Sheet open={starting} onClose={() => setStarting(false)} title="New game">
-            <NewGameForm me={data[0]} friends={data[1]} />
+            <NewGameForm me={data[0]} friends={data[1]} guests={data[4]} />
           </Sheet>
         </>
       )}

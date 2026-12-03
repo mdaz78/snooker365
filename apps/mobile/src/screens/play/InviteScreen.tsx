@@ -1,4 +1,4 @@
-import { useApi, useLoad } from '@snooker365/client';
+import { useApi, useAuth, useIsGuest, useLoad } from '@snooker365/client';
 import { friendsPath, playPath } from '@snooker365/shared';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -16,6 +16,8 @@ export function InviteScreen({ code }: { code: string }) {
   const load = useCallback(() => api.getInvite(code), [api, code]);
   const { data: invite, failed, retry } = useLoad(load);
   const [joining, setJoining] = useState(false);
+  const isGuest = useIsGuest();
+  const { signInWithGoogle } = useAuth();
 
   if (!invite) {
     return (
@@ -63,7 +65,9 @@ export function InviteScreen({ code }: { code: string }) {
             ? 'Send it to the people you play with.'
             : alreadyFriends
               ? 'You are already friends.'
-              : 'Add them as a friend to score games together.'}
+              : isGuest
+                ? 'Sign in with Google to add them. What you did as a guest comes with you.'
+                : 'Add them as a friend to score games together.'}
         </Text>
         {isYours ? (
           <Button
@@ -82,6 +86,23 @@ export function InviteScreen({ code }: { code: string }) {
             onPress={() => router.replace(playPath)}
           >
             Go to Play
+          </Button>
+        ) : isGuest ? (
+          <Button
+            variant="primary"
+            className="mt-10"
+            textClassName="text-lg"
+            disabled={joining}
+            onPress={() => {
+              // What they did as a guest moves to the account they sign in with.
+              setJoining(true);
+              signInWithGoogle().then(
+                () => setJoining(false),
+                () => setJoining(false),
+              );
+            }}
+          >
+            Continue with Google
           </Button>
         ) : (
           <Button

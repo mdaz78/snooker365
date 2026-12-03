@@ -76,9 +76,9 @@ export function gamesRouter(store: PlayStore) {
     const me: string = res.locals.playerId;
     const { playerIds, bestOf } = newGameSchema.parse(req.body);
     if (playerIds[0] === playerIds[1]) throw new HttpError(400, 'Pick two different players');
-    const friends = new Set((await store.friends(me)).map((f) => f.id));
-    if (!playerIds.every((id) => id === me || friends.has(id))) {
-      throw new HttpError(400, 'You can only start games with your friends');
+    const playable = await store.playableWith(me);
+    if (!playerIds.every((id) => playable.has(id))) {
+      throw new HttpError(400, 'You can only start games with your friends and guest players');
     }
     const game = await store.createGame({
       id: randomUUID(),
@@ -123,9 +123,9 @@ export function gamesRouter(store: PlayStore) {
   router.put('/:id/scorer', async (req, res) => {
     const { scorerId, version } = scorerInputSchema.parse(req.body);
     const game = await scorable(req.params.id, res.locals.playerId, version);
-    if (!game.players.some((p) => p.id === scorerId)) {
-      throw new HttpError(400, 'Scoring can only go to one of the players');
-    }
+    const to = game.players.find((p) => p.id === scorerId);
+    if (!to) throw new HttpError(400, 'Scoring can only go to one of the players');
+    if (to.guest) throw new HttpError(400, `${to.name} does not have the app, so cannot score`);
     res.json(await save(game, { shots: game.shots, scorerId }));
   });
 

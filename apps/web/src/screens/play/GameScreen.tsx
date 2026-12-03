@@ -430,7 +430,8 @@ function MoreActions({
           </button>
         </li>
         {game.players
-          .filter((p) => p.id !== game.scorerId)
+          // Someone without the app cannot score.
+          .filter((p) => p.id !== game.scorerId && !p.guest)
           .map((player) => (
             <li key={player.id}>
               <button type="button" className={row} onClick={() => onHandOver(player.id)}>

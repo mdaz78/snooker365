@@ -2,7 +2,12 @@
 import { createContext, useContext, type ReactNode } from 'react';
 
 export interface Session {
-  user: { id: string; name: string };
+  user: {
+    id: string;
+    name: string;
+    /** Trying the app without an account. Signing in with Google keeps what they have done. */
+    isAnonymous?: boolean | null;
+  };
 }
 
 export interface AuthClient {
@@ -12,8 +17,13 @@ export interface AuthClient {
     error: unknown;
     refetch(): unknown;
   };
-  /** Leaves the page for Google and comes back signed in. */
+  /**
+   * Leaves the page for Google and comes back signed in. A guest's progress and games move to the
+   * account.
+   */
   signInWithGoogle(): Promise<unknown>;
+  /** Starts trying the app without an account. */
+  signInAsGuest(): Promise<unknown>;
   signOut(): Promise<unknown>;
 }
 
@@ -27,4 +37,9 @@ export function useAuth(): AuthClient {
   const auth = useContext(AuthContext);
   if (!auth) throw new Error('useAuth needs an AuthProvider');
   return auth;
+}
+
+/** True while the player is trying the app without an account. */
+export function useIsGuest(): boolean {
+  return useAuth().useSession().data?.user.isAnonymous === true;
 }

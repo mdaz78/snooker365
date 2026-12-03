@@ -1,8 +1,9 @@
+import { anonymousClient } from 'better-auth/client/plugins';
 import { createAuthClient } from 'better-auth/react';
 import type { AuthClient } from '@snooker365/client';
 
 // The API shares the web app's origin, so the client needs no address.
-const client = createAuthClient();
+const client = createAuthClient({ plugins: [anonymousClient()] });
 
 export const authClient: AuthClient = {
   useSession: client.useSession,
@@ -12,5 +13,6 @@ export const authClient: AuthClient = {
       provider: 'google',
       callbackURL: window.location.pathname + window.location.search,
     }),
+  signInAsGuest: () => client.signIn.anonymous(),
   signOut: () => client.signOut(),
 };

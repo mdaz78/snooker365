@@ -38,4 +38,8 @@
   seven days and renew while in use.
 - Google sign-in works only on addresses registered with Google, so not on every preview
   deployment.
+- A guest's work lives on one browser or phone until they sign in. Signing out, or clearing the
+  browser's data, loses it. Abandoned guests are never deleted yet.
+- A guest who signs in to an account that already has progress keeps the account's entries where
+  both have one.
 - Results from the earlier prototype are not imported.
