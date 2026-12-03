@@ -53,7 +53,7 @@ export const SNOOKERS = [
     hideDiagram([420, 2250], [875, 2981], [1094, 643], ['brown', SPOTS.brown]),
     'Brown on its spot, a red near the black end and the cue ball as shown.',
     [
-      'This is pace practice without contact: leave the cue ball behind the brown.',
+      'Pace practice only, so no ball is hit: leave the cue ball behind the brown.',
       'It counts if you cannot see either edge of the red from where the cue ball stops.',
       RESET,
     ],
