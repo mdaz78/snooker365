@@ -2,6 +2,7 @@ import { BOB, CARA, DAN } from '@snooker365/fakes';
 import { emptyProgress, type Player } from '@snooker365/shared';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
+import * as Clipboard from 'expo-clipboard';
 import { createFakeApi, createFakeAuth } from './fakes.ts';
 
 // The real app, with the server and Google replaced. See app.test.tsx.
@@ -50,6 +51,9 @@ describe('Play on the phone', () => {
     expect(await screen.findByLabelText('QR code for your invite link')).toBeTruthy();
     await press('Copy link');
     expect(await screen.findByText('Link copied.')).toBeTruthy();
+    expect(jest.mocked(Clipboard.setStringAsync)).toHaveBeenCalledWith(
+      expect.stringMatching(/^https:\/\/snooker365\.vercel\.app\/invite\/\w+$/),
+    );
   });
 
   it('removes a friend only on the second tap', async () => {
