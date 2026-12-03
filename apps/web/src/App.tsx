@@ -5,6 +5,7 @@ import { DesktopNotice } from './components/DesktopNotice.tsx';
 import { LoadState } from './components/LoadState.tsx';
 import { SaveBanner } from './components/SaveBanner.tsx';
 import { DrillScreen } from './screens/DrillScreen.tsx';
+import { OnboardingScreen } from './screens/OnboardingScreen.tsx';
 import { FinishScreen } from './screens/FinishScreen.tsx';
 import { CurrentWeekRedirect, HomeScreen } from './screens/HomeScreen.tsx';
 import { LiveGameBar } from './components/play/LiveGameBar.tsx';
@@ -23,6 +24,7 @@ import {
   PlatformProvider,
   ProgressProvider,
   useAuth,
+  useNeedsOnboarding,
   type AuthClient,
 } from '@snooker365/client';
 
@@ -43,27 +45,29 @@ export function App({ api, auth }: { api: ApiClient; auth: AuthClient }) {
               <SignedIn>
                 <ProgressProvider loading={LoadState}>
                   <SaveBanner />
-                  <Routes>
-                    <Route path="/" element={<CurrentWeekRedirect />} />
-                    <Route path="/weeks/:week" element={<HomeScreen />} />
-                    <Route path="/weeks/:week/results" element={<ResultsScreen />} />
-                    <Route path="/profile" element={<ProfileScreen />} />
-                    <Route path="/play" element={<PlayScreen />} />
-                    <Route path="/play/friends" element={<FriendsScreen />} />
-                    <Route path="/play/games/:id" element={<GameScreen />} />
-                    <Route path="/play/competitions/:id" element={<CompetitionScreen />} />
-                    <Route path="/invite/:code" element={<InviteScreen />} />
-                    <Route
-                      path="/weeks/:week/sessions/:sessionId/drills/:step"
-                      element={<DrillScreen />}
-                    />
-                    <Route
-                      path="/weeks/:week/sessions/:sessionId/finish"
-                      element={<FinishScreen />}
-                    />
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                  </Routes>
-                  <LiveGameBar />
+                  <Onboarded>
+                    <Routes>
+                      <Route path="/" element={<CurrentWeekRedirect />} />
+                      <Route path="/weeks/:week" element={<HomeScreen />} />
+                      <Route path="/weeks/:week/results" element={<ResultsScreen />} />
+                      <Route path="/profile" element={<ProfileScreen />} />
+                      <Route path="/play" element={<PlayScreen />} />
+                      <Route path="/play/friends" element={<FriendsScreen />} />
+                      <Route path="/play/games/:id" element={<GameScreen />} />
+                      <Route path="/play/competitions/:id" element={<CompetitionScreen />} />
+                      <Route path="/invite/:code" element={<InviteScreen />} />
+                      <Route
+                        path="/weeks/:week/sessions/:sessionId/drills/:step"
+                        element={<DrillScreen />}
+                      />
+                      <Route
+                        path="/weeks/:week/sessions/:sessionId/finish"
+                        element={<FinishScreen />}
+                      />
+                      <Route path="*" element={<Navigate to="/" replace />} />
+                    </Routes>
+                    <LiveGameBar />
+                  </Onboarded>
                 </ProgressProvider>
               </SignedIn>
             </DesktopNotice>
@@ -72,6 +76,11 @@ export function App({ api, auth }: { api: ApiClient; auth: AuthClient }) {
       </AuthProvider>
     </PlatformProvider>
   );
+}
+
+/** Onboarding comes first, once. The address is kept, so an invite link still opens after it. */
+function Onboarded({ children }: { children: ReactNode }) {
+  return useNeedsOnboarding() ? <OnboardingScreen /> : children;
 }
 
 /** Shows its children to a signed-in player, and the sign-in screen to anyone else. */

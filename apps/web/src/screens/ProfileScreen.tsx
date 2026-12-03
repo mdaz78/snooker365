@@ -11,14 +11,17 @@ import {
   weekPath,
 } from '@snooker365/shared';
 import { useCallback, useState, type CSSProperties } from 'react';
+import { HighestBreakInput } from '../components/HighestBreakInput.tsx';
 import { BreakChart } from '../components/BreakChart.tsx';
 import { LoadState } from '../components/LoadState.tsx';
 import { MatchStatsPanel } from '../components/play/MatchStatsPanel.tsx';
 import { BackHeader } from '../components/ui/BackHeader.tsx';
+import { Button } from '../components/ui/Button.tsx';
 import { IconButton } from '../components/ui/IconButton.tsx';
 import { cx } from '../components/ui/cx.ts';
 import { LinkRow, List } from '../components/ui/List.tsx';
 import { Segmented } from '../components/ui/Segmented.tsx';
+import { Sheet } from '../components/ui/Sheet.tsx';
 import { Stat, StatRow } from '../components/ui/Stat.tsx';
 import { Tag } from '../components/ui/Tag.tsx';
 import { useApi, useAuth, useProgress, useLoad } from '@snooker365/client';
@@ -88,6 +91,49 @@ function Identity() {
   );
 }
 
+/** The break the player's targets are set from, and a way to change it. */
+function TargetsFrom() {
+  const { progress, saveHighestBreak } = useProgress();
+  const saved = progress.highestBreak ?? 0;
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState(saved);
+
+  return (
+    <div className="mt-2 flex items-center justify-between gap-4 bg-panel px-4 py-3">
+      <span>
+        Targets set from a break of <span className="font-extrabold">{saved || 'not sure'}</span>
+      </span>
+      <Button
+        variant="quiet"
+        onClick={() => {
+          setValue(saved);
+          setOpen(true);
+        }}
+      >
+        Change
+      </Button>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Your highest break">
+        <p className="text-mist">
+          Your break targets follow this number, including weeks you've already played.
+        </p>
+        <div className="mt-6">
+          <HighestBreakInput value={value} onChange={setValue} />
+        </div>
+        <Button
+          variant="primary"
+          className="mt-8 w-full"
+          onClick={() => {
+            saveHighestBreak(value);
+            setOpen(false);
+          }}
+        >
+          Save
+        </Button>
+      </Sheet>
+    </div>
+  );
+}
+
 function Stats({
   summaries,
   weeks,
@@ -126,6 +172,7 @@ function Stats({
             <dd className="headline mt-1 text-6xl text-ink/70">{goal ?? '–'}</dd>
           </div>
         </dl>
+        <TargetsFrom />
       </section>
 
       {stats.breaksByWeek.length > 1 && (
