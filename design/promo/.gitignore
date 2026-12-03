@@ -1,0 +1,5 @@
+# Made while building the video. seed.json holds the demo instance's session cookie.
+demo.db*
+seed.json
+frames/
+stills/

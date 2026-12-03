@@ -5,3 +5,7 @@ package-lock.json
 apps/api/data/
 # Written by Uniwind each time Metro starts.
 apps/mobile/src/uniwind-types.d.ts
+# Written when the promo video is rebuilt.
+design/promo/seed.json
+design/promo/stills/
+design/promo/frames/

@@ -1,0 +1,470 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Snooker 365 promo</title>
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(inter.woff2) format('woff2');
+        font-weight: 100 900;
+      }
+      :root {
+        --ink: #0a1630;
+        --panel: #13234a;
+        --line: #2a3d6b;
+        --gold: #e8b64c;
+        --red: #c8102e;
+        --ice: #eef2fa;
+        --mist: #93a0bf;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ink);
+        font-family: Inter, sans-serif;
+        color: var(--ice);
+        font-feature-settings: 'cv11', 'tnum';
+        -webkit-font-smoothing: antialiased;
+      }
+      #stage {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background:
+          radial-gradient(1200px 900px at 50% 115%, #12305c 0%, transparent 60%),
+          radial-gradient(900px 700px at 100% 0%, #142a52 0%, transparent 55%), var(--ink);
+      }
+      .layer {
+        position: absolute;
+        inset: 0;
+      }
+
+      /* Section tag, as in the app: gold, ink text, heavy. */
+      .tag {
+        position: absolute;
+        left: 80px;
+        top: 120px;
+        background: var(--gold);
+        color: var(--ink);
+        font-weight: 800;
+        font-size: 34px;
+        letter-spacing: 0.08em;
+        padding: 10px 22px;
+        text-transform: uppercase;
+      }
+
+      /* Captions: a panel with a gold edge, wiped in from the left. */
+      .cap {
+        position: absolute;
+        left: 80px;
+        right: 80px;
+        top: 200px;
+      }
+      .cap h1 {
+        display: inline-block;
+        background: var(--panel);
+        border-left: 12px solid var(--gold);
+        padding: 22px 34px 26px;
+        font-weight: 850;
+        font-size: 92px;
+        line-height: 1;
+        letter-spacing: -0.035em;
+      }
+      .cap h1 em {
+        font-style: normal;
+        color: var(--gold);
+      }
+      .cap p {
+        margin-top: 22px;
+        font-size: 42px;
+        font-weight: 500;
+        color: var(--mist);
+        letter-spacing: -0.01em;
+      }
+
+      /* The phone. */
+      #phone {
+        position: absolute;
+        left: 50%;
+        top: 520px;
+        width: 724px;
+        height: 1544px;
+        margin-left: -362px;
+        border-radius: 96px;
+        background: #05080f;
+        padding: 18px;
+        box-shadow:
+          0 0 0 3px #2a3550,
+          0 60px 120px rgba(0, 0, 0, 0.55),
+          0 0 160px rgba(232, 182, 76, 0.08);
+        will-change: transform;
+      }
+      #screen {
+        position: relative;
+        width: 688px;
+        height: 1508px;
+        border-radius: 80px;
+        overflow: hidden;
+        background: var(--ink);
+      }
+      #screen img {
+        position: absolute;
+        left: 0;
+        top: 96px;
+        width: 688px;
+        height: 1489px;
+        will-change: transform;
+      }
+      #notch {
+        position: absolute;
+        left: 50%;
+        top: 34px;
+        width: 210px;
+        height: 60px;
+        margin-left: -105px;
+        border-radius: 40px;
+        background: #000;
+        z-index: 5;
+      }
+      .ring {
+        position: absolute;
+        border: 8px solid var(--gold);
+        border-radius: 12px;
+        z-index: 6;
+        pointer-events: none;
+        box-shadow: 0 0 40px rgba(232, 182, 76, 0.45);
+      }
+
+      /* Hook. */
+      #hook {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 80px 120px;
+        gap: 26px;
+      }
+      #hook .line {
+        font-weight: 900;
+        font-size: 132px;
+        line-height: 0.95;
+        letter-spacing: -0.045em;
+        white-space: nowrap;
+      }
+      #hook .line span {
+        display: inline-block;
+        background: var(--panel);
+        border-left: 16px solid var(--gold);
+        padding: 14px 36px 24px;
+      }
+      #hook .line.gold span {
+        background: var(--gold);
+        color: var(--ink);
+        border-left-color: var(--red);
+      }
+      .ball {
+        position: absolute;
+        left: 0;
+        top: 0;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 34% 30%,
+          #ff8a95 0%,
+          #e01a33 22%,
+          #9b0a1d 70%,
+          #5a0412 100%
+        );
+        box-shadow:
+          inset -16px -20px 40px rgba(0, 0, 0, 0.35),
+          0 30px 60px rgba(0, 0, 0, 0.5);
+      }
+
+      /* Play transition: a broadcast strip across the screen. */
+      #strip {
+        display: flex;
+        align-items: center;
+      }
+      #strip .bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 300px;
+        top: 810px;
+        background: var(--gold);
+        color: var(--ink);
+        display: flex;
+        align-items: center;
+        padding-left: 80px;
+        font-weight: 900;
+        font-size: 210px;
+        letter-spacing: -0.05em;
+        border-top: 14px solid var(--red);
+      }
+
+      /* End card. */
+      #end {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 80px 80px;
+      }
+      #end .logo {
+        align-self: flex-start;
+        background: var(--panel);
+        border-left: 18px solid var(--gold);
+        padding: 30px 48px 40px;
+        font-weight: 900;
+        font-size: 190px;
+        line-height: 0.92;
+        letter-spacing: -0.05em;
+      }
+      #end .kicker {
+        align-self: flex-start;
+        background: var(--gold);
+        color: var(--ink);
+        font-weight: 800;
+        font-size: 36px;
+        letter-spacing: 0.08em;
+        padding: 10px 22px;
+        text-transform: uppercase;
+      }
+      #end .cta {
+        margin-top: 70px;
+        align-self: stretch;
+        background: var(--red);
+        text-align: center;
+        font-weight: 800;
+        font-size: 58px;
+        padding: 34px 0 38px;
+        letter-spacing: -0.02em;
+      }
+      #end .sub {
+        margin-top: 26px;
+        text-align: center;
+        color: var(--mist);
+        font-size: 40px;
+        font-weight: 500;
+      }
+      #end .url {
+        margin-top: 90px;
+        text-align: center;
+        font-weight: 700;
+        font-size: 46px;
+        letter-spacing: -0.01em;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <div class="layer" id="hook">
+        <div class="ball" id="ball" style="width: 230px; height: 230px"></div>
+        <div class="line" id="h1"><span>Your break.</span></div>
+        <div class="line" id="h2"><span>52 weeks.</span></div>
+        <div class="line gold" id="h3"><span>To a century.</span></div>
+      </div>
+
+      <div class="layer" id="main">
+        <div class="tag" id="tag">Practice</div>
+        <div id="caps"></div>
+        <div id="phone">
+          <div id="screen">
+            <div id="notch"></div>
+            <div class="ring" id="ring"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="layer" id="strip"><div class="bar" id="bar">Play</div></div>
+
+      <div class="layer" id="end">
+        <div class="kicker" id="e0">52 weeks to a century</div>
+        <div class="logo" id="e1">Snooker<br />365</div>
+        <div class="cta" id="e2">Try it free. No account needed.</div>
+        <div class="sub" id="e3">Practice. Play. Keep score.</div>
+        <div class="url" id="e4">snooker365.vercel.app</div>
+      </div>
+    </div>
+
+    <script>
+      const DURATION = 30;
+
+      // Scenes on the phone: which screen, when, and its caption.
+      const scenes = [
+        {
+          at: 3.0,
+          img: 'week',
+          tag: 'Practice',
+          h: 'Three sessions<br /><em>a week.</em>',
+          p: 'Each one under an hour.',
+        },
+        {
+          at: 7.2,
+          img: 'drill',
+          tag: 'Practice',
+          h: 'Every drill, <em>drawn.</em>',
+          p: 'Set-up, steps, timer and score.',
+        },
+        {
+          at: 11.2,
+          img: 'profile',
+          tag: 'Practice',
+          h: 'Watch your<br /><em>break grow.</em>',
+          p: 'Targets that follow your game.',
+          ring: [14, 904, 660, 350],
+        },
+        {
+          at: 15.9,
+          img: 'live',
+          tag: 'Play',
+          h: 'Score it <em>ball by ball.</em>',
+          p: 'Friends watch live on their phones.',
+          ring: [20, 230, 648, 376],
+        },
+        {
+          at: 20.0,
+          img: 'knockout',
+          tag: 'Play',
+          h: 'Frames. Matches.<br /><em>Tournaments.</em>',
+          p: 'The draw is done for you.',
+        },
+        {
+          at: 23.8,
+          img: 'newgame',
+          tag: 'Play',
+          h: 'Play <em>anyone.</em>',
+          p: "Even if they don't have the app.",
+          ring: [18, 808, 652, 162],
+        },
+      ];
+      const MAIN_END = 27.2;
+
+      const screen = document.getElementById('screen');
+      const caps = document.getElementById('caps');
+      for (const s of scenes) {
+        s.el = Object.assign(document.createElement('img'), { src: `shots/${s.img}.png` });
+        screen.insertBefore(s.el, document.getElementById('notch'));
+        s.cap = document.createElement('div');
+        s.cap.className = 'cap';
+        s.cap.innerHTML = `<h1>${s.h}</h1><p>${s.p}</p>`;
+        caps.appendChild(s.cap);
+      }
+
+      const $ = (id) => document.getElementById(id);
+      const clamp = (x) => Math.min(1, Math.max(0, x));
+      const seg = (t, a, b) => clamp((t - a) / (b - a));
+      const outCubic = (x) => 1 - (1 - x) ** 3;
+      const inOut = (x) => (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
+      const outBack = (x) => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
+      const lerp = (a, b, x) => a + (b - a) * x;
+      // A broadcast wipe: reveals from the left as x goes 0 → 1, hides to the right as y goes 0 → 1.
+      const wipe = (el, x, y = 0) => {
+        el.style.clipPath = `inset(0 ${100 - 100 * x}% 0 ${100 * y}%)`;
+      };
+      const show = (el, on) => (el.style.visibility = on ? 'visible' : 'hidden');
+
+      function render(t) {
+        // Hook: three lines wipe in, the red ball rolls through, then everything wipes away.
+        const hookOut = outCubic(seg(t, 2.4, 2.8));
+        show($('hook'), t < 2.82);
+        ['h1', 'h2', 'h3'].forEach((id, i) => {
+          const el = $(id).firstElementChild;
+          wipe(el, outCubic(seg(t, 0.2 + i * 0.55, 0.6 + i * 0.55)), hookOut);
+          el.style.transform = `translateX(${lerp(-40, 0, outCubic(seg(t, 0.2 + i * 0.55, 0.8 + i * 0.55)))}px)`;
+        });
+        const roll = inOut(seg(t, 0, 2.6));
+        $('ball').style.transform =
+          `translate(${lerp(1180, -300, roll)}px, ${1460 - 120 * Math.sin(roll * Math.PI)}px) rotate(${-roll * 900}deg)`;
+
+        // Main: the phone rises in, screens push across like app navigation.
+        show($('main'), t >= 2.8 && t < MAIN_END + 0.6);
+        const rise = outCubic(seg(t, 2.8, 3.7));
+        const leave = inOut(seg(t, MAIN_END - 0.1, MAIN_END + 0.5));
+        const breathe = Math.sin(t * 0.9) * 6;
+        $('phone').style.transform =
+          `translateY(${lerp(1300, 0, rise) + breathe + leave * 1500}px) rotate(${lerp(6, 0, rise)}deg)`;
+
+        scenes.forEach((s, i) => {
+          const next = scenes[i + 1];
+          const enter = outCubic(seg(t, s.at, s.at + 0.55));
+          const exit = next ? outCubic(seg(t, next.at, next.at + 0.55)) : 0;
+          const first = i === 0;
+          // Practice → Play crosses the strip, so the live screen slides up instead.
+          const fromBelow = s.img === 'live';
+          const x = first ? 0 : fromBelow ? 0 : lerp(100, 0, enter);
+          const y = fromBelow ? lerp(100, 0, enter) : 0;
+          s.el.style.transform = `translate(${x - exit * 30}%, ${y}%) scale(${1 + 0.03 * seg(t, s.at, next?.at ?? MAIN_END)})`;
+          s.el.style.filter = `brightness(${1 - exit * 0.5})`;
+          s.el.style.zIndex = String(i + 1);
+          show(s.el, t >= s.at - 0.05 && (!next || t < next.at + 0.6));
+
+          // Caption for this scene.
+          const capIn = outCubic(seg(t, s.at + 0.15, s.at + 0.6));
+          const capOut = outCubic(
+            seg(t, (next?.at ?? MAIN_END) - 0.3, (next?.at ?? MAIN_END) + 0.05),
+          );
+          show(s.cap, capIn > 0 && capOut < 1);
+          wipe(s.cap.querySelector('h1'), capIn, capOut);
+          const p = s.cap.querySelector('p');
+          p.style.opacity = String(seg(t, s.at + 0.45, s.at + 0.8) * (1 - capOut));
+          p.style.transform = `translateY(${lerp(20, 0, outCubic(seg(t, s.at + 0.45, s.at + 0.9)))}px)`;
+        });
+
+        // The section tag follows the scene.
+        const current = [...scenes].reverse().find((s) => t >= s.at) ?? scenes[0];
+        const tag = $('tag');
+        if (tag.textContent !== current.tag) tag.textContent = current.tag;
+        const tagIn =
+          current.tag === 'Play' ? outCubic(seg(t, 15.9, 16.3)) : outCubic(seg(t, 3.0, 3.4));
+        const tagOut =
+          outCubic(seg(t, 15.0, 15.3)) * (current.tag === 'Practice' ? 1 : 0) +
+          outCubic(seg(t, MAIN_END - 0.3, MAIN_END));
+        wipe(tag, tagIn, Math.min(1, tagOut));
+
+        // Highlight rings on the parts that matter.
+        const ring = $('ring');
+        const ringed = scenes.find((s) => s.ring && t >= s.at + 0.9 && t < s.at + 3.2);
+        show(ring, !!ringed);
+        if (ringed) {
+          const [x, y, w, h] = ringed.ring;
+          const k = outBack(seg(t, ringed.at + 0.9, ringed.at + 1.3));
+          const fade = 1 - seg(t, ringed.at + 2.8, ringed.at + 3.2);
+          Object.assign(ring.style, {
+            left: `${x}px`,
+            top: `${y}px`,
+            width: `${w}px`,
+            height: `${h}px`,
+          });
+          ring.style.transform = `scale(${lerp(1.12, 1, k)})`;
+          ring.style.opacity = String(Math.min(1, k) * fade);
+        }
+
+        // Play strip: wipes across, holds, wipes off.
+        show($('strip'), t >= 15.0 && t < 16.3);
+        const bar = $('bar');
+        wipe(bar, outCubic(seg(t, 15.0, 15.4)), outCubic(seg(t, 15.85, 16.25)));
+        bar.style.transform = `translateX(${lerp(-60, 0, outCubic(seg(t, 15.0, 15.6)))}px)`;
+
+        // End card.
+        show($('end'), t >= MAIN_END);
+        ['e0', 'e1', 'e2', 'e3', 'e4'].forEach((id, i) => {
+          const a = MAIN_END + 0.2 + i * 0.25;
+          const el = $(id);
+          if (i < 3) wipe(el, outCubic(seg(t, a, a + 0.45)));
+          else el.style.opacity = String(seg(t, a, a + 0.4));
+          el.style.transform = `translateY(${lerp(30, 0, outCubic(seg(t, a, a + 0.5)))}px)`;
+        });
+      }
+
+      window.render = render;
+      window.DURATION = DURATION;
+      render(Number(new URLSearchParams(location.search).get('t') ?? 0));
+    </script>
+  </body>
+</html>
