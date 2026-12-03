@@ -131,3 +131,45 @@ describe('the live game bar', () => {
     expect(screen.queryByRole('link', { name: /Back to the game/ })).toBeNull();
   });
 });
+
+describe('deleting a game', () => {
+  it('stops a game started by mistake, on the second tap', async () => {
+    const api = createFakeApi(undefined, [BOB]);
+    api.seedGame({ id: 'g1' });
+    renderApp(api, '/play/games/g1');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'More' }));
+    press('Stop and delete the match');
+    expect(api.deleteGame).not.toHaveBeenCalled();
+    press('Tap again to delete it for both players');
+
+    expect(await screen.findByRole('button', { name: 'New game' })).toBeTruthy();
+    expect(api.deleteGame).toHaveBeenCalledWith('g1');
+    expect((await api.listGames()).live).toEqual([]);
+  });
+
+  it('deletes a finished game', async () => {
+    const api = createFakeApi(undefined, [BOB]);
+    api.seedGame({ id: 'g1', shots: [{ type: 'concede' }] });
+    renderApp(api, '/play/games/g1');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete the match' }));
+    press('Tap again to delete it for both players');
+    await waitFor(() => expect(api.deleteGame).toHaveBeenCalledWith('g1'));
+  });
+
+  it("doesn't offer it to a friend watching, or for a tournament game", async () => {
+    const api = createFakeApi(undefined, [BOB, CARA]);
+    const finished = [{ type: 'concede' as const }];
+    api.seedGame({ id: 'g1', scorerId: BOB.id, players: [BOB, CARA], shots: finished });
+    api.seedGame({ id: 'g2', competitionId: 'c1', shots: finished });
+    const { unmount } = renderApp(api, '/play/games/g1');
+    expect(await screen.findByRole('heading', { name: /wins/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Delete the match' })).toBeNull();
+    unmount();
+
+    renderApp(api, '/play/games/g2');
+    expect(await screen.findByRole('heading', { name: /wins/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Delete the match' })).toBeNull();
+  });
+});

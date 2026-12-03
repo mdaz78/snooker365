@@ -110,6 +110,9 @@ export function createApiClient({ baseUrl, fetch }: ApiClientOptions) {
       send<Game>('POST', `/play/games/${id}/undo`, { version }),
     handOver: (id: string, scorerId: string, version: number) =>
       send<Game>('PUT', `/play/games/${id}/scorer`, { scorerId, version }),
+    async deleteGame(id: string) {
+      await request('DELETE', `/play/games/${id}`);
+    },
 
     getMatchStats: () => get<MatchStats>('/play/stats'),
 

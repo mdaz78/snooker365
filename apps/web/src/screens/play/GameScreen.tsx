@@ -21,7 +21,7 @@ import {
   playPath,
 } from '@snooker365/shared';
 import { useState, type CSSProperties } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { LoadState } from '../../components/LoadState.tsx';
 import { Ball } from '../../components/play/Ball.tsx';
 import { Scoreboard } from '../../components/play/Scoreboard.tsx';
@@ -31,7 +31,7 @@ import { cx } from '../../components/ui/cx.ts';
 import { IconButton } from '../../components/ui/IconButton.tsx';
 import { Icon } from '../../components/ui/icons.tsx';
 import { Sheet } from '../../components/ui/Sheet.tsx';
-import { useAuth, useGame } from '@snooker365/client';
+import { useApi, useAuth, useGame } from '@snooker365/client';
 
 /** A game's live scoreboard. The scorer taps balls; everyone else watches it update. */
 export function GameScreen() {
@@ -47,7 +47,52 @@ export function GameScreen() {
       </div>
     );
   }
-  return <GameView {...live} game={live.game} isScorer={live.game.scorerId === me} />;
+  const game = live.game;
+  const canDelete =
+    !game.competitionId && (game.scorerId === me || game.players.some((p) => p.id === me));
+  return <GameView {...live} game={game} isScorer={game.scorerId === me} canDelete={canDelete} />;
+}
+
+/**
+ * Deletes the game, for one started by mistake or not worth keeping, on a second tap. Tournament
+ * games stay, because the draw points at them.
+ */
+function DeleteGame({ game, className }: { game: Game; className: string }) {
+  const api = useApi();
+  const navigate = useNavigate();
+  const [sure, setSure] = useState(false);
+  const [state, setState] = useState<'idle' | 'deleting' | 'failed'>('idle');
+  const over = replay(game.bestOf, game.shots).winner !== null;
+
+  const remove = () => {
+    setState('deleting');
+    api.deleteGame(game.id).then(
+      () => void navigate(playPath, { replace: true }),
+      () => setState('failed'),
+    );
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className={cx(className, sure && 'text-red')}
+        disabled={state === 'deleting'}
+        onClick={() => (sure ? remove() : setSure(true))}
+      >
+        <Icon name="erase" className="size-5 text-mist" />
+        {sure
+          ? 'Tap again to delete it for both players'
+          : over
+            ? 'Delete the match'
+            : 'Stop and delete the match'}
+      </button>
+      {state === 'failed' && (
+        <p role="alert" className="py-2 text-sm text-red">
+          The match wasn't deleted. Check your connection and try again.
+        </p>
+      )}
+    </>
+  );
 }
 
 type Live = ReturnType<typeof useGame>;
@@ -59,7 +104,8 @@ function GameView({
   shoot,
   undo,
   handOver,
-}: Omit<Live, 'game'> & { game: Game; isScorer: boolean }) {
+  canDelete,
+}: Omit<Live, 'game'> & { game: Game; isScorer: boolean; canDelete: boolean }) {
   const state = replay(game.bestOf, game.shots);
   const frame = currentFrame(state);
   const [sheet, setSheet] = useState<'foul' | 'more' | 'fix' | null>(null);
@@ -96,7 +142,14 @@ function GameView({
       </div>
 
       {over ? (
-        <Result game={game} state={state} isScorer={isScorer} shoot={shoot} undo={undo} />
+        <Result
+          game={game}
+          state={state}
+          isScorer={isScorer}
+          canDelete={canDelete}
+          shoot={shoot}
+          undo={undo}
+        />
       ) : (
         <>
           <BreakPanel frame={frame} />
@@ -145,6 +198,7 @@ function GameView({
                 handOver(scorerId);
                 close();
               }}
+              canDelete={canDelete}
             />
           </Sheet>
           <Sheet open={sheet === 'fix'} onClose={close} title="Fix the score">
@@ -328,12 +382,14 @@ function MoreActions({
   onFix,
   onShot,
   onHandOver,
+  canDelete,
 }: {
   game: Game;
   state: GameState;
   onFix: () => void;
   onShot: (shot: Shot) => void;
   onHandOver: (scorerId: string) => void;
+  canDelete: boolean;
 }) {
   const [conceding, setConceding] = useState(false);
   const frame = currentFrame(state);
@@ -375,6 +431,11 @@ function MoreActions({
               </button>
             </li>
           ))}
+        {canDelete && (
+          <li>
+            <DeleteGame game={game} className={row} />
+          </li>
+        )}
       </ul>
       <h3 className="mt-6 text-sm text-mist">Length</h3>
       <div className="mt-2 flex gap-2">
@@ -490,12 +551,14 @@ function Result({
   game,
   state,
   isScorer,
+  canDelete,
   shoot,
   undo,
 }: {
   game: Game;
   state: GameState;
   isScorer: boolean;
+  canDelete: boolean;
   shoot: (shot: Shot) => void;
   undo: () => void;
 }) {
@@ -555,6 +618,12 @@ function Result({
             {game.competitionId ? 'Back to the table' : 'Back to Play'}
           </Link>
         </div>
+        {canDelete && (
+          <DeleteGame
+            game={game}
+            className="flex min-h-12 w-full items-center justify-center gap-2 text-sm text-mist hover:text-gold focus-visible:outline-2 focus-visible:outline-gold"
+          />
+        )}
       </div>
     </section>
   );

@@ -192,6 +192,9 @@ export function createFakeServer(
       return change(found, { shots: found.shots.slice(0, -1) });
     },
     handOver: async (id, scorerId) => change(game(id), { scorerId }),
+    deleteGame: async (id) => {
+      games.delete(game(id).id);
+    },
     getMatchStats: async () => matchStats(ME.id, [...games.values()]),
     listCompetitions: async () =>
       [...competitions.values()].reverse().map((c) => {
