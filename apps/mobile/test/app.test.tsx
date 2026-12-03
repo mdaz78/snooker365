@@ -107,6 +107,18 @@ describe('the phone app', () => {
     expect(await screen.findByRole('link', { name: /Next session, Drill/ })).toBeTruthy();
   });
 
+  it('plays a tutorial video inside the app only once it is tapped', async () => {
+    await openApp({ at: '/weeks/1/sessions/s1/drills/1' });
+
+    const play = await screen.findByRole('button', { name: 'Play tutorial: A lesson' });
+    expect(screen.queryByTestId('video-player')).toBeNull();
+    await fireEvent.press(play);
+
+    const player = await screen.findByTestId('video-player');
+    expect(player.props.source.html).toContain('youtube-nocookie.com/embed/abcdefghijk');
+    expect(screen.getByRole('link', { name: 'Open on YouTube: A lesson' })).toBeTruthy();
+  });
+
   it('copies the results and resets a week only on the second tap', async () => {
     const progress = emptyProgress();
     progress.scores['w1.s1.warm'] = 4;
