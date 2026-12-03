@@ -16,9 +16,15 @@ import { PlayScreen } from './screens/play/PlayScreen.tsx';
 import { ProfileScreen } from './screens/ProfileScreen.tsx';
 import { ResultsScreen } from './screens/ResultsScreen.tsx';
 import { SignInScreen } from './screens/SignInScreen.tsx';
-import { ApiProvider } from './state/api.tsx';
-import { AuthProvider, useAuth, type AuthClient } from './state/auth.tsx';
-import { ProgressProvider } from './state/progress.tsx';
+import { browserPlatform } from './platform.ts';
+import {
+  ApiProvider,
+  AuthProvider,
+  PlatformProvider,
+  ProgressProvider,
+  useAuth,
+  type AuthClient,
+} from '@snooker365/client';
 
 /** Everything except the router, which the entry point and tests supply. */
 export function App({ api, auth }: { api: ApiClient; auth: AuthClient }) {
@@ -28,41 +34,43 @@ export function App({ api, auth }: { api: ApiClient; auth: AuthClient }) {
   }, [pathname]);
 
   return (
-    <AuthProvider auth={auth}>
-      <ApiProvider api={api}>
-        {/* Phone first: one narrow column on every screen size. */}
-        <main className="mx-auto flex max-w-[440px] flex-col px-4 pt-5 pb-10">
-          <DesktopNotice>
-            <SignedIn>
-              <ProgressProvider>
-                <SaveBanner />
-                <Routes>
-                  <Route path="/" element={<CurrentWeekRedirect />} />
-                  <Route path="/weeks/:week" element={<HomeScreen />} />
-                  <Route path="/weeks/:week/results" element={<ResultsScreen />} />
-                  <Route path="/profile" element={<ProfileScreen />} />
-                  <Route path="/play" element={<PlayScreen />} />
-                  <Route path="/play/friends" element={<FriendsScreen />} />
-                  <Route path="/play/games/:id" element={<GameScreen />} />
-                  <Route path="/play/competitions/:id" element={<CompetitionScreen />} />
-                  <Route path="/invite/:code" element={<InviteScreen />} />
-                  <Route
-                    path="/weeks/:week/sessions/:sessionId/drills/:step"
-                    element={<DrillScreen />}
-                  />
-                  <Route
-                    path="/weeks/:week/sessions/:sessionId/finish"
-                    element={<FinishScreen />}
-                  />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-                <LiveGameBar />
-              </ProgressProvider>
-            </SignedIn>
-          </DesktopNotice>
-        </main>
-      </ApiProvider>
-    </AuthProvider>
+    <PlatformProvider platform={browserPlatform}>
+      <AuthProvider auth={auth}>
+        <ApiProvider api={api}>
+          {/* Phone first: one narrow column on every screen size. */}
+          <main className="mx-auto flex max-w-[440px] flex-col px-4 pt-5 pb-10">
+            <DesktopNotice>
+              <SignedIn>
+                <ProgressProvider loading={LoadState}>
+                  <SaveBanner />
+                  <Routes>
+                    <Route path="/" element={<CurrentWeekRedirect />} />
+                    <Route path="/weeks/:week" element={<HomeScreen />} />
+                    <Route path="/weeks/:week/results" element={<ResultsScreen />} />
+                    <Route path="/profile" element={<ProfileScreen />} />
+                    <Route path="/play" element={<PlayScreen />} />
+                    <Route path="/play/friends" element={<FriendsScreen />} />
+                    <Route path="/play/games/:id" element={<GameScreen />} />
+                    <Route path="/play/competitions/:id" element={<CompetitionScreen />} />
+                    <Route path="/invite/:code" element={<InviteScreen />} />
+                    <Route
+                      path="/weeks/:week/sessions/:sessionId/drills/:step"
+                      element={<DrillScreen />}
+                    />
+                    <Route
+                      path="/weeks/:week/sessions/:sessionId/finish"
+                      element={<FinishScreen />}
+                    />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                  <LiveGameBar />
+                </ProgressProvider>
+              </SignedIn>
+            </DesktopNotice>
+          </main>
+        </ApiProvider>
+      </AuthProvider>
+    </PlatformProvider>
   );
 }
 

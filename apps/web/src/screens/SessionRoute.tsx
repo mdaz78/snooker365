@@ -1,11 +1,9 @@
 /** Loads the week and session named in the address, for the screens inside a session. */
-import type { Session, Week } from '@snooker365/shared';
+import { type Session, type Week, weekPath } from '@snooker365/shared';
 import { useCallback, type ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router';
 import { LoadState } from '../components/LoadState.tsx';
-import { weekPath } from '../paths.ts';
-import { useApi } from '../state/api.tsx';
-import { useLoad } from '../state/use-load.ts';
+import { useApi, useLoad } from '@snooker365/client';
 
 export interface SessionContext {
   week: Week;

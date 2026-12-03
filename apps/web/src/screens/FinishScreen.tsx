@@ -4,6 +4,8 @@ import {
   scoreKey,
   sessionKey,
   type Difficulty,
+  drillPath,
+  weekPath,
 } from '@snooker365/shared';
 import { useState, type CSSProperties, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
@@ -12,8 +14,7 @@ import { Button } from '../components/ui/Button.tsx';
 import { cx } from '../components/ui/cx.ts';
 import { IconButton } from '../components/ui/IconButton.tsx';
 import { Icon } from '../components/ui/icons.tsx';
-import { drillPath, weekPath } from '../paths.ts';
-import { useProgress } from '../state/progress.tsx';
+import { useProgress } from '@snooker365/client';
 import { SessionRoute, type SessionContext } from './SessionRoute.tsx';
 
 export function FinishScreen() {

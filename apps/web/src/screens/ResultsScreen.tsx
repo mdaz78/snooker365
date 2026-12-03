@@ -4,6 +4,7 @@ import {
   weeksWithResults,
   type Week,
   type WeekSummary,
+  weekPath,
 } from '@snooker365/shared';
 import { useCallback, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
@@ -11,11 +12,7 @@ import { LoadState } from '../components/LoadState.tsx';
 import { BackHeader } from '../components/ui/BackHeader.tsx';
 import { Button } from '../components/ui/Button.tsx';
 import { Icon } from '../components/ui/icons.tsx';
-import { weekPath } from '../paths.ts';
-import { useApi } from '../state/api.tsx';
-import { useProgress } from '../state/progress.tsx';
-import { forgetCountdowns } from '../state/use-countdown.ts';
-import { useLoad } from '../state/use-load.ts';
+import { useApi, useProgress, forgetCountdowns, useLoad } from '@snooker365/client';
 
 /** All results as text to share, and the option to start the current week again. */
 export function ResultsScreen() {

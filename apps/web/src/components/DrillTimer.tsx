@@ -1,4 +1,4 @@
-import { useCountdown } from '../state/use-countdown.ts';
+import { useCountdown } from '@snooker365/client';
 import { IconButton } from './ui/IconButton.tsx';
 import { Icon } from './ui/icons.tsx';
 

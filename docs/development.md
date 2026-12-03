@@ -17,14 +17,15 @@ settings from `apps/api/.env`, which git ignores.
 
 ## Commands
 
-| Command          | Does                                             |
-| ---------------- | ------------------------------------------------ |
-| `npm run dev`    | API and web app together, with reload            |
-| `npm test`       | All tests once (`npx vitest` to watch)           |
-| `npm run check`  | Types, lint, formatting and tests                |
-| `npm run format` | Formats every file                               |
-| `npm run build`  | Builds the web app into `apps/web/dist`          |
-| `npm start`      | Serves the API, plus the web app if it was built |
+| Command              | Does                                             |
+| -------------------- | ------------------------------------------------ |
+| `npm run dev`        | API and web app together, with reload            |
+| `npm run dev:mobile` | The phone app's server, for Expo Go              |
+| `npm test`           | All tests once (`npx vitest` to watch)           |
+| `npm run check`      | Types, lint, formatting and tests                |
+| `npm run format`     | Formats every file                               |
+| `npm run build`      | Builds the web app into `apps/web/dist`          |
+| `npm start`          | Serves the API, plus the web app if it was built |
 
 After a build, port 3000 serves that build even during development. Use port 5173 to see your
 latest changes.
@@ -78,6 +79,34 @@ npm start
 Open `http://<your computer's address>:3000` on the phone. Anyone on that network can reach it, so
 do this only on a network you trust. Over plain HTTP the "Copy results" button selects the text
 instead of copying it.
+
+## The phone app
+
+The phone app in `apps/mobile` runs in **Expo Go** while it is being developed. Install Expo Go from
+the App Store or Google Play, then:
+
+```sh
+npm run dev:mobile
+```
+
+Scan the QR code it prints with the iPhone camera (or from Expo Go on Android). The phone must be on
+the same Wi-Fi as the computer; add `-- --tunnel` if it cannot be. Saving a file updates the phone
+in a second or two; shake the phone for the developer menu.
+
+**Signing in from Expo Go.** The app talks to production unless `EXPO_PUBLIC_API_URL` says
+otherwise, and production accepts sign-in only from the installed app, not from Expo Go
+([0023](decisions/0023-phone-app-with-expo.md)). While developing, point the app at a preview
+deployment's branch address in `apps/mobile/.env.local`:
+
+```sh
+EXPO_PUBLIC_API_URL=https://snooker365-git-<branch>-<team>.vercel.app
+```
+
+That address must be one of the Google client's authorised redirect URIs
+(`<address>/api/auth/callback/google`), as in [Google sign-in](#google-sign-in). Restart
+`npm run dev:mobile` after changing it.
+
+The phone app's tests run with Jest (`npm test -w @snooker365/mobile`) as part of `npm test`.
 
 ## Changing the look
 

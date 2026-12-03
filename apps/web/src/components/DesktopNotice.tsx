@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { renderSVG } from 'uqr';
-import { useDesktop } from '../state/use-desktop.ts';
+import { useDesktop } from '../use-desktop.ts';
 import { Button } from './ui/Button.tsx';
 import { Tag } from './ui/Tag.tsx';
 

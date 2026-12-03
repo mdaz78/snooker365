@@ -34,3 +34,4 @@ record and mark the old one as replaced.
 | [0020](decisions/0020-friends-by-invite-link.md)                       | Friends join by invite link; one SQL store for Play  |
 | [0021](decisions/0021-scoring-and-live-games.md)                       | A game is its list of shots, watched by polling      |
 | [0022](decisions/0022-tournaments-and-tallies.md)                      | Tournaments and tallies are worked out from the draw |
+| [0023](decisions/0023-phone-app-with-expo.md)                          | A phone app with Expo, in the same monorepo          |

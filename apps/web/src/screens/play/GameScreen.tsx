@@ -17,6 +17,8 @@ import {
   type Game,
   type GameState,
   type Shot,
+  competitionPath,
+  playPath,
 } from '@snooker365/shared';
 import { useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router';
@@ -29,9 +31,7 @@ import { cx } from '../../components/ui/cx.ts';
 import { IconButton } from '../../components/ui/IconButton.tsx';
 import { Icon } from '../../components/ui/icons.tsx';
 import { Sheet } from '../../components/ui/Sheet.tsx';
-import { competitionPath, playPath } from '../../paths.ts';
-import { useAuth } from '../../state/auth.tsx';
-import { useGame } from '../../state/use-game.ts';
+import { useAuth, useGame } from '@snooker365/client';
 
 /** A game's live scoreboard. The scorer taps balls; everyone else watches it update. */
 export function GameScreen() {

@@ -1,4 +1,4 @@
-import type { Me, Player } from '@snooker365/shared';
+import { type Me, type Player, playPath } from '@snooker365/shared';
 import { useCallback, useState } from 'react';
 import { InviteCard } from '../../components/InviteCard.tsx';
 import { LoadState } from '../../components/LoadState.tsx';
@@ -7,9 +7,7 @@ import { BackHeader } from '../../components/ui/BackHeader.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { IconButton } from '../../components/ui/IconButton.tsx';
 import { Icon } from '../../components/ui/icons.tsx';
-import { playPath } from '../../paths.ts';
-import { useApi } from '../../state/api.tsx';
-import { useLoad } from '../../state/use-load.ts';
+import { useApi, useLoad } from '@snooker365/client';
 
 export function FriendsScreen() {
   const api = useApi();

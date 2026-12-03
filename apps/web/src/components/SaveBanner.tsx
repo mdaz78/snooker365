@@ -1,5 +1,4 @@
-import { useAuth } from '../state/auth.tsx';
-import { useProgress } from '../state/progress.tsx';
+import { useAuth, useProgress } from '@snooker365/client';
 import { Button } from './ui/Button.tsx';
 
 const banner = 'mb-5 flex items-center gap-4 border-l-4 border-red bg-panel px-4 py-3 animate-show';

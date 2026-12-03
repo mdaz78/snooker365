@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router';
-import { useAuth } from '../../state/auth.tsx';
-import { playPath } from '../../paths.ts';
+import { useAuth } from '@snooker365/client';
+import { playPath } from '@snooker365/shared';
 import { cx } from './cx.ts';
 
 const tab = ({ isActive }: { isActive: boolean }) =>

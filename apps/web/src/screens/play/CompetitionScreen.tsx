@@ -10,6 +10,8 @@ import {
   type GameSummary,
   type Player,
   type Standing,
+  gamePath,
+  playPath,
 } from '@snooker365/shared';
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -20,9 +22,7 @@ import { Button } from '../../components/ui/Button.tsx';
 import { cx } from '../../components/ui/cx.ts';
 import { Icon } from '../../components/ui/icons.tsx';
 import { Sheet } from '../../components/ui/Sheet.tsx';
-import { gamePath, playPath } from '../../paths.ts';
-import { useApi } from '../../state/api.tsx';
-import { useAuth } from '../../state/auth.tsx';
+import { useApi, useAuth } from '@snooker365/client';
 
 /** How often an open table checks for results from other phones. */
 export const REFRESH_MS = 5000;

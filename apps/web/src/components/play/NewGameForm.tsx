@@ -9,11 +9,12 @@ import {
   type Format,
   type Me,
   type Player,
+  competitionPath,
+  gamePath,
 } from '@snooker365/shared';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { competitionPath, gamePath } from '../../paths.ts';
-import { useApi } from '../../state/api.tsx';
+import { useApi } from '@snooker365/client';
 import { Avatar } from '../ui/Avatar.tsx';
 import { Button } from '../ui/Button.tsx';
 import { cx } from '../ui/cx.ts';

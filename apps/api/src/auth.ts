@@ -1,5 +1,6 @@
 /** Accounts and sessions, through Better Auth. Players sign in with Google. */
 import type { DatabaseSync } from 'node:sqlite';
+import { expo } from '@better-auth/expo';
 import { betterAuth } from 'better-auth';
 import { getMigrations } from 'better-auth/db/migration';
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
@@ -18,6 +19,19 @@ function baseURL(env: NodeJS.ProcessEnv) {
   return undefined;
 }
 
+/** The phone app's own links, which sign-in from the app returns to. */
+export const APP_SCHEME = 'snooker365';
+
+/**
+ * Where sign-in may return besides this site: the phone app, and Expo Go while the app is being
+ * developed. Expo Go links (`exp://`) are trusted only outside production, because any Expo Go
+ * project could receive them.
+ */
+export function appOrigins(env: NodeJS.ProcessEnv) {
+  const developing = env.NODE_ENV !== 'production' || env.VERCEL_ENV === 'preview';
+  return [`${APP_SCHEME}://`, ...(developing ? ['exp://', 'exp://**'] : [])];
+}
+
 export function createAuth(database: pg.Pool | DatabaseSync, env = process.env) {
   const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = env;
   return betterAuth({
@@ -25,6 +39,9 @@ export function createAuth(database: pg.Pool | DatabaseSync, env = process.env) 
     baseURL: baseURL(env),
     ...(env.BETTER_AUTH_SECRET && { secret: env.BETTER_AUTH_SECRET }),
     socialProviders: clientId && clientSecret ? { google: { clientId, clientSecret } } : {},
+    trustedOrigins: appOrigins(env),
+    // Lets the phone app sign in through the system browser and keep its session.
+    plugins: [expo()],
   });
 }
 

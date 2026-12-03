@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Snooker 365",
+    "slug": "snooker365",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "snooker365",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0a1630",
+    "ios": {
+      "bundleIdentifier": "app.snooker365",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "app.snooker365"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-web-browser",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0a1630"
+        }
+      ],
+      "expo-status-bar"
+    ]
+  }
+}

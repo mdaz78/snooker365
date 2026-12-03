@@ -16,6 +16,9 @@ import {
   type Session,
   type Week,
   type WeekSummary,
+  drillPath,
+  resultsPath,
+  weekPath,
 } from '@snooker365/shared';
 import { useCallback, useState, type CSSProperties } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
@@ -29,10 +32,7 @@ import { PrimaryAction } from '../components/ui/PrimaryAction.tsx';
 import { Sheet } from '../components/ui/Sheet.tsx';
 import { Stat, StatRow } from '../components/ui/Stat.tsx';
 import { Tag } from '../components/ui/Tag.tsx';
-import { drillPath, resultsPath, weekPath } from '../paths.ts';
-import { useApi } from '../state/api.tsx';
-import { useProgress } from '../state/progress.tsx';
-import { useLoad } from '../state/use-load.ts';
+import { useApi, useProgress, useLoad } from '@snooker365/client';
 
 /** Opens the first unfinished week. */
 export function CurrentWeekRedirect() {

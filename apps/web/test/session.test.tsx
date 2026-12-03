@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { forgetCountdowns } from '../src/state/use-countdown.ts';
+import { forgetCountdowns } from '@snooker365/client';
 import { createFakeApi } from './fake-api.ts';
 import { renderApp } from './render-app.tsx';
 

@@ -1,0 +1,25 @@
+/* Tailwind for the phone app. The tokens match apps/web/src/styles.css; change both together. */
+@import 'tailwindcss';
+@import 'uniwind';
+
+@theme {
+  --color-ink: #0a1630;
+  --color-panel: #13234a;
+  --color-line: #2a3d6b;
+  --color-gold: #e8b64c;
+  --color-red: #c8102e;
+  --color-ice: #eef2fa;
+  --color-mist: #93a0bf;
+  --color-series-match: #c98e28;
+  --color-series-practice: #5b9bff;
+
+  /*
+   * React Native has no variable weights: each weight is its own font, loaded in lib/fonts.ts. Use
+   * these instead of font-bold and the other weight classes, which would fall back to the system
+   * font.
+   */
+  --font-sans: 'Inter-Regular';
+  --font-sans-semibold: 'Inter-SemiBold';
+  --font-sans-bold: 'Inter-Bold';
+  --font-sans-extrabold: 'Inter-ExtraBold';
+}
