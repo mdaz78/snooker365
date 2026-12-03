@@ -1,0 +1,26 @@
+# Expo Go can't sign in against production (it only trusts exp:// links on previews), so the phone
+# app talks to the feat-mobile-foundations preview instead. This keeps that preview on main: every
+# push to main is copied to the branch, and Vercel rebuilds the preview from it.
+name: Keep the Expo Go preview on main
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: expo-preview
+  cancel-in-progress: true
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Copy main to the preview branch
+        run: git push --force origin HEAD:refs/heads/feat-mobile-foundations

@@ -106,6 +106,10 @@ That address must be one of the Google client's authorised redirect URIs
 (`<address>/api/auth/callback/google`), as in [Google sign-in](#google-sign-in). Restart
 `npm run dev:mobile` after changing it.
 
+To follow main, use the `feat-mobile-foundations` branch address. A workflow
+(`.github/workflows/expo-preview.yml`) copies main onto that branch after every push, so Vercel
+rebuilds its preview and Expo Go sees the same content and API as production.
+
 The phone app's tests run with Jest (`npm test -w @snooker365/mobile`) as part of `npm test`.
 
 ## Changing the look
